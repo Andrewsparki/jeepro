@@ -42,6 +42,7 @@ const mainNav = [
   { href: "/dashboard/focus", label: "Focus", icon: <Crosshair className="h-5 w-5" /> },
   { href: "/dashboard/study", label: "Study", icon: <BookOpen className="h-5 w-5" /> },
   { href: "/dashboard/syllabus", label: "Syllabus", icon: <Target className="h-5 w-5" /> },
+  { href: "/dashboard/boards", label: "Boards Practice", icon: <GraduationCap className="h-5 w-5" /> },
   { href: "/dashboard/analytics", label: "Analytics", icon: <LineChart className="h-5 w-5" /> },
   { href: "/dashboard/planner", label: "Planner", icon: <Calendar className="h-5 w-5" /> },
   { href: "/dashboard/history", label: "History", icon: <History className="h-5 w-5" /> },

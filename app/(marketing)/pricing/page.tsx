@@ -7,6 +7,7 @@ import { PricingFAQ } from "@/features/marketing/components/pricing-faq";
 import { PricingCTA } from "@/features/marketing/components/pricing-cta";
 
 export const metadata: Metadata = constructMetadata({
+  path: "/pricing",
   title: "Pricing • Simple, Transparent Preparation Plans",
   description: "Start free with full syllabus access and upgrade to Pro tools for adaptive practice, mock tests, and deep analytics.",
 });

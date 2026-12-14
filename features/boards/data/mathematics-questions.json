@@ -1,0 +1,349 @@
+[
+  {
+    "id": "relations-and-functions",
+    "title": "Relations and Functions",
+    "page": 2,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 2
+      },
+      {
+        "label": "2 marks",
+        "page": 4
+      },
+      {
+        "label": "3 marks",
+        "page": 4
+      },
+      {
+        "label": "4 marks",
+        "page": 7
+      },
+      {
+        "label": "5 marks",
+        "page": 11
+      }
+    ]
+  },
+  {
+    "id": "inverse-trigonometric-functions",
+    "title": "Inverse Trigonometric Functions",
+    "page": 14,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 14
+      },
+      {
+        "label": "2 marks",
+        "page": 24
+      },
+      {
+        "label": "3 marks",
+        "page": 26
+      },
+      {
+        "label": "4 marks",
+        "page": 27
+      },
+      {
+        "label": "5 marks",
+        "page": 29
+      }
+    ]
+  },
+  {
+    "id": "matrices",
+    "title": "Matrices",
+    "page": 30,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 30
+      },
+      {
+        "label": "2 marks",
+        "page": 37
+      },
+      {
+        "label": "3 marks",
+        "page": 38
+      },
+      {
+        "label": "4 marks",
+        "page": 39
+      }
+    ]
+  },
+  {
+    "id": "determinants",
+    "title": "Determinants",
+    "page": 42,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 42
+      },
+      {
+        "label": "2 marks",
+        "page": 45
+      },
+      {
+        "label": "3 marks",
+        "page": 46
+      },
+      {
+        "label": "4 marks",
+        "page": 47
+      },
+      {
+        "label": "5 marks",
+        "page": 48
+      }
+    ]
+  },
+  {
+    "id": "continuity-and-differentiability",
+    "title": "Continuity and Differentiability",
+    "page": 54,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 54
+      },
+      {
+        "label": "2 marks",
+        "page": 61
+      },
+      {
+        "label": "3 marks",
+        "page": 65
+      },
+      {
+        "label": "4 marks",
+        "page": 67
+      },
+      {
+        "label": "5 marks",
+        "page": 71
+      }
+    ]
+  },
+  {
+    "id": "applications-of-derivatives",
+    "title": "Applications of Derivatives",
+    "page": 73,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 73
+      },
+      {
+        "label": "2 marks",
+        "page": 77
+      },
+      {
+        "label": "3 marks",
+        "page": 81
+      },
+      {
+        "label": "4 marks",
+        "page": 83
+      },
+      {
+        "label": "5 marks",
+        "page": 94
+      }
+    ]
+  },
+  {
+    "id": "integrals",
+    "title": "Integrals",
+    "page": 102,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 102
+      },
+      {
+        "label": "2 marks",
+        "page": 108
+      },
+      {
+        "label": "3 marks",
+        "page": 110
+      },
+      {
+        "label": "4 marks",
+        "page": 113
+      },
+      {
+        "label": "5 marks",
+        "page": 114
+      }
+    ]
+  },
+  {
+    "id": "applications-of-integrals",
+    "title": "Applications of Integrals",
+    "page": 116,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 116
+      },
+      {
+        "label": "2 marks",
+        "page": 120
+      },
+      {
+        "label": "3 marks",
+        "page": 121
+      },
+      {
+        "label": "4 marks",
+        "page": 121
+      },
+      {
+        "label": "5 marks",
+        "page": 123
+      }
+    ]
+  },
+  {
+    "id": "differential-equations",
+    "title": "Differential Equations",
+    "page": 131,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 131
+      },
+      {
+        "label": "2 marks",
+        "page": 143
+      },
+      {
+        "label": "3 marks",
+        "page": 144
+      },
+      {
+        "label": "4 marks",
+        "page": 148
+      },
+      {
+        "label": "5 marks",
+        "page": 153
+      }
+    ]
+  },
+  {
+    "id": "vector-algebra",
+    "title": "Vector Algebra",
+    "page": 156,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 156
+      },
+      {
+        "label": "2 marks",
+        "page": 168
+      },
+      {
+        "label": "3 marks",
+        "page": 174
+      },
+      {
+        "label": "4 marks",
+        "page": 175
+      },
+      {
+        "label": "5 marks",
+        "page": 177
+      }
+    ]
+  },
+  {
+    "id": "three-dimensional-geometry",
+    "title": "Three-Dimensional Geometry",
+    "page": 179,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 179
+      },
+      {
+        "label": "2 marks",
+        "page": 188
+      },
+      {
+        "label": "3 marks",
+        "page": 191
+      },
+      {
+        "label": "4 marks",
+        "page": 194
+      },
+      {
+        "label": "5 marks",
+        "page": 197
+      }
+    ]
+  },
+  {
+    "id": "probability",
+    "title": "Probability",
+    "page": 202,
+    "sections": [
+      {
+        "label": "1 mark",
+        "page": 202
+      },
+      {
+        "label": "2 marks",
+        "page": 208
+      },
+      {
+        "label": "3 marks",
+        "page": 211
+      },
+      {
+        "label": "4 marks",
+        "page": 216
+      },
+      {
+        "label": "5 marks",
+        "page": 227
+      }
+    ]
+  },
+  {
+    "id": "timed-practice-paper",
+    "title": "Timed practice paper",
+    "page": 230,
+    "sections": [
+      {
+        "label": "Section A · 1 mark each",
+        "page": 230
+      },
+      {
+        "label": "Section B · 2 marks each",
+        "page": 234
+      },
+      {
+        "label": "Section C · 3 marks each",
+        "page": 235
+      },
+      {
+        "label": "Section D · 5 marks each",
+        "page": 236
+      },
+      {
+        "label": "Section E · 4 marks each",
+        "page": 237
+      }
+    ]
+  }
+]

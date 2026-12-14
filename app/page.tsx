@@ -12,21 +12,21 @@ import { CTASection } from "@/features/marketing/components/cta-section";
 export const metadata: Metadata = {
   title: "JEE Pro — The Focused Study Operating System for JEE Main & Advanced",
   description:
-    "Precision syllabus tracker, distraction-free focus chamber, and spaced-repetition engine across 90 Physics, Chemistry, and Mathematics chapters for serious JEE aspirants.",
+    "Precision syllabus tracker, distraction-free focus chamber, and spaced-repetition engine across Physics, Chemistry, and Mathematics chapters for serious JEE aspirants.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "JEE Pro — The Focused Study Operating System for JEE Main & Advanced",
     description:
-      "Zero ads, zero social feeds. Master all 90 chapters of JEE Physics, Chemistry, and Mathematics with telemetry-driven precision.",
+      "Zero ads, zero social feeds. Track your chapters of JEE Physics, Chemistry, and Mathematics with telemetry-driven precision.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "JEE Pro — The Focused Study Operating System for JEE Main & Advanced",
     description:
-      "Zero ads, zero social feeds. Master all 90 chapters of JEE Physics, Chemistry, and Mathematics with telemetry-driven precision.",
+      "Zero ads, zero social feeds. Track your chapters of JEE Physics, Chemistry, and Mathematics with telemetry-driven precision.",
   },
 };
 
@@ -37,14 +37,14 @@ const structuredData = {
   applicationCategory: "EducationalApplication",
   operatingSystem: "Web",
   description:
-    "Distraction-free preparation platform and syllabus operating system for JEE Main & Advanced aspirants covering 90 chapters.",
+    "Distraction-free preparation platform and syllabus operating system for JEE Main & Advanced aspirants across three subjects.",
   offers: {
     "@type": "Offer",
     price: "0",
     priceCurrency: "INR",
   },
   featureList: [
-    "90 Chapter Taxonomy across Physics, Chemistry, and Mathematics",
+    "Chapter Taxonomy across Physics, Chemistry, and Mathematics",
     "Spaced Repetition Algorithm for Formula Retention",
     "Picture-in-Picture Floating Focus Chamber with Zero Notifications",
     "Universal Command Palette (Cmd + K) for Sub-50ms Navigation",
@@ -71,7 +71,7 @@ export default function HomePage() {
         {/* Section 1: Hero with Live Interactive Workspace Preview */}
         <HeroSection />
 
-        {/* Section 2: Interactive 90-Chapter Syllabus Explorer */}
+        {/* Section 2: Interactive Syllabus Explorer */}
         <SubjectsSection />
 
         {/* Section 3: Daily Study Protocol (The 4-Phase Stepper) */}

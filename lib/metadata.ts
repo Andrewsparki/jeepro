@@ -4,21 +4,24 @@ import { siteConfig } from "@/constants/site";
 export function constructMetadata({
   title,
   description,
+  path,
   image,
   noIndex = false,
 }: {
   title?: string;
   description?: string;
+  path?: string;
   image?: string;
   noIndex?: boolean;
 } = {}): Metadata {
   return {
     title: title ? `${title} — ${siteConfig.name}` : siteConfig.name,
     description: description || siteConfig.description,
+    ...(path && { alternates: { canonical: path } }),
     openGraph: {
       title: title || siteConfig.name,
       description: description || siteConfig.description,
-      url: siteConfig.url,
+      url: new URL(path || "/", siteConfig.url),
       siteName: siteConfig.name,
       images: [
         {

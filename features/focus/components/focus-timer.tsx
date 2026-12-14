@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { motion, AnimatePresence, useMotionValue, useAnimationFrame, useTransform, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue, useAnimationFrame, useTransform } from "framer-motion";
+import { usePerformance } from "@/lib/performance-context";
 import { cn } from "@/lib/utils";
 import { TimerMode } from "../store/focus-store";
 import { useSettings } from "@/providers/settings-provider";
@@ -210,7 +211,7 @@ export const FocusTimer = React.memo(function FocusTimer({
     };
   }
 
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
   const hasHours = formattedTime.length > 5;
 
   return (

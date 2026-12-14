@@ -23,7 +23,7 @@ import {
 } from "@/features/admin/components/admin-motion-wrapper";
 import { getAuthUser } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/features/admin/services/audit-log.service";
-import { pseudonymiseUserId } from "@/features/analytics/services/telemetry.service";
+import { getAnalyticsPseudonym } from "@/features/analytics/services/analytics-identity.server";
 import { getUserTelemetryInsight } from "@/features/analytics/services/server-analytics.service";
 
 function formatDuration(seconds: number): string {
@@ -67,14 +67,15 @@ export default async function AdminUserDetailPage({
   }
 
   // Derive non-reversible pseudonym separating analytics from student identity
-  const userPseudonym = pseudonymiseUserId(user.id);
-  const telemetry = getUserTelemetryInsight(userPseudonym);
+  const telemetry = await Promise.resolve()
+    .then(() => getUserTelemetryInsight(getAnalyticsPseudonym(user.id)))
+    .catch(() => null);
 
   // Administrative audit logging: record access to individual user telemetry
   const adminUser = await getAuthUser();
-  if (adminUser) {
+  if (adminUser && telemetry) {
     await logAuditEvent(adminUser.id, "admin.view_user_telemetry", "profile", user.id, {
-      user_pseudonym: userPseudonym,
+      user_pseudonym: telemetry.userPseudonym,
       target_email: user.email,
     });
   }
@@ -189,7 +190,7 @@ export default async function AdminUserDetailPage({
       </AdminStagger>
 
       {/* User Telemetry & Product Intelligence Section */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#0c0c0c]/90 overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.3)] space-y-5 p-6">
+      {telemetry ? <div className="rounded-xl border border-white/[0.08] bg-[#0c0c0c]/90 overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.3)] space-y-5 p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.06]">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
@@ -349,7 +350,7 @@ export default async function AdminUserDetailPage({
             )}
           </div>
         </div>
-      </div>
+      </div> : <p className="text-sm text-zinc-400">Telemetry is temporarily unavailable.</p>}
 
       {/* Recent Sessions */}
       <div className="rounded-xl border border-white/[0.06] bg-[#0c0c0c]/80 overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.25)]">

@@ -7,6 +7,7 @@ import { AboutDifference } from "@/features/marketing/components/about-differenc
 import { AboutMissionCTA } from "@/features/marketing/components/about-mission-cta";
 
 export const metadata: Metadata = constructMetadata({
+  path: "/about",
   title: "About • Built for Purposeful JEE Preparation",
   description: "Learn why JEE PRO was created: a focused study operating system bringing syllabus tracking, adaptive practice, revision, and analytics into one distraction-free platform.",
 });

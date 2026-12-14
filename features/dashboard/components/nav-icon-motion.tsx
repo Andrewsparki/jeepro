@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
+import { usePerformance } from "@/lib/performance-context";
 
 export type NavIconVariant =
   | "dashboard"
@@ -283,7 +284,7 @@ export function NavIconMotion({
   className,
   children,
 }: NavIconMotionProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
   const activeVariantKey = variant || getNavIconVariant(href);
 
   // High-budget bespoke SVG animated icons

@@ -4,13 +4,13 @@ import { Geist_Mono } from "next/font/google";
 export const fontSans = localFont({
   src: [
     {
-      path: "../Google Sans/GoogleSans-VariableFont_GRAD,opsz,wght.ttf",
+      path: "../Google Sans/GoogleSans-Variable.woff2",
       weight: "100 900",
       style: "normal",
     },
   ],
   variable: "--font-google-sans",
-  display: "block",
+  display: "swap",
   preload: true,
   fallback: [
     "system-ui",

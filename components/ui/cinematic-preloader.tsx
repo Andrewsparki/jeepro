@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
 import {
   createContext,
@@ -93,9 +93,8 @@ export function AppBootGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isAuthRoute = isAuthenticatedBootRoute(pathname);
   const { isLoading: isAuthLoading } = useOptionalAuth();
-  const rawShouldReduceMotion = useReducedMotion();
-  const { loadingScreenAnimations } = usePerformance();
-  const shouldReduceMotion = rawShouldReduceMotion || !loadingScreenAnimations;
+  const { isReducedMotion, loadingScreenAnimations } = usePerformance();
+  const shouldReduceMotion = isReducedMotion || !loadingScreenAnimations;
 
   const previousPathRef = useRef<string | null>(null);
   const hasBootedForCurrentSessionRef = useRef(false);
@@ -204,9 +203,8 @@ export function CinematicPreloader({
   isStalled?: boolean;
   onRetry?: () => void;
 }) {
-  const rawShouldReduceMotion = useReducedMotion();
-  const { loadingScreenAnimations } = usePerformance();
-  const shouldReduceMotion = rawShouldReduceMotion || !loadingScreenAnimations;
+  const { isReducedMotion, loadingScreenAnimations } = usePerformance();
+  const shouldReduceMotion = isReducedMotion || !loadingScreenAnimations;
 
   return (
     <div

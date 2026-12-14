@@ -33,11 +33,15 @@ export function LoginForm({ initialMode = "login" }: LoginFormProps) {
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() =>
+    searchParams?.get("error") === "auth-callback-failed" ? "This sign-in link could not be verified. Please try again." : null,
+  );
+  const [confirmationRequired, setConfirmationRequired] = useState(false);
 
   const handleModeChange = (newMode: "login" | "signup") => {
     setMode(newMode);
     setError(null);
+    setConfirmationRequired(false);
     const search = nextTarget ? `?next=${encodeURIComponent(nextTarget)}` : "";
     window.history.replaceState(null, "", (newMode === "login" ? "/login" : "/signup") + search);
   };
@@ -45,6 +49,7 @@ export function LoginForm({ initialMode = "login" }: LoginFormProps) {
   async function handleSubmit(formData: FormData) {
     setIsLoading(true);
     setError(null);
+    setConfirmationRequired(false);
     
     const result = mode === "login" 
       ? await login(formData) 
@@ -52,8 +57,9 @@ export function LoginForm({ initialMode = "login" }: LoginFormProps) {
 
     if (result?.error) {
       setError(result.error);
-      setIsLoading(false);
     }
+    if (result && "confirmationRequired" in result) setConfirmationRequired(true);
+    setIsLoading(false);
   }
 
   return (
@@ -67,7 +73,7 @@ export function LoginForm({ initialMode = "login" }: LoginFormProps) {
           <div className="space-y-4">
             {/* Tracking Eyebrow */}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/[0.12] bg-white/[0.03] text-zinc-300 font-mono text-[11px] uppercase tracking-wider w-fit">
-              <span>AUTHENTICATED ACCESS // JEE 2026</span>
+              <span>JEE PRO ACCESS</span>
             </div>
 
             {/* Confident Headline */}
@@ -101,7 +107,7 @@ export function LoginForm({ initialMode = "login" }: LoginFormProps) {
                 <BookOpen className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-white tracking-tight">90 Chapters</p>
+                <p className="text-xs font-bold text-white tracking-tight">61 Chapters</p>
                 <p className="text-[10px] font-mono text-zinc-400">NCERT &amp; IIT Bombay</p>
               </div>
             </div>
@@ -182,7 +188,7 @@ export function LoginForm({ initialMode = "login" }: LoginFormProps) {
                 {mode === "login" ? "Sign in to JEE Pro" : "Create your workspace"}
               </h2>
               <p className="text-xs text-zinc-400 font-normal">
-                {mode === "login" ? "Enter your credentials to continue." : "Free access across all 90 chapters."}
+                {mode === "login" ? "Enter your credentials to continue." : "Free access across all syllabus chapters."}
               </p>
             </div>
 
@@ -299,6 +305,7 @@ export function LoginForm({ initialMode = "login" }: LoginFormProps) {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors"
                   >
                     {showPassword ? (
@@ -315,6 +322,11 @@ export function LoginForm({ initialMode = "login" }: LoginFormProps) {
                 <div className="p-3 text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20 rounded-xl">
                   {error}
                 </div>
+              )}
+              {confirmationRequired && (
+                <p role="status" className="rounded-xl bg-emerald-500/10 p-3 text-xs text-emerald-300">
+                  Check your email for a confirmation link to finish creating your account.
+                </p>
               )}
 
               {/* Dynamic Electric Blue CTA Button */}

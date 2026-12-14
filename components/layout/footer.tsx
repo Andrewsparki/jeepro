@@ -93,7 +93,6 @@ export function Footer() {
           <p>© {new Date().getFullYear()} JEE Pro. Engineered for serious aspirants.</p>
           <div className="flex items-center gap-6">
             <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy Principles &amp; Cookies</Link>
-            <Link href="/about" className="hover:text-foreground transition-colors">Terms of Service</Link>
           </div>
         </div>
       </div>

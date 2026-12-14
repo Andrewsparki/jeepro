@@ -33,20 +33,6 @@ function getOrCreateBrowserId(): string {
 }
 
 /**
- * Builds the composite session identifier: `browserId::userPseudonym`.
- *
- * - Same browser profile + same authenticated user → identical sessionId across
- *   all tabs and page views → counted as 1 active session.
- * - Different browser profile OR different user → different sessionId →
- *   counted as separate sessions.
- */
-function buildSessionId(userPseudonym?: string): string {
-  const browserId = getOrCreateBrowserId();
-  const scope = userPseudonym || "anon";
-  return `${browserId}::${scope}`;
-}
-
-/**
  * Produces a short, privacy-safe pseudonym from a Supabase user UUID.
  * Not reversible — simply truncates to the first 12 hex characters,
  * which gives 48 bits of collision resistance without leaking the full user ID.
@@ -151,8 +137,7 @@ export async function trackEvent(
     deviceType,
     timestamp: new Date().toISOString(),
     feature,
-    sessionId: buildSessionId(extra?.userPseudonym),
-    userPseudonym: extra?.userPseudonym,
+    sessionId: getOrCreateBrowserId(),
     durationSeconds: extra?.durationSeconds,
     metadata: extra?.metadata,
   };

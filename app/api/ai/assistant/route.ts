@@ -10,16 +10,16 @@ const MAX_HISTORY_MESSAGES = 6;
 
 const chatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z.string().default("").transform((val) => val.trim()),
+  content: z.string().trim().max(12000).default(""),
 });
 
 const requestSchema = z.object({
-  prompt: z.string().min(1, "Prompt cannot be empty").max(MAX_PROMPT_LENGTH, "Prompt is too long"),
-  history: z.array(chatMessageSchema).optional(),
+  prompt: z.string().trim().min(1, "Prompt cannot be empty").max(MAX_PROMPT_LENGTH, "Prompt is too long"),
+  history: z.array(chatMessageSchema).max(MAX_HISTORY_MESSAGES).optional(),
   context: z
     .object({
-      subject: z.string().optional().nullable(),
-      chapter: z.string().optional().nullable(),
+      subject: z.string().max(160).optional().nullable(),
+      chapter: z.string().max(160).optional().nullable(),
     })
     .optional()
     .nullable(),
@@ -63,7 +63,10 @@ export async function POST(req: Request) {
     }
 
     // 4. Enforce per-user rate limiting (10 requests per minute)
-    const rateLimit = await checkAiRateLimit(user.id, 10, 60);
+    const rateLimit = await checkAiRateLimit(user.id);
+    if (!rateLimit) {
+      return NextResponse.json({ error: "The AI assistant is temporarily unavailable." }, { status: 503 });
+    }
     if (!rateLimit.allowed) {
       return NextResponse.json(
         {
@@ -149,7 +152,7 @@ export async function POST(req: Request) {
             }
           }
           controller.close();
-        } catch (streamError: any) {
+        } catch (streamError) {
           controller.error(streamError);
         }
       },
@@ -165,17 +168,19 @@ export async function POST(req: Request) {
         "X-RateLimit-Reset": rateLimit.resetAt,
       },
     });
-  } catch (err: any) {
-    let rawMessage = err?.message || "";
-    let status = typeof err?.status === "number" && err.status >= 400 && err.status < 600 ? err.status : 500;
+  } catch (err) {
+    let rawMessage = err instanceof Error ? err.message : "";
+    let status = err instanceof Error && "status" in err && typeof err.status === "number" && err.status >= 400 && err.status < 600
+      ? err.status
+      : 500;
 
     // Check if rawMessage is a JSON string from Google Gemini API
     if (typeof rawMessage === "string" && rawMessage.trim().startsWith("{")) {
       try {
         const parsed = JSON.parse(rawMessage);
         if (parsed.error) {
-          if (parsed.error.code) status = parsed.error.code;
-          rawMessage = parsed.error.message || rawMessage;
+          if (typeof parsed.error.code === "number" && parsed.error.code >= 400 && parsed.error.code < 600) status = parsed.error.code;
+          if (typeof parsed.error.message === "string") rawMessage = parsed.error.message;
         }
       } catch {
         // Fall back to original rawMessage
@@ -196,9 +201,7 @@ export async function POST(req: Request) {
     } else if (status === 403 || status === 401 || lower.includes("api key") || lower.includes("unauthenticated") || lower.includes("permission_denied")) {
       userFriendlyError = "Authentication with Gemini API failed. Please verify your GEMINI_API_KEY in server environment variables.";
       status = 403;
-    } else if (rawMessage && !rawMessage.startsWith("{") && !rawMessage.includes("at ")) {
-      // Strip any file paths or stack references if present
-      userFriendlyError = rawMessage.split("\n")[0].trim();
+
     }
 
     return NextResponse.json(

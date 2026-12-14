@@ -31,15 +31,17 @@ npm run dev
 npm run dev:host
 npm run build
 npm run lint
+npm test
 npm run typecheck
 npm run check
 ```
 
 ## CI
 
-This repo includes a basic GitHub Actions workflow for type-checking and production builds.
+GitHub Actions runs type checking, the test suite, and the production build.
+
+For a fresh Supabase project, follow the [database setup](docs/database.md#fresh-database-setup). In production, set `NEXT_PUBLIC_SITE_URL` to the public origin and allow the same origin's `/api/auth/callback` in the Supabase Auth redirect settings.
 
 ## Notes
 
-- The Next.js build currently succeeds, but lint still reports existing React hook violations and a handful of no-explicit-any issues. These should be addressed incrementally while extending the app.
-- The workspace is now set up with a ready baseline for additional feature work.
+- ESLint still reports existing React hook and type violations.

@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 import { StudySession, ResumeState, ActivityType } from "../models/study-session";
 import { calculateSessionXP } from "@/features/progress/config/xp-config";
 import { getChapterUuid, getTopicUuid, getSubjectUuid } from "@/features/syllabus/services/mapping.service";
-import { updateMissionProgress } from "@/features/daily-missions/services/missions.service";
+import { getTodayMissions } from "@/features/daily-missions/services/missions.service";
 import { NotificationService } from "@/features/notifications/services/notification.service";
 
 export class SessionService {
@@ -39,7 +39,7 @@ export class SessionService {
     sectionId?: string;
     activityType?: ActivityType;
     completionPercentage?: number;
-  }): Promise<void> {
+  }, expectedUserId?: string): Promise<void> {
     const xpEarned = calculateSessionXP(sessionData.durationSeconds, sessionData.activityType);
 
     console.info('[SessionService] Attempting to end session transactionally', {
@@ -60,13 +60,19 @@ export class SessionService {
       return;
     }
 
+    let sessionOwner = expectedUserId;
     try {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (!user) {
-        throw new Error("User not authenticated.");
+      if (!sessionOwner) {
+        const { data: { session } } = await supabase.auth.getSession();
+        sessionOwner = session?.user.id;
       }
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || (sessionOwner && sessionOwner !== user.id)) {
+        throw new Error("Sign in to the session owner’s account to save this study session.");
+      }
+      sessionOwner = user.id;
 
       const isUuid = (str?: string | null): boolean =>
         Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
@@ -76,61 +82,43 @@ export class SessionService {
       const validChapterId = isUuid(rawChapterUuid) ? rawChapterUuid : null;
       const validTopicId = isUuid(rawTopicUuid) ? rawTopicUuid : null;
 
-      let rpcSuccess = false;
+      const sessionRecord = {
+        user_id: user.id,
+        duration_seconds: Math.floor(sessionData.durationSeconds),
+        started_at: sessionData.startedAt,
+        ended_at: sessionData.endedAt,
+        chapter_id: validChapterId,
+        topic_id: validTopicId,
+        xp_earned: xpEarned,
+        activity_type: sessionData.activityType || "deep_work",
+      };
 
-      // Layer 1: Attempt atomic transactional RPC
-      try {
-        const { error: rpcError } = await supabase.rpc('end_study_session_transaction', {
-          p_user_id: user.id,
-          p_duration_seconds: Math.floor(sessionData.durationSeconds),
-          p_started_at: sessionData.startedAt,
-          p_ended_at: sessionData.endedAt,
-          p_chapter_id: validChapterId,
-          p_topic_id: validTopicId,
-          p_xp_earned: xpEarned,
-          p_activity_type: sessionData.activityType || 'deep_work',
-        });
+      const { error: rpcError } = await supabase.rpc("end_study_session_transaction", {
+        p_user_id: sessionRecord.user_id,
+        p_duration_seconds: sessionRecord.duration_seconds,
+        p_started_at: sessionRecord.started_at,
+        p_ended_at: sessionRecord.ended_at,
+        p_chapter_id: sessionRecord.chapter_id,
+        p_topic_id: sessionRecord.topic_id,
+        p_xp_earned: sessionRecord.xp_earned,
+        p_activity_type: sessionRecord.activity_type,
+      });
 
-        if (!rpcError) {
-          rpcSuccess = true;
-        } else {
-          console.warn('[SessionService] RPC call failed, attempting direct table insert fallback:', rpcError.message || rpcError);
+      if (rpcError) {
+        if (rpcError.code !== "PGRST202" && rpcError.code !== "42883") throw rpcError;
+        const { data: existing, error: lookupError } = await supabase.from("study_sessions")
+          .select("id").eq("user_id", user.id).eq("started_at", sessionRecord.started_at)
+          .eq("duration_seconds", sessionRecord.duration_seconds).limit(1).maybeSingle();
+        if (lookupError) throw lookupError;
+        if (!existing) {
+          const { error: insertError } = await supabase.from("study_sessions").insert(sessionRecord);
+          if (insertError) throw insertError;
         }
-      } catch (rpcErr) {
-        console.warn('[SessionService] RPC exception, attempting direct table insert fallback:', rpcErr);
       }
 
-      // Layer 2: Direct authenticated table insert fallback to guarantee zero data loss
-      if (!rpcSuccess) {
-        const { error: insertError } = await supabase
-          .from("study_sessions")
-          .insert({
-            user_id: user.id,
-            duration_seconds: Math.floor(sessionData.durationSeconds),
-            started_at: sessionData.startedAt,
-            ended_at: sessionData.endedAt,
-            chapter_id: validChapterId,
-            topic_id: validTopicId,
-            xp_earned: xpEarned,
-            activity_type: sessionData.activityType || 'deep_work',
-          });
-
-        if (insertError) {
-          console.error('[SessionService] Direct insert fallback failed:', insertError.message || insertError);
-          throw insertError;
-        }
-        console.info('[SessionService] Session saved successfully via direct table fallback.');
-      } else {
-        console.info('[SessionService] Session ended successfully via RPC.');
-      }
-
-      // Update daily mission progress (non-blocking — don't fail the session save)
       try {
+        await getTodayMissions(undefined, user.id);
         const durationMins = Math.floor(sessionData.durationSeconds / 60);
-        if (durationMins > 0) {
-          await updateMissionProgress("study_duration", durationMins, user.id);
-        }
-        await updateMissionProgress("focus_sessions", 1, user.id);
 
         // Notify user of completed study session if >= 5 minutes
         if (durationMins >= 5) {
@@ -166,131 +154,62 @@ export class SessionService {
     } catch (error: unknown) {
       const errorMsg = error instanceof Error ? error.message : (error as { details?: string })?.details || String(error);
       console.error('[SessionService] Backend sync failed:', errorMsg);
-      // Only queue offline if the duration itself is valid
-      if (typeof sessionData.durationSeconds === 'number' && Number.isFinite(sessionData.durationSeconds) && sessionData.durationSeconds >= 0) {
-        this.queueSessionForSync({ ...sessionData, xpEarned });
-      }
+      if (sessionOwner) this.queueSessionForSync(sessionOwner, sessionData);
       throw error; // Re-throw so caller can toast error
     }
   }
 
-  /**
-   * Offline Queueing Logic with Retry Counter
-   */
-  private static queueSessionForSync(session: Parameters<typeof SessionService.endSession>[0] & { xpEarned: number; _retries?: number }) {
-    if (typeof session.durationSeconds !== 'number' || !Number.isFinite(session.durationSeconds) || session.durationSeconds < 0) {
-      return; // Never store invalid sessions
-    }
+  private static queueSessionForSync(userId: string, session: Parameters<typeof SessionService.endSession>[0]) {
+    const key = `${this.OFFLINE_QUEUE_KEY}:${userId}`;
     try {
-      const existing = localStorage.getItem(this.OFFLINE_QUEUE_KEY);
-      const queue: Array<Parameters<typeof SessionService.endSession>[0] & { xpEarned: number; _retries?: number; _queuedAt?: string }> = existing ? JSON.parse(existing) : [];
-      // Prevent duplicate queue entries
-      const isDuplicate = queue.some((q) => q.startedAt === session.startedAt && q.durationSeconds === session.durationSeconds);
-      if (!isDuplicate) {
-        queue.push({ ...session, _retries: session._retries || 0, _queuedAt: new Date().toISOString() });
-        localStorage.setItem(this.OFFLINE_QUEUE_KEY, JSON.stringify(queue));
-      }
-    } catch (e) {
-      console.error('[SessionService] Failed to write to localStorage', e);
+      const queue = this.readSessionQueue(key);
+      const alreadyQueued = queue.some((item) => this.sameSession(item, session));
+      if (!alreadyQueued) localStorage.setItem(key, JSON.stringify([...queue, session]));
+    } catch (error) {
+      console.error("[SessionService] Could not save the pending session locally", error);
     }
   }
 
-  static async syncOfflineSessions(): Promise<void> {
+  private static readSessionQueue(key: string): Array<Parameters<typeof SessionService.endSession>[0]> {
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter((item) =>
+      item && Number.isFinite(item.durationSeconds) && item.durationSeconds >= 60 &&
+      typeof item.startedAt === "string" && typeof item.endedAt === "string",
+    );
+  }
+
+  private static sameSession(
+    first: Parameters<typeof SessionService.endSession>[0],
+    second: Parameters<typeof SessionService.endSession>[0],
+  ) {
+    return first.startedAt === second.startedAt && first.durationSeconds === second.durationSeconds;
+  }
+
+  static async syncOfflineSessions(): Promise<boolean> {
+    if (this.isSyncingOfflineSessions) return false;
+    this.isSyncingOfflineSessions = true;
+
     try {
-      const existing = localStorage.getItem(this.OFFLINE_QUEUE_KEY);
-      if (!existing) return;
+      const { data: { user } } = await createClient().auth.getUser();
+      if (!user) return false;
 
-      let queue: unknown[];
-      try {
-        queue = JSON.parse(existing);
-      } catch {
-        console.warn('[SessionService] Corrupt offline queue JSON, purging entirely.');
-        localStorage.removeItem(this.OFFLINE_QUEUE_KEY);
-        return;
-      }
-      if (!Array.isArray(queue) || queue.length === 0) return;
-
-      // Filter out any corrupted entries
-      const isValid = (q: unknown): q is Parameters<typeof SessionService.endSession>[0] & { _retries?: number } => {
-        const item = q as Record<string, unknown> | null;
-        return (
-          typeof item === 'object' && item !== null &&
-          typeof item.durationSeconds === 'number' &&
-          Number.isFinite(item.durationSeconds) &&
-          item.durationSeconds > 0 &&
-          typeof item.startedAt === 'string' &&
-          typeof item.endedAt === 'string'
-        );
-      };
-
-      type ValidQueuedSession = Parameters<typeof SessionService.endSession>[0] & { _retries?: number };
-      const validQueue: ValidQueuedSession[] = queue.filter(isValid);
-      if (validQueue.length !== queue.length) {
-        console.warn(`[SessionService] Purged ${queue.length - validQueue.length} corrupt offline session(s).`);
-        localStorage.setItem(this.OFFLINE_QUEUE_KEY, JSON.stringify(validQueue));
-      }
-      if (validQueue.length === 0) {
-        localStorage.removeItem(this.OFFLINE_QUEUE_KEY);
-        return;
-      }
-
-      // Prevent concurrent syncs
-      if (this.isSyncingOfflineSessions) return;
-      this.isSyncingOfflineSessions = true;
-
-      console.info(`[SessionService] Found ${validQueue.length} offline sessions. Attempting sync...`);
-
-      const removeFromQueue = (session: { startedAt: string; durationSeconds: number }) => {
-        try {
-          const raw = localStorage.getItem(this.OFFLINE_QUEUE_KEY);
-          if (!raw) return;
-          const current: ValidQueuedSession[] = JSON.parse(raw);
-          const updated = current.filter((q) => 
-            !(q.startedAt === session.startedAt && q.durationSeconds === session.durationSeconds)
-          );
-          if (updated.length === 0) {
-            localStorage.removeItem(this.OFFLINE_QUEUE_KEY);
-          } else {
-            localStorage.setItem(this.OFFLINE_QUEUE_KEY, JSON.stringify(updated));
-          }
-        } catch { /* localStorage failure, ignore */ }
-      };
-
-      const updateRetryCount = (session: { startedAt: string; durationSeconds: number }, retries: number) => {
-        try {
-          const raw = localStorage.getItem(this.OFFLINE_QUEUE_KEY);
-          if (!raw) return;
-          const current: ValidQueuedSession[] = JSON.parse(raw);
-          const updated = current.map((q) => 
-            (q.startedAt === session.startedAt && q.durationSeconds === session.durationSeconds)
-              ? { ...q, _retries: retries }
-              : q
-          );
-          localStorage.setItem(this.OFFLINE_QUEUE_KEY, JSON.stringify(updated));
-        } catch { /* localStorage failure, ignore */ }
-      };
-
-      for (const session of validQueue) {
-        try {
-          await this.endSession(session);
-          removeFromQueue(session);
-        } catch (err) {
-          const currentRetries = (session._retries || 0) + 1;
-          if (currentRetries >= 3) {
-            console.error('[SessionService] Dropping offline session after 3 failed retries to prevent loop:', session.startedAt, err);
-            removeFromQueue(session);
-          } else {
-            console.warn(`[SessionService] Offline sync attempt ${currentRetries}/3 failed, retaining in queue:`, session.startedAt);
-            updateRetryCount(session, currentRetries);
-          }
+      const key = `${this.OFFLINE_QUEUE_KEY}:${user.id}`;
+      for (const session of this.readSessionQueue(key)) {
+        await this.endSession(session, user.id);
+        const remaining = this.readSessionQueue(key).filter((item) => !this.sameSession(item, session));
+        if (remaining.length === 0) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, JSON.stringify(remaining));
         }
       }
-      
+      return true;
+    } catch (error) {
+      console.error("[SessionService] Pending sessions could not be synchronized", error);
+      return false;
+    } finally {
       this.isSyncingOfflineSessions = false;
-      console.info('[SessionService] Offline sync complete.');
-    } catch (e) {
-      this.isSyncingOfflineSessions = false;
-      console.error('[SessionService] Error processing offline queue', e);
     }
   }
 

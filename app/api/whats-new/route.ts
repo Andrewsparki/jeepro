@@ -39,13 +39,13 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     if (body.all && Array.isArray(body.updateIds)) {
-      await markAllUpdatesAsRead(user.id, body.updateIds);
-      return NextResponse.json({ success: true });
+      const success = await markAllUpdatesAsRead(user.id, body.updateIds);
+      return NextResponse.json({ success }, { status: success ? 200 : 503 });
     }
 
     if (body.updateId) {
-      await markUpdateAsRead(user.id, body.updateId);
-      return NextResponse.json({ success: true });
+      const success = await markUpdateAsRead(user.id, body.updateId);
+      return NextResponse.json({ success }, { status: success ? 200 : 503 });
     }
 
     return NextResponse.json({ error: "Missing updateId or updateIds" }, { status: 400 });

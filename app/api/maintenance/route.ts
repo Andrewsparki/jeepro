@@ -7,11 +7,15 @@ import { getPublicMaintenanceStatus } from "@/features/admin/services/admin-syst
  * Does not expose any admin data, user IDs, or system internals.
  */
 export async function GET() {
-  const status = await getPublicMaintenanceStatus();
+  try {
+    const status = await getPublicMaintenanceStatus();
 
-  return NextResponse.json({
-    enabled: status.enabled,
-    message: status.message,
-    expected_return_time: status.expected_return_time,
-  });
+    return NextResponse.json({
+      enabled: status.enabled,
+      message: status.message,
+      expected_return_time: status.expected_return_time,
+    });
+  } catch {
+    return NextResponse.json({ error: "Maintenance status is temporarily unavailable." }, { status: 503 });
+  }
 }

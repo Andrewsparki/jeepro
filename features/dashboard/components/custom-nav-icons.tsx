@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { usePerformance } from "@/lib/performance-context";
 import { cn } from "@/lib/utils";
 
 interface AnimatedIconProps {
@@ -24,7 +25,7 @@ export function DashboardAnimatedIcon({
   isActive,
   className,
 }: AnimatedIconProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   if (shouldReduceMotion) {
     return (
@@ -158,7 +159,7 @@ export function AnalyticsAnimatedIcon({
   isActive,
   className,
 }: AnimatedIconProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   if (shouldReduceMotion) {
     return (
@@ -233,7 +234,7 @@ export function SyllabusAnimatedIcon({
   isActive,
   className,
 }: AnimatedIconProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   if (shouldReduceMotion) {
     return (
@@ -370,7 +371,7 @@ export function ChatAnimatedIcon({
   isActive,
   className,
 }: AnimatedIconProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   if (shouldReduceMotion) {
     return (
@@ -496,7 +497,7 @@ export function FriendsAnimatedIcon({
   isActive,
   className,
 }: AnimatedIconProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   if (shouldReduceMotion) {
     return (
@@ -616,7 +617,7 @@ export function GroupsAnimatedIcon({
   isActive,
   className,
 }: AnimatedIconProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   if (shouldReduceMotion) {
     return (

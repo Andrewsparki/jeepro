@@ -5,7 +5,7 @@
 **JEE Pro** is a high-performance, distraction-free study operating system engineered specifically for Indian engineering aspirants preparing for the **JEE Main** and **JEE Advanced** examinations.
 
 Unlike conventional edtech apps that feature ad banners, algorithmically driven vanity feeds, or slow full-page roundtrips, JEE Pro is built around cognitive retention principles:
-- **Comprehensive 90-Chapter Syllabus Hierarchy**: Physics (29 chapters), Chemistry (30 chapters), and Mathematics (31 chapters) mapped to official NTA and IIT Bombay weightings.
+- **JEE Syllabus Hierarchy**: The current application dataset includes Physics (21 chapters), Chemistry (20 chapters), and Mathematics (20 chapters).
 - **Spaced Repetition & Revision Schedules**: Automated 24h, 72h, 7d, and 21d active recall queues to prevent formula and concept decay.
 - **Distraction-Free Focus Engine**: Flow sessions with a floating Picture-in-Picture (PiP) timer that stays on screen across browser tabs and PDF viewers, paired with 40Hz binaural acoustic soundscapes.
 - **Realtime Community & Peer Accountability**: Global chat with moderation, end-to-end private direct messaging, study groups, friend activity presence, and competitive XP-based leaderboards.
@@ -46,7 +46,8 @@ Unlike conventional edtech apps that feature ad banners, algorithmically driven 
 ### Authenticated Workspace (`app/dashboard/*`)
 - `/dashboard` (`app/dashboard/page.tsx`): Aspirant intelligence center. Cold-start optimized with independent widget hydration, daily progress, XP metrics, revision cues, and recent study sessions.
 - `/dashboard/study` & `/dashboard/study/[subject]` & `/[subject]/[chapterSlug]`: Core study console. Chapter concept checklists, formula memory anchors, revision history, and problem-solving logs.
-- `/dashboard/syllabus` & `/[subject]/[chapterSlug]`: Full 90-chapter syllabus explorer.
+- `/dashboard/syllabus` & `/[subject]/[chapterSlug]`: Explorer for the application's 61 JEE chapters.
+- `/dashboard/boards` & `/[subject]/[chapter]`: CBSE Class XII formula sheets and extracted question cards grouped by chapter and mark value, separate from the JEE syllabus.
 - `/dashboard/focus`: Dedicated Deep Work Chamber with Pomodoro and flow modes, PiP floating timer, and ambient acoustic soundscapes.
 - `/dashboard/analytics`: Comprehensive preparation telemetry, chapter completion velocity, accuracy distributions, and difficulty tiers.
 - `/dashboard/planner`: Study calendar and event scheduler (`planner_events`).

@@ -34,7 +34,7 @@ export function HeroSection() {
         <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#2B3342] bg-[#121722]/85 px-4 py-1.5 backdrop-blur-md">
           <span className="flex h-2 w-2 rounded-full bg-[#78A9FF] shadow-[0_0_8px_#78A9FF]" />
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#A4ADBB]">
-            JEE Advanced &amp; Main 2026 // Study Operating System
+            JEE Main &amp; Advanced // Study Operating System
           </span>
         </div>
 
@@ -46,7 +46,7 @@ export function HeroSection() {
         {/* Concrete Supporting Value Proposition */}
         <p className="mb-10 max-w-2xl text-base sm:text-lg text-[#A4ADBB] font-normal leading-relaxed">
           Engineered for serious aspirants drowning in disorganized PDFs and ad-heavy video platforms. 
-          Track all 90 chapters, review decaying formulas on an automated spaced schedule, and study inside a zero-distraction focus chamber.
+          Track your chapters, review decaying formulas on an automated spaced schedule, and study inside a zero-distraction focus chamber.
         </p>
 
         {/* Primary & Secondary Action Group */}
@@ -64,7 +64,7 @@ export function HeroSection() {
             href="/#subjects"
             className="w-full sm:w-auto h-11 px-7 inline-flex items-center justify-center rounded-full text-sm font-semibold text-[#F5F7FB] hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-[#2B3342] hover:border-white/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78A9FF]"
           >
-            Explore 90-Chapter Syllabus
+            Explore Syllabus
           </Link>
         </div>
 
@@ -72,7 +72,7 @@ export function HeroSection() {
         <div className="mb-16 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-8 max-w-3xl w-full text-left sm:text-center py-4 border-y border-[#2B3342]">
           <div>
             <div className="font-mono text-xs text-zinc-400 uppercase tracking-wider">Chapter Taxonomy</div>
-            <div className="text-sm font-semibold text-zinc-100 mt-0.5">90 Full Chapters</div>
+            <div className="text-sm font-semibold text-zinc-100 mt-0.5">61 Full Chapters</div>
           </div>
           <div>
             <div className="font-mono text-xs text-zinc-400 uppercase tracking-wider">Subject Coverage</div>

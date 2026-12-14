@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { usePerformance } from "@/lib/performance-context";
 import { useFocusStore, AmbientSound } from "../store/focus-store";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export const AmbientAudio = React.memo(function AmbientAudio({
 
   const currentSound = SOUNDS.find(s => s.id === ambientSound) || SOUNDS[0];
   const displayVolume = isMuted ? 0 : Math.round(soundVolume * 100);
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   const activeItemRef = React.useRef<HTMLButtonElement | null>(null);
 

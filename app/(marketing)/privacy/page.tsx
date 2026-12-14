@@ -5,6 +5,7 @@ import { ShieldCheck, Lock, EyeOff, Server, HardDrive, CheckCircle2 } from "luci
 import Link from "next/link";
 
 export const metadata: Metadata = constructMetadata({
+  path: "/privacy",
   title: "Privacy Principles & Cookie Policy | JEE Pro",
   description: "Learn how JEE Pro safeguards student privacy: zero third-party ads, strictly transparent authentication cookies, and opt-in analytics.",
 });

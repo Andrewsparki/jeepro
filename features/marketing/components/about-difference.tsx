@@ -22,7 +22,7 @@ const typicalFlaws = [
 ];
 
 const proAdvantages = [
-  "Complete 90-chapter curriculum in one unified workspace",
+  "Complete JEE Main curriculum in one unified workspace",
   "Connected concept summaries and high-yield formula decks",
   "Live real-time telemetry across 5 mastery tiers",
   "Automated spaced-repetition revision cycles",
@@ -35,7 +35,7 @@ const subjectPipelines = [
     workflow: "Concept Derivation → Calibrated Practice → Speed Analysis",
     description: "From Classical Mechanics to Electrodynamics and Modern Physics. Master fundamental physical laws with derivation anchors, practice calibrated numericals, and identify conceptual gaps.",
     icon: Atom,
-    badge: "29 Chapters",
+    badge: "21 Chapters",
     href: "/dashboard/study/physics",
   },
   {
@@ -43,7 +43,7 @@ const subjectPipelines = [
     workflow: "Theory Alignment → Reaction Pathways → Spaced Retention",
     description: "Deep organic reaction mechanisms, physical chemistry stoichiometry, and NCERT-aligned inorganic periodicity. Built-in periodic anchors and spaced repetition for formula retention.",
     icon: FlaskConical,
-    badge: "30 Chapters",
+    badge: "20 Chapters",
     href: "/dashboard/study/chemistry",
   },
   {
@@ -51,7 +51,7 @@ const subjectPipelines = [
     workflow: "Pattern Recognition → Problem Execution → Error Review",
     description: "Comprehensive problem suites across Differential Calculus, Integral Calculus, Vectors, 3D Geometry, and Advanced Algebra. Train speed, calculation precision, and multi-concept synthesis.",
     icon: Binary,
-    badge: "31 Chapters",
+    badge: "20 Chapters",
     href: "/dashboard/study/mathematics",
   },
 ];

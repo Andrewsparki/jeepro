@@ -28,7 +28,7 @@ const subjectsData: Record<SubjectId, SubjectDetail> = {
   physics: {
     id: "physics",
     title: "Physics",
-    count: 29,
+    count: 21,
     weightage: "33.3% Total Examination Weight",
     description:
       "Structured from classical Newtonian mechanics and rotational inertia to Maxwell's electrodynamics and modern quantum phenomena. Complete formula memory anchors calibrated for JEE Advanced derivation rigor.",
@@ -84,7 +84,7 @@ const subjectsData: Record<SubjectId, SubjectDetail> = {
   chemistry: {
     id: "chemistry",
     title: "Chemistry",
-    count: 30,
+    count: 20,
     weightage: "33.3% Total Examination Weight",
     description:
       "Equal tripartite distribution across Physical, Organic, and Inorganic Chemistry. Mapped strictly to official NCERT line-by-line requirements and IIT Advanced reaction mechanism matrices.",
@@ -129,7 +129,7 @@ const subjectsData: Record<SubjectId, SubjectDetail> = {
   mathematics: {
     id: "mathematics",
     title: "Mathematics",
-    count: 31,
+    count: 20,
     weightage: "33.4% Total Examination Weight",
     description:
       "Heavy emphasis on differential and integral calculus, multi-variable vector algebra, 3D analytical geometry, complex numbers, and combinatorics for Advanced score maximization.",
@@ -196,7 +196,7 @@ export function SubjectsSection() {
           </div>
 
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#F5F7FB] leading-[1.08] mb-6">
-            Three Subjects. 90 Chapters. <br />
+            Three Subjects. 61 Chapters. <br />
             Zero Uncharted Ground.
           </h2>
 
@@ -278,7 +278,6 @@ export function SubjectsSection() {
 
               <Link
                 href={current.workspaceHref}
-                aria-label={`Open complete ${current.title} study workspace`}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#78A9FF] text-[#0B0D12] font-bold text-xs hover:bg-[#A8C5FF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78A9FF] shadow-[0_2px_12px_rgba(120,169,255,0.3)]"
               >
                 <BookOpen className="w-4 h-4" />

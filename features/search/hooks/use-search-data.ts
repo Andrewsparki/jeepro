@@ -44,6 +44,7 @@ export function useSearchData(enabled = true) {
       { id: "nav-leaderboard", title: "Leaderboard", type: "navigation", href: "/leaderboard", keywords: ["ranks", "top", "competition", "xp", "podium", "standing"] },
       { id: "nav-achievements", title: "Achievements", type: "navigation", href: "/achievements", keywords: ["badges", "trophies", "milestones", "medals", "xp"] },
       { id: "nav-planner", title: "Planner", type: "navigation", href: "/dashboard/planner" },
+      { id: "nav-boards", title: "Boards Practice", type: "navigation", href: "/dashboard/boards", keywords: ["CBSE", "Class XII", "formula sheets", "question bank"] },
       { id: "nav-analytics", title: "Analytics", type: "navigation", href: "/dashboard/analytics" },
       { id: "nav-settings", title: "Settings", type: "navigation", href: "/dashboard/settings" }
     );

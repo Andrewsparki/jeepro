@@ -7,7 +7,7 @@ import { ChevronDown, HelpCircle } from "lucide-react";
 const faqs = [
   {
     q: "Is JEE PRO free?",
-    a: "Yes! The core Free plan provides 100% unrestricted access to the complete 90-chapter syllabus across Physics, Chemistry, and Mathematics, complete chapter status tracking, basic study dashboards, and formula summaries with zero ads or paywalls.",
+    a: "Yes! The core Free plan provides 100% unrestricted access to the complete JEE Main syllabus across Physics, Chemistry, and Mathematics, complete chapter status tracking, basic study dashboards, and formula summaries with zero ads or paywalls.",
   },
   {
     q: "What does the Pro plan include?",

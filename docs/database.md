@@ -1,5 +1,13 @@
 # Database Architecture
 
+## Fresh database setup
+
+Apply `supabase/schema.sql` as the base schema, then apply the SQL in `supabase/migrations` in version order. The numbered migrations expect the UUID-based subject, chapter, topic, and session tables from the base schema. The standalone `supabase/002_migration.sql` was a one-time experiment with text identifiers and drops those tables. Keep it out of the setup sequence.
+
+The current migrations own the syllabus seed. The standalone `supabase/seed.sql` is legacy and also declares the original tables and policies.
+
+Server-side analytics and the AI assistant's quota both use `SUPABASE_SERVICE_ROLE_KEY`. Use a stable `ANALYTICS_PSEUDONYM_KEY` to retain consistent analytics identifiers across service-role key rotations. The analytics migration installs a daily 30-day cleanup when the database has `pg_cron`. On other deployments, schedule `public.prune_analytics_events()` through the database's scheduler.
+
 ## Supabase PostgreSQL Schema
 
 ### `profiles` Table

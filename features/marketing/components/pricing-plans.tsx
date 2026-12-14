@@ -14,7 +14,7 @@ const plans = [
     period: "forever",
     description: "Full access to the core syllabus architecture and topic trackers.",
     features: [
-      "Complete 90-chapter syllabus taxonomy",
+      "Complete JEE Main syllabus taxonomy",
       "Chapter status tracking (5 stages)",
       "Daily study roadmap & sprint timer",
       "Formula memory anchors & derivations",
@@ -100,7 +100,7 @@ export function PricingPlans() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-sm sm:text-lg text-zinc-400 font-normal leading-relaxed max-w-xl mx-auto"
           >
-            Start free with full 90-chapter syllabus access. No credit card required, no hidden paywalls, and zero advertising interruptions.
+            Start free with full JEE Main syllabus access. No credit card required, no hidden paywalls, and zero advertising interruptions.
           </motion.p>
         </div>
 

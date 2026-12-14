@@ -48,7 +48,7 @@ export function AboutHero() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="flex flex-col items-center gap-2 text-xs text-zinc-500 font-medium"
         >
-          <span className="tracking-widest uppercase text-[10px]">The Architecture</span>
+          <span className="tracking-widest uppercase text-[10px] text-zinc-400">The Architecture</span>
           <ChevronDown className="w-4 h-4 text-zinc-400 animate-bounce" />
         </motion.div>
 

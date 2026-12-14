@@ -126,7 +126,7 @@ export function AboutProblemSolution() {
             {/* 5 Connected Obsidian Nodes */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 relative z-10">
               {[
-                { name: "SYLLABUS", desc: "90-Chapter Matrix", icon: Layers },
+                { name: "SYLLABUS", desc: "Syllabus Matrix", icon: Layers },
                 { name: "PROGRESS", desc: "Real-time Telemetry", icon: TrendingUp },
                 { name: "PRACTICE", desc: "Adaptive PYQ Engine", icon: Target },
                 { name: "REVISION", desc: "Spaced Retention Cycles", icon: RotateCcw },

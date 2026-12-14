@@ -20,6 +20,7 @@ import { useDialog } from "@/providers/dialog-provider";
 import { useSettings } from "@/providers/settings-provider";
 import { useCookieConsent } from "@/features/privacy";
 import { resetAccountProgress } from "@/features/study/services/progress";
+import { SessionService } from "@/features/study-engine/services/session.service";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+
+const exportTables = ["user_topic_progress", "study_sessions", "user_bookmarks", "user_notes", "formulas"] as const;
 
 export function PrivacySection() {
   const router = useRouter();
@@ -46,15 +49,27 @@ export function PrivacySection() {
     setIsExporting(true);
     try {
       toast.info("Preparing performance data package...");
-      const { data: progress } = await supabase.from("user_topic_progress").select("*");
-      const { data: sessions } = await supabase.from("study_sessions").select("*");
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Sign in to export your study data.");
+
+      const pageSize = 500;
+      const archive = await Promise.all(exportTables.map(async (table) => {
+        const entries: unknown[] = [];
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await supabase.from(table).select("*")
+            .eq("user_id", user.id).order("id").range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          entries.push(...data);
+          if (data.length < pageSize) break;
+        }
+        return [table, entries] as const;
+      }));
 
       const bundle = {
         platform: "JEE Pro",
         version: "1.0",
         exported_at: new Date().toISOString(),
-        user_topic_progress: progress || [],
-        study_sessions: sessions || [],
+        ...Object.fromEntries(archive),
       };
 
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
@@ -77,8 +92,13 @@ export function PrivacySection() {
   const handleCloudSync = async () => {
     setIsSyncing(true);
     try {
+      if (!await SessionService.syncOfflineSessions()) {
+        toast.error("Could not sync pending study sessions. Please try again.");
+        return;
+      }
       playSound("success");
-      toast.success("Cloud database synchronized! All local records verified.");
+      toast.success("Pending study sessions synced.");
+      router.refresh();
     } finally {
       setIsSyncing(false);
     }
@@ -140,11 +160,11 @@ export function PrivacySection() {
         title="Data Portability & Synchronization"
         icon={ShieldCheck}
         badge="Security"
-        description="Download your complete performance archives, inspect local cache, or trigger cloud synchronization."
+        description="Download your study archive or sync pending study sessions."
       >
         <SettingRow
           title="Export Data Archive"
-          description="Download an offline JSON bundle containing all your topic progress, solve durations, and bookmarks."
+          description="Download your topic progress, study sessions, bookmarks, notes, and formulas as JSON."
           icon={Download}
         >
           <button
@@ -164,7 +184,7 @@ export function PrivacySection() {
 
         <SettingRow
           title="Cloud Backup Sync"
-          description="Force synchronize any queued offline progress and pending telemetry to Supabase."
+          description="Retry uploading study sessions saved while offline."
           icon={Cloud}
         >
           <button

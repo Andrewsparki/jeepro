@@ -90,7 +90,11 @@ export async function getPublicMaintenanceStatus(): Promise<MaintenanceSettings>
     .eq("key", "maintenance_mode")
     .single();
 
-  if (error || !data) {
+  if (error && error.code !== "PGRST116") {
+    throw new Error("Maintenance status could not be loaded.", { cause: error });
+  }
+
+  if (!data) {
     return DEFAULT_MAINTENANCE;
   }
 

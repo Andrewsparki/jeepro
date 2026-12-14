@@ -8,10 +8,10 @@ const pillars = [
     id: "clutter-free",
     title: "Study without clutter",
     tagline: "Everything important stays in one place.",
-    description: "Say goodbye to scattered PDFs, unorganized notes, and confusing forums. Your entire 90-chapter syllabus, theory highlights, formula anchors, and active test records are unified in one physical workspace.",
+    description: "Say goodbye to scattered PDFs, unorganized notes, and confusing forums. Your entire syllabus, theory highlights, formula anchors, and active test records are unified in one physical workspace.",
     icon: Layers,
     badge: "Clarity",
-    highlights: ["Unified 90-chapter curriculum", "Integrated formula reference", "Zero distracting advertisements"],
+    highlights: ["Unified JEE Main curriculum", "Integrated formula reference", "Zero distracting advertisements"],
   },
   {
     id: "analytics",

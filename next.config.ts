@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/dashboard/boards/files/*": ["./features/boards/documents/**/*.pdf", "./features/boards/documents/**/*.webp"],
+  },
   images: {
     remotePatterns: [
       {

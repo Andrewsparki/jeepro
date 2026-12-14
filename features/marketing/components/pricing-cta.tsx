@@ -30,7 +30,7 @@ export function PricingCTA() {
 
           {/* Supporting Text */}
           <p className="text-base sm:text-lg text-zinc-400 font-normal leading-relaxed max-w-xl mx-auto">
-            Build consistency, eliminate distractions, and master all 90 chapters.
+            Build consistency, eliminate distractions, and master all syllabus chapters.
           </p>
 
           {/* CTA Action */}

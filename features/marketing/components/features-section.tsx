@@ -54,7 +54,7 @@ export function FeaturesSection() {
 
                 <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
                   Traditional web platforms force full page reloads every time you open a derivation or switch chapters. 
-                  JEE Pro runs on an optimized client cache with instant state persistence. Jump between 90 chapters without hydration spinners or layout shifts.
+                  JEE Pro runs on an optimized client cache with instant state persistence. Jump between chapters without hydration spinners or layout shifts.
                 </p>
 
                 <div className="pt-2 flex flex-wrap items-center gap-4 text-xs font-mono text-zinc-400">

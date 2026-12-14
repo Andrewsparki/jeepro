@@ -3,7 +3,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import {
   CookieConsentPreferences,
-  DEFAULT_CONSENT_PREFERENCES,
 } from "../types/cookie-consent.types";
 import { getStoredConsent, setStoredConsent } from "../services/cookie-consent.service";
 

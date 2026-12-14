@@ -2,8 +2,10 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getSafeRedirectPath } from "@/app/api/auth/callback/route";
+import { getAuthOrigin } from "../utils/auth-origin.server";
+import { createAuthCallbackUrl, getSafeRedirectPath } from "../utils/auth-redirect";
 
 export async function login(formData: FormData) {
   const supabase = await createClient();
@@ -42,10 +44,13 @@ export async function signup(formData: FormData) {
     return { error: "Email and password are required." };
   }
 
-  const { error } = await supabase.auth.signUp({
+  const destination = getSafeRedirectPath(nextParam);
+  const origin = getAuthOrigin((await headers()).get("origin"));
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
+      emailRedirectTo: createAuthCallbackUrl(origin, destination),
       data: {
         full_name: fullName,
       },
@@ -56,7 +61,8 @@ export async function signup(formData: FormData) {
     return { error: error.message };
   }
 
-  const destination = getSafeRedirectPath(nextParam, "/dashboard");
+  if (!data.session) return { confirmationRequired: true };
+
   revalidatePath("/", "layout");
   redirect(destination);
 }
@@ -71,9 +77,8 @@ export async function logout() {
 
 export async function loginWithGoogle(nextParam?: string | null) {
   const supabase = await createClient();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  const safeNext = getSafeRedirectPath(nextParam, '/dashboard');
-  const callbackUrl = `${siteUrl}/api/auth/callback?next=${encodeURIComponent(safeNext)}`;
+  const origin = getAuthOrigin((await headers()).get("origin"));
+  const callbackUrl = createAuthCallbackUrl(origin, nextParam);
   
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',

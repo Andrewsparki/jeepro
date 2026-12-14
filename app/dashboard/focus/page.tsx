@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { usePerformance } from "@/lib/performance-context";
 import { useFocusStore, TimerMode } from "@/features/focus/store/focus-store";
 import { FocusTimer } from "@/features/focus/components/focus-timer";
 import { FocusControls } from "@/features/focus/components/focus-controls";
@@ -319,7 +320,7 @@ export default function FocusPage() {
   const timerAccumulated = timerMode === 'stopwatch' ? sessionAccumulated : phaseAccumulated;
   const currentTotalTime = getTotalTime();
 
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   // ── Staggered Entrance Variants ──
   const containerVariants: Variants = {

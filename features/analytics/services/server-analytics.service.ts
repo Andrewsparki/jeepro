@@ -1,6 +1,5 @@
-import fs from "fs";
-import { promises as fsPromises } from "fs";
-import path from "path";
+import "server-only";
+import { createServiceRoleClient } from "@/lib/supabase/admin";
 import {
   AnalyticsEvent,
   AnalyticsSummary,
@@ -13,75 +12,43 @@ import {
 const MAX_EVENTS_RETAINED = 5000;
 const RETENTION_DAYS = 30;
 const ACTIVE_SESSION_WINDOW_MS = 5 * 60 * 1000;
-const PERSIST_FILE = path.join(process.cwd(), ".analytics-store.json");
+async function readAnalyticsEvents(userPseudonym?: string): Promise<AnalyticsEvent[]> {
+  const supabase = createServiceRoleClient();
+  const cutoff = new Date(Date.now() - RETENTION_DAYS * 86400000).toISOString();
+  const pageSize = 500;
+  const events: AnalyticsEvent[] = [];
 
-let memoryEvents: AnalyticsEvent[] = [];
-let hasLoaded = false;
-let isPersisting = false;
-let persistTimeout: NodeJS.Timeout | null = null;
+  for (let offset = 0; offset < MAX_EVENTS_RETAINED; offset += pageSize) {
+    let query = supabase.from("analytics_events").select("event")
+      .gte("received_at", cutoff).order("received_at", { ascending: false }).order("id");
+    if (userPseudonym) query = query.eq("user_pseudonym", userPseudonym);
 
-function ensureLoaded(): void {
-  if (hasLoaded) return;
-  hasLoaded = true;
-  try {
-    if (fs.existsSync(PERSIST_FILE)) {
-      const data = JSON.parse(fs.readFileSync(PERSIST_FILE, "utf8"));
-      if (Array.isArray(data)) {
-        memoryEvents = data
-          .filter((e) => !e.path || !String(e.path).startsWith("/admin"))
-          .slice(0, MAX_EVENTS_RETAINED);
-      }
-    }
-  } catch {
-    memoryEvents = [];
+    const { data, error } = await query.range(offset, offset + pageSize - 1);
+    if (error) throw new Error("Analytics storage could not be read.", { cause: error });
+    events.push(...data.map(({ event }) => event as AnalyticsEvent));
+    if (data.length < pageSize) break;
   }
+
+  return events;
 }
 
-function scheduleAsyncPersist(): void {
-  if (persistTimeout) return;
-  persistTimeout = setTimeout(async () => {
-    persistTimeout = null;
-    if (isPersisting) return;
-    isPersisting = true;
-    try {
-      const payload = JSON.stringify(memoryEvents.slice(0, 1000));
-      await fsPromises.writeFile(PERSIST_FILE, payload, "utf8");
-    } catch {
-      // Ignore write errors in ephemeral/serverless environments
-    } finally {
-      isPersisting = false;
-    }
-  }, 2000);
-}
-
-/**
- * Persists an incoming analytics event to the in-memory store and debounced async file.
- */
-export function recordAnalyticsEvent(event: AnalyticsEvent): void {
-  ensureLoaded();
-  // Central admin route exclusion guard
-  if (event.path && event.path.startsWith("/admin")) {
-    return;
-  }
-
-  memoryEvents.unshift(event);
-  if (memoryEvents.length > MAX_EVENTS_RETAINED) {
-    memoryEvents = memoryEvents.slice(0, MAX_EVENTS_RETAINED);
-  }
-
-  scheduleAsyncPersist();
+export async function recordAnalyticsEvent(event: AnalyticsEvent) {
+  const { error } = await createServiceRoleClient()
+    .from("analytics_events")
+    .insert({ id: event.id, user_pseudonym: event.userPseudonym, event });
+  if (error && error.code !== "23505") throw new Error("Analytics event could not be saved.", { cause: error });
 }
 
 /**
  * Retrieves individual telemetry insights for a pseudonymous identifier.
  */
-export function getUserTelemetryInsight(userPseudonym: string): UserTelemetryInsight {
-  ensureLoaded();
-  const userEvents = memoryEvents.filter(
+export async function getUserTelemetryInsight(userPseudonym: string): Promise<UserTelemetryInsight> {
+  const storedEvents = await readAnalyticsEvents(userPseudonym);
+  const userEvents = storedEvents.filter(
     (e) => e.userPseudonym === userPseudonym && (!e.path || !e.path.startsWith("/admin"))
   );
 
-  const userFeatureMap: Record<string, { durationSeconds: number; count: number }> = {};
+  const userFeatureMap: Record<string, { durationSeconds: number; count: number }> = Object.create(null);
   let totalEngSec = 0;
   const sessionIds = new Set<string>();
   let errorCount = 0;
@@ -124,8 +91,8 @@ export function getUserTelemetryInsight(userPseudonym: string): UserTelemetryIns
 /**
  * Computes product intelligence summary across consented events for a given time range.
  */
-export function getAnalyticsSummary(range: string = "all"): AnalyticsSummary {
-  ensureLoaded();
+export async function getAnalyticsSummary(range: string = "all"): Promise<AnalyticsSummary> {
+  const storedEvents = await readAnalyticsEvents();
   const now = Date.now();
   let cutoffTimestamp = 0;
 
@@ -140,7 +107,7 @@ export function getAnalyticsSummary(range: string = "all"): AnalyticsSummary {
   }
 
   // Filter events by date range and guarantee no admin routes exist
-  const events = memoryEvents.filter((e) => {
+  const events = storedEvents.filter((e) => {
     if (e.path && e.path.startsWith("/admin")) return false;
     if (cutoffTimestamp === 0) return true;
     const eventTime = new Date(e.timestamp).getTime();
@@ -148,16 +115,16 @@ export function getAnalyticsSummary(range: string = "all"): AnalyticsSummary {
   });
 
   // Aggregation maps
-  const pageMap: Record<string, number> = {};
-  const featureMap: Record<string, number> = {};
-  const deviceMap: Record<string, number> = {};
+  const pageMap: Record<string, number> = Object.create(null);
+  const featureMap: Record<string, number> = Object.create(null);
+  const deviceMap: Record<string, number> = Object.create(null);
 
   // Engagement maps
   let totalEngagementSeconds = 0;
-  const routeEngagementMap: Record<string, { totalSeconds: number; visitCount: number; feature: string }> = {};
-  const featureEngagementMap: Record<string, { totalSeconds: number; visitCount: number }> = {};
-  const dailyMap: Record<string, { totalSeconds: number; sessions: Set<string> }> = {};
-  const errorsMap: Record<string, { count: number; lastSeen: string; path: string }> = {};
+  const routeEngagementMap: Record<string, { totalSeconds: number; visitCount: number; feature: string }> = Object.create(null);
+  const featureEngagementMap: Record<string, { totalSeconds: number; visitCount: number }> = Object.create(null);
+  const dailyMap: Record<string, { totalSeconds: number; sessions: Set<string> }> = Object.create(null);
+  const errorsMap: Record<string, { count: number; lastSeen: string; path: string }> = Object.create(null);
 
   // Funnel tracking counts
   const funnelCounts = {
@@ -258,7 +225,7 @@ export function getAnalyticsSummary(range: string = "all"): AnalyticsSummary {
 
   // Active sessions in the last 5 minutes (computed from all recent events regardless of date range)
   const latestBySession = new Map<string, number>();
-  memoryEvents.forEach((e) => {
+  storedEvents.forEach((e) => {
     if (e.path && e.path.startsWith("/admin")) return;
     const key = e.sessionId || `${e.browser}-${e.os}-${e.timestamp.slice(0, 10)}`;
     const ts = new Date(e.timestamp).getTime();

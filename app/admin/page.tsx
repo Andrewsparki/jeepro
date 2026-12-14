@@ -7,6 +7,7 @@ import {
   LifeBuoy,
 } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { getDashboardStats, getRecentUsers } from "@/features/admin/services/admin-dashboard.service";
 import { getSystemSettings } from "@/features/admin/services/admin-system.service";
 import { AdminStatCard } from "@/features/admin/components/admin-stat-card";
@@ -39,6 +40,8 @@ function formatTimeAgo(dateStr: string): string {
 }
 
 export default async function AdminDashboardPage() {
+  await connection();
+
   const [stats, recentUsers, systemSettings] = await Promise.all([
     getDashboardStats(),
     getRecentUsers(8),

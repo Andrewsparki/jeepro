@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { usePerformance } from "@/lib/performance-context";
 import { cn } from "@/lib/utils";
 
 interface BrandLogoProps {
@@ -22,7 +23,7 @@ export function BrandLogo({
   size = "md",
   showText = true,
 }: BrandLogoProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   const iconSizes = {
     sm: "w-6 h-6",

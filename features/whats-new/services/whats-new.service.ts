@@ -14,7 +14,7 @@ export async function getPublishedUpdates(userId?: string): Promise<AppUpdate[]>
 
   if (error) {
     console.error("Error fetching published app updates:", error);
-    return [];
+    throw new Error("Failed to load published updates.");
   }
 
   if (!userId || !updates || updates.length === 0) {
@@ -48,7 +48,7 @@ export async function markUpdateAsRead(userId: string, updateId: string): Promis
       update_id: updateId,
       read_at: new Date().toISOString(),
     },
-    { onConflict: "user_id,update_id" }
+    { onConflict: "user_id,update_id", ignoreDuplicates: true }
   );
 
   if (error) {
@@ -70,6 +70,7 @@ export async function markAllUpdatesAsRead(userId: string, updateIds: string[]):
 
   const { error } = await supabase.from("user_app_update_reads").upsert(records, {
     onConflict: "user_id,update_id",
+    ignoreDuplicates: true,
   });
 
   if (error) {

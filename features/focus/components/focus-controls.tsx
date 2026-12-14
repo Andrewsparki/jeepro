@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { usePerformance } from "@/lib/performance-context";
 import { Button } from "@/components/ui/button";
 import { 
   Play, 
@@ -56,7 +57,7 @@ export function FocusControls({
     setTimerMode 
   } = useFocusStore();
   const { playSound } = useSettings();
-  const shouldReduceMotion = useReducedMotion();
+  const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
   const studyMinutes = Math.floor(defaultStudyTime / 60);
   const breakMinutes = Math.floor(defaultBreakTime / 60);

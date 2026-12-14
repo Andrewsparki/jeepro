@@ -11,15 +11,16 @@ INSERT INTO subjects (slug, name)
 VALUES ('physics', 'Physics')
 ON CONFLICT (slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'physics-measurement', 
   'Physics & Measurement', 
   'The foundation of physics covering units, dimensions, and measurement techniques.', 
+  'Medium',
   1
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -27,10 +28,11 @@ SELECT
   'Units and Measurements', 
   1
 FROM chapters WHERE slug = 'physics-measurement'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Units and Measurements' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'physics-measurement')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -39,10 +41,11 @@ SELECT
   'Dimensional Analysis', 
   2
 FROM chapters WHERE slug = 'physics-measurement'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Dimensional Analysis' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'physics-measurement')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -51,10 +54,11 @@ SELECT
   'Errors in Measurement', 
   3
 FROM chapters WHERE slug = 'physics-measurement'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Errors in Measurement' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'physics-measurement')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -63,21 +67,23 @@ SELECT
   'Significant Figures', 
   4
 FROM chapters WHERE slug = 'physics-measurement'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Significant Figures' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'physics-measurement')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'kinematics', 
   'Kinematics', 
   'The study of motion without considering its causes. Fundamental for all of mechanics.', 
+  'Medium',
   2
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -85,10 +91,11 @@ SELECT
   'Motion in a Straight Line', 
   1
 FROM chapters WHERE slug = 'kinematics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Motion in a Straight Line' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'kinematics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -97,10 +104,11 @@ SELECT
   'Motion in a Plane', 
   2
 FROM chapters WHERE slug = 'kinematics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Motion in a Plane' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'kinematics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -109,10 +117,11 @@ SELECT
   'Projectile Motion', 
   3
 FROM chapters WHERE slug = 'kinematics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Projectile Motion' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'kinematics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -121,21 +130,23 @@ SELECT
   'Relative Velocity', 
   4
 FROM chapters WHERE slug = 'kinematics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Relative Velocity' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'kinematics')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'laws-of-motion', 
   'Laws of Motion', 
   'The foundation of classical mechanics describing the relationship between a body and the forces acting upon it.', 
+  'Medium',
   3
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -143,10 +154,11 @@ SELECT
   'Newton''s Laws', 
   1
 FROM chapters WHERE slug = 'laws-of-motion'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Newton''s Laws' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'laws-of-motion')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -155,10 +167,11 @@ SELECT
   'Conservation of Momentum', 
   2
 FROM chapters WHERE slug = 'laws-of-motion'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Conservation of Momentum' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'laws-of-motion')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -167,10 +180,11 @@ SELECT
   'Friction', 
   3
 FROM chapters WHERE slug = 'laws-of-motion'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Friction' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'laws-of-motion')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -179,21 +193,23 @@ SELECT
   'Circular Motion Dynamics', 
   4
 FROM chapters WHERE slug = 'laws-of-motion'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Circular Motion Dynamics' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'laws-of-motion')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'work-energy-power', 
   'Work Energy Power', 
   'Core concepts of energy conservation, work done by forces, and power.', 
+  'Medium',
   4
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -201,10 +217,11 @@ SELECT
   'Work-Energy Theorem', 
   1
 FROM chapters WHERE slug = 'work-energy-power'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Work-Energy Theorem' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'work-energy-power')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -213,10 +230,11 @@ SELECT
   'Conservative Forces', 
   2
 FROM chapters WHERE slug = 'work-energy-power'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Conservative Forces' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'work-energy-power')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -225,10 +243,11 @@ SELECT
   'Potential Energy', 
   3
 FROM chapters WHERE slug = 'work-energy-power'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Potential Energy' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'work-energy-power')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -237,21 +256,23 @@ SELECT
   'Collisions', 
   4
 FROM chapters WHERE slug = 'work-energy-power'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Collisions' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'work-energy-power')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'rotational-motion', 
   'Rotational Motion', 
   'Complex mechanics involving rigid bodies rotating about a fixed or moving axis.', 
+  'Medium',
   5
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -259,10 +280,11 @@ SELECT
   'Center of Mass', 
   1
 FROM chapters WHERE slug = 'rotational-motion'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Center of Mass' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'rotational-motion')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -271,10 +293,11 @@ SELECT
   'Torque and Angular Momentum', 
   2
 FROM chapters WHERE slug = 'rotational-motion'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Torque and Angular Momentum' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'rotational-motion')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -283,10 +306,11 @@ SELECT
   'Moment of Inertia', 
   3
 FROM chapters WHERE slug = 'rotational-motion'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Moment of Inertia' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'rotational-motion')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -295,21 +319,23 @@ SELECT
   'Rolling Motion', 
   4
 FROM chapters WHERE slug = 'rotational-motion'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Rolling Motion' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'rotational-motion')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'gravitation', 
   'Gravitation', 
   'The study of the fundamental force of gravity governing planetary motion.', 
+  'Medium',
   6
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -317,10 +343,11 @@ SELECT
   'Universal Law of Gravitation', 
   1
 FROM chapters WHERE slug = 'gravitation'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Universal Law of Gravitation' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'gravitation')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -329,10 +356,11 @@ SELECT
   'Acceleration Due to Gravity', 
   2
 FROM chapters WHERE slug = 'gravitation'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Acceleration Due to Gravity' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'gravitation')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -341,10 +369,11 @@ SELECT
   'Kepler''s Laws', 
   3
 FROM chapters WHERE slug = 'gravitation'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Kepler''s Laws' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'gravitation')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -353,31 +382,34 @@ SELECT
   'Escape Velocity and Satellites', 
   4
 FROM chapters WHERE slug = 'gravitation'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Escape Velocity and Satellites' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'gravitation')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'properties-of-solids-liquids', 
   'Properties of Solids & Liquids', 
   NULL, 
+  'Medium',
   7
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'thermodynamics', 
   'Thermodynamics', 
   'The study of heat, work, and temperature, and their relation to energy and radiation.', 
+  'Medium',
   8
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -385,10 +417,11 @@ SELECT
   'Zeroth and First Law of Thermodynamics', 
   1
 FROM chapters WHERE slug = 'thermodynamics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Zeroth and First Law of Thermodynamics' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'thermodynamics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -397,10 +430,11 @@ SELECT
   'Specific Heat Capacity', 
   2
 FROM chapters WHERE slug = 'thermodynamics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Specific Heat Capacity' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'thermodynamics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -409,10 +443,11 @@ SELECT
   'Thermodynamic Processes', 
   3
 FROM chapters WHERE slug = 'thermodynamics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Thermodynamic Processes' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'thermodynamics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -421,41 +456,45 @@ SELECT
   'Carnot Engine and Second Law', 
   4
 FROM chapters WHERE slug = 'thermodynamics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Carnot Engine and Second Law' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'thermodynamics')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'kinetic-theory', 
   'Kinetic Theory', 
   NULL, 
+  'Medium',
   9
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'oscillations-waves', 
   'Oscillations & Waves', 
   NULL, 
+  'Medium',
   10
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'electrostatics', 
   'Electrostatics', 
   'The study of stationary electric charges, fields, and potentials.', 
+  'Medium',
   11
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -463,10 +502,11 @@ SELECT
   'Coulomb''s Law', 
   1
 FROM chapters WHERE slug = 'electrostatics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Coulomb''s Law' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electrostatics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -475,10 +515,11 @@ SELECT
   'Electric Field and Gauss''s Law', 
   2
 FROM chapters WHERE slug = 'electrostatics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Electric Field and Gauss''s Law' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electrostatics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -487,10 +528,11 @@ SELECT
   'Electric Potential', 
   3
 FROM chapters WHERE slug = 'electrostatics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Electric Potential' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electrostatics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -499,21 +541,23 @@ SELECT
   'Capacitors and Capacitance', 
   4
 FROM chapters WHERE slug = 'electrostatics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Capacitors and Capacitance' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electrostatics')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'current-electricity', 
   'Current Electricity', 
   'The flow of electric charge and the analysis of electrical circuits.', 
+  'Medium',
   12
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -521,10 +565,11 @@ SELECT
   'Ohm''s Law and Resistance', 
   1
 FROM chapters WHERE slug = 'current-electricity'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Ohm''s Law and Resistance' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'current-electricity')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -533,10 +578,11 @@ SELECT
   'Kirchhoff''s Laws', 
   2
 FROM chapters WHERE slug = 'current-electricity'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Kirchhoff''s Laws' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'current-electricity')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -545,10 +591,11 @@ SELECT
   'Wheatstone Bridge', 
   3
 FROM chapters WHERE slug = 'current-electricity'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Wheatstone Bridge' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'current-electricity')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -557,41 +604,45 @@ SELECT
   'Potentiometer and Heating Effect', 
   4
 FROM chapters WHERE slug = 'current-electricity'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Potentiometer and Heating Effect' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'current-electricity')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'magnetic-effects-of-current-magnetism', 
   'Magnetic Effects of Current & Magnetism', 
   NULL, 
+  'Medium',
   13
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'emi-ac', 
   'EMI & AC', 
   NULL, 
+  'Medium',
   14
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'electromagnetic-waves', 
   'Electromagnetic Waves', 
   'The propagation of oscillating electric and magnetic fields.', 
+  'Medium',
   15
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -599,10 +650,11 @@ SELECT
   'Displacement Current', 
   1
 FROM chapters WHERE slug = 'electromagnetic-waves'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Displacement Current' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electromagnetic-waves')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -611,10 +663,11 @@ SELECT
   'EM Wave Properties', 
   2
 FROM chapters WHERE slug = 'electromagnetic-waves'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'EM Wave Properties' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electromagnetic-waves')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -623,21 +676,23 @@ SELECT
   'Electromagnetic Spectrum', 
   3
 FROM chapters WHERE slug = 'electromagnetic-waves'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Electromagnetic Spectrum' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electromagnetic-waves')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'optics', 
   'Optics', 
   'The behavior and properties of light, including geometric and wave optics.', 
+  'Medium',
   16
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -645,10 +700,11 @@ SELECT
   'Reflection and Refraction', 
   1
 FROM chapters WHERE slug = 'optics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Reflection and Refraction' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'optics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -657,10 +713,11 @@ SELECT
   'Lenses and Mirrors', 
   2
 FROM chapters WHERE slug = 'optics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Lenses and Mirrors' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'optics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -669,10 +726,11 @@ SELECT
   'Optical Instruments', 
   3
 FROM chapters WHERE slug = 'optics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Optical Instruments' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'optics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -681,10 +739,11 @@ SELECT
   'Wave Optics (Young''s Double Slit Experiment)', 
   4
 FROM chapters WHERE slug = 'optics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Wave Optics (Young''s Double Slit Experiment)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'optics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -693,51 +752,56 @@ SELECT
   'Diffraction and Polarization', 
   5
 FROM chapters WHERE slug = 'optics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Diffraction and Polarization' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'optics')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'dual-nature', 
   'Dual Nature', 
   NULL, 
+  'Medium',
   17
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'atoms', 
   'Atoms', 
   NULL, 
+  'Medium',
   18
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'nuclei', 
   'Nuclei', 
   NULL, 
+  'Medium',
   19
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'electronic-devices', 
   'Electronic Devices', 
   'The physics of semiconductors and basic electronic components.', 
+  'Medium',
   20
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -745,10 +809,11 @@ SELECT
   'Semiconductors (p-type, n-type)', 
   1
 FROM chapters WHERE slug = 'electronic-devices'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Semiconductors (p-type, n-type)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electronic-devices')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -757,10 +822,11 @@ SELECT
   'p-n Junction Diode', 
   2
 FROM chapters WHERE slug = 'electronic-devices'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'p-n Junction Diode' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electronic-devices')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -769,10 +835,11 @@ SELECT
   'Rectifiers', 
   3
 FROM chapters WHERE slug = 'electronic-devices'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Rectifiers' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electronic-devices')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -781,21 +848,23 @@ SELECT
   'Logic Gates', 
   4
 FROM chapters WHERE slug = 'electronic-devices'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Logic Gates' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'electronic-devices')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'experimental-skills', 
   'Experimental Skills', 
   'Practical experimental skills required for physics laboratory work.', 
+  'Medium',
   21
 FROM subjects WHERE slug = 'physics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -803,10 +872,11 @@ SELECT
   'Vernier Calipers', 
   1
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Vernier Calipers' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -815,10 +885,11 @@ SELECT
   'Screw Gauge', 
   2
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Screw Gauge' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -827,10 +898,11 @@ SELECT
   'Simple Pendulum Energy-loss Graph', 
   3
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Simple Pendulum Energy-loss Graph' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -839,10 +911,11 @@ SELECT
   'Metre Scale Moments', 
   4
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Metre Scale Moments' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -851,10 +924,11 @@ SELECT
   'Young''s Modulus', 
   5
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Young''s Modulus' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -863,10 +937,11 @@ SELECT
   'Surface Tension by Capillary Rise', 
   6
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Surface Tension by Capillary Rise' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -875,10 +950,11 @@ SELECT
   'Viscosity', 
   7
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Viscosity' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -887,10 +963,11 @@ SELECT
   'Resonance Tube', 
   8
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Resonance Tube' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -899,10 +976,11 @@ SELECT
   'Specific Heat by Mixtures', 
   9
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Specific Heat by Mixtures' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -911,10 +989,11 @@ SELECT
   'Metre Bridge Resistivity', 
   10
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Metre Bridge Resistivity' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -923,10 +1002,11 @@ SELECT
   'Ohm''s Law', 
   11
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Ohm''s Law' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -935,10 +1015,11 @@ SELECT
   'Galvanometer Figure of Merit', 
   12
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Galvanometer Figure of Merit' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -947,10 +1028,11 @@ SELECT
   'Focal Lengths', 
   13
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Focal Lengths' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -959,10 +1041,11 @@ SELECT
   'Prism Deviation', 
   14
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Prism Deviation' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -971,10 +1054,11 @@ SELECT
   'Refractive Index', 
   15
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Refractive Index' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -983,10 +1067,11 @@ SELECT
   'Diode/Zener Characteristics', 
   16
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Diode/Zener Characteristics' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -995,10 +1080,11 @@ SELECT
   'Component Identification', 
   17
 FROM chapters WHERE slug = 'experimental-skills'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'physics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Component Identification' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'experimental-skills')
+  AND chapter_id = chapters.id
 );
 
 -- ==========================================
@@ -1009,15 +1095,16 @@ INSERT INTO subjects (slug, name)
 VALUES ('chemistry', 'Chemistry')
 ON CONFLICT (slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'some-basic-concepts-in-chemistry', 
   'Some Basic Concepts in Chemistry', 
   'Fundamental concepts of chemical calculations.', 
+  'Medium',
   1
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1025,10 +1112,11 @@ SELECT
   'Mole concept', 
   1
 FROM chapters WHERE slug = 'some-basic-concepts-in-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Mole concept' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'some-basic-concepts-in-chemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1037,10 +1125,11 @@ SELECT
   'Stoichiometry', 
   2
 FROM chapters WHERE slug = 'some-basic-concepts-in-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Stoichiometry' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'some-basic-concepts-in-chemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1049,10 +1138,11 @@ SELECT
   'Concentration terms', 
   3
 FROM chapters WHERE slug = 'some-basic-concepts-in-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Concentration terms' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'some-basic-concepts-in-chemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1061,21 +1151,23 @@ SELECT
   'Empirical and molecular formula', 
   4
 FROM chapters WHERE slug = 'some-basic-concepts-in-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Empirical and molecular formula' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'some-basic-concepts-in-chemistry')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'atomic-structure', 
   'Atomic Structure', 
   'The fundamental building blocks of matter and quantum mechanical model.', 
+  'Medium',
   2
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1083,10 +1175,11 @@ SELECT
   'Bohr model', 
   1
 FROM chapters WHERE slug = 'atomic-structure'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Bohr model' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'atomic-structure')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1095,10 +1188,11 @@ SELECT
   'Quantum mechanical model', 
   2
 FROM chapters WHERE slug = 'atomic-structure'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Quantum mechanical model' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'atomic-structure')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1107,10 +1201,11 @@ SELECT
   'Quantum numbers', 
   3
 FROM chapters WHERE slug = 'atomic-structure'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Quantum numbers' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'atomic-structure')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1119,21 +1214,23 @@ SELECT
   'Electronic configuration', 
   4
 FROM chapters WHERE slug = 'atomic-structure'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Electronic configuration' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'atomic-structure')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'chemical-bonding-and-molecular-structure', 
   'Chemical Bonding and Molecular Structure', 
   'How atoms combine to form molecules and the structures they create.', 
+  'Medium',
   3
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1141,10 +1238,11 @@ SELECT
   'VSEPR theory', 
   1
 FROM chapters WHERE slug = 'chemical-bonding-and-molecular-structure'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'VSEPR theory' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-bonding-and-molecular-structure')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1153,10 +1251,11 @@ SELECT
   'Valence bond theory', 
   2
 FROM chapters WHERE slug = 'chemical-bonding-and-molecular-structure'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Valence bond theory' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-bonding-and-molecular-structure')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1165,10 +1264,11 @@ SELECT
   'Molecular orbital theory', 
   3
 FROM chapters WHERE slug = 'chemical-bonding-and-molecular-structure'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Molecular orbital theory' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-bonding-and-molecular-structure')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1177,21 +1277,23 @@ SELECT
   'Hydrogen bonding', 
   4
 FROM chapters WHERE slug = 'chemical-bonding-and-molecular-structure'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Hydrogen bonding' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-bonding-and-molecular-structure')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'chemical-thermodynamics', 
   'Chemical Thermodynamics', 
   'Energy changes in chemical reactions.', 
+  'Medium',
   4
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1199,10 +1301,11 @@ SELECT
   'First law of thermodynamics', 
   1
 FROM chapters WHERE slug = 'chemical-thermodynamics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'First law of thermodynamics' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-thermodynamics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1211,10 +1314,11 @@ SELECT
   'Enthalpy, entropy, and free energy', 
   2
 FROM chapters WHERE slug = 'chemical-thermodynamics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Enthalpy, entropy, and free energy' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-thermodynamics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1223,21 +1327,23 @@ SELECT
   'Spontaneity of reactions', 
   3
 FROM chapters WHERE slug = 'chemical-thermodynamics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Spontaneity of reactions' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-thermodynamics')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'solutions', 
   'Solutions', 
   'Properties of homogeneous mixtures.', 
+  'Medium',
   5
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1245,10 +1351,11 @@ SELECT
   'Types of solutions', 
   1
 FROM chapters WHERE slug = 'solutions'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Types of solutions' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'solutions')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1257,10 +1364,11 @@ SELECT
   'Raoult''s law', 
   2
 FROM chapters WHERE slug = 'solutions'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Raoult''s law' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'solutions')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1269,10 +1377,11 @@ SELECT
   'Colligative properties', 
   3
 FROM chapters WHERE slug = 'solutions'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Colligative properties' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'solutions')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1281,21 +1390,23 @@ SELECT
   'Van''t Hoff factor', 
   4
 FROM chapters WHERE slug = 'solutions'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Van''t Hoff factor' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'solutions')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'equilibrium', 
   'Equilibrium', 
   'The state in which forward and reverse reaction rates are equal.', 
+  'Medium',
   6
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1303,10 +1414,11 @@ SELECT
   'Chemical equilibrium', 
   1
 FROM chapters WHERE slug = 'equilibrium'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Chemical equilibrium' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'equilibrium')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1315,10 +1427,11 @@ SELECT
   'Le Chatelier''s principle', 
   2
 FROM chapters WHERE slug = 'equilibrium'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Le Chatelier''s principle' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'equilibrium')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1327,10 +1440,11 @@ SELECT
   'Ionic equilibrium', 
   3
 FROM chapters WHERE slug = 'equilibrium'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Ionic equilibrium' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'equilibrium')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1339,10 +1453,11 @@ SELECT
   'pH and buffer solutions', 
   4
 FROM chapters WHERE slug = 'equilibrium'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'pH and buffer solutions' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'equilibrium')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1351,21 +1466,23 @@ SELECT
   'Solubility product', 
   5
 FROM chapters WHERE slug = 'equilibrium'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Solubility product' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'equilibrium')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'redox-reactions-and-electrochemistry', 
   'Redox Reactions and Electrochemistry', 
   'Electron transfer reactions and their applications.', 
+  'Medium',
   7
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1373,10 +1490,11 @@ SELECT
   'Oxidation numbers', 
   1
 FROM chapters WHERE slug = 'redox-reactions-and-electrochemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Oxidation numbers' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'redox-reactions-and-electrochemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1385,10 +1503,11 @@ SELECT
   'Balancing redox reactions', 
   2
 FROM chapters WHERE slug = 'redox-reactions-and-electrochemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Balancing redox reactions' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'redox-reactions-and-electrochemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1397,10 +1516,11 @@ SELECT
   'Galvanic cells and Nernst equation', 
   3
 FROM chapters WHERE slug = 'redox-reactions-and-electrochemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Galvanic cells and Nernst equation' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'redox-reactions-and-electrochemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1409,21 +1529,23 @@ SELECT
   'Electrolysis', 
   4
 FROM chapters WHERE slug = 'redox-reactions-and-electrochemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Electrolysis' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'redox-reactions-and-electrochemistry')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'chemical-kinetics', 
   'Chemical Kinetics', 
   'Rates of chemical reactions and factors affecting them.', 
+  'Medium',
   8
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1431,10 +1553,11 @@ SELECT
   'Rate of reaction', 
   1
 FROM chapters WHERE slug = 'chemical-kinetics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Rate of reaction' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-kinetics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1443,10 +1566,11 @@ SELECT
   'Order and molecularity', 
   2
 FROM chapters WHERE slug = 'chemical-kinetics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Order and molecularity' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-kinetics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1455,10 +1579,11 @@ SELECT
   'Integrated rate equations', 
   3
 FROM chapters WHERE slug = 'chemical-kinetics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Integrated rate equations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-kinetics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1467,21 +1592,23 @@ SELECT
   'Arrhenius equation', 
   4
 FROM chapters WHERE slug = 'chemical-kinetics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Arrhenius equation' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'chemical-kinetics')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'classification-of-elements-and-periodicity-in-properties', 
   'Classification of Elements and Periodicity in Properties', 
   'Organization of elements and trends in their properties.', 
+  'Medium',
   9
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1489,10 +1616,11 @@ SELECT
   'Modern periodic table', 
   1
 FROM chapters WHERE slug = 'classification-of-elements-and-periodicity-in-properties'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Modern periodic table' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'classification-of-elements-and-periodicity-in-properties')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1501,21 +1629,23 @@ SELECT
   'Periodic trends (atomic radii, ionization energy, electron gain enthalpy, electronegativity)', 
   2
 FROM chapters WHERE slug = 'classification-of-elements-and-periodicity-in-properties'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Periodic trends (atomic radii, ionization energy, electron gain enthalpy, electronegativity)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'classification-of-elements-and-periodicity-in-properties')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'p-block-elements', 
   'p-Block Elements', 
   'Chemistry of elements in groups 13 through 18.', 
+  'Medium',
   10
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1523,10 +1653,11 @@ SELECT
   'Group 13 to 18 elements', 
   1
 FROM chapters WHERE slug = 'p-block-elements'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Group 13 to 18 elements' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'p-block-elements')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1535,10 +1666,11 @@ SELECT
   'General trends', 
   2
 FROM chapters WHERE slug = 'p-block-elements'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'General trends' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'p-block-elements')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1547,21 +1679,23 @@ SELECT
   'Important compounds and their properties', 
   3
 FROM chapters WHERE slug = 'p-block-elements'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Important compounds and their properties' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'p-block-elements')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'd-and-f-block-elements', 
   'd- and f-Block Elements', 
   'Chemistry of transition and inner transition metals.', 
+  'Medium',
   11
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1569,10 +1703,11 @@ SELECT
   'Transition elements (d-block)', 
   1
 FROM chapters WHERE slug = 'd-and-f-block-elements'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Transition elements (d-block)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'd-and-f-block-elements')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1581,10 +1716,11 @@ SELECT
   'Lanthanoids and Actinoids (f-block)', 
   2
 FROM chapters WHERE slug = 'd-and-f-block-elements'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Lanthanoids and Actinoids (f-block)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'd-and-f-block-elements')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1593,21 +1729,23 @@ SELECT
   'Properties and trends', 
   3
 FROM chapters WHERE slug = 'd-and-f-block-elements'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Properties and trends' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'd-and-f-block-elements')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'coordination-compounds', 
   'Coordination Compounds', 
   'Complexes formed by transition metals.', 
+  'Medium',
   12
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1615,10 +1753,11 @@ SELECT
   'Werner''s theory', 
   1
 FROM chapters WHERE slug = 'coordination-compounds'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Werner''s theory' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'coordination-compounds')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1627,10 +1766,11 @@ SELECT
   'Nomenclature', 
   2
 FROM chapters WHERE slug = 'coordination-compounds'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Nomenclature' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'coordination-compounds')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1639,10 +1779,11 @@ SELECT
   'Isomerism', 
   3
 FROM chapters WHERE slug = 'coordination-compounds'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Isomerism' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'coordination-compounds')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1651,21 +1792,23 @@ SELECT
   'Valence bond theory and Crystal field theory', 
   4
 FROM chapters WHERE slug = 'coordination-compounds'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Valence bond theory and Crystal field theory' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'coordination-compounds')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'purification-and-characterisation-of-organic-compounds', 
   'Purification and Characterisation of Organic Compounds', 
   'Techniques for isolating and analyzing organic substances.', 
+  'Medium',
   13
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1673,10 +1816,11 @@ SELECT
   'Methods of purification', 
   1
 FROM chapters WHERE slug = 'purification-and-characterisation-of-organic-compounds'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Methods of purification' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'purification-and-characterisation-of-organic-compounds')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1685,10 +1829,11 @@ SELECT
   'Qualitative analysis', 
   2
 FROM chapters WHERE slug = 'purification-and-characterisation-of-organic-compounds'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Qualitative analysis' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'purification-and-characterisation-of-organic-compounds')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1697,21 +1842,23 @@ SELECT
   'Quantitative analysis', 
   3
 FROM chapters WHERE slug = 'purification-and-characterisation-of-organic-compounds'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Quantitative analysis' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'purification-and-characterisation-of-organic-compounds')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'some-basic-principles-of-organic-chemistry', 
   'Some Basic Principles of Organic Chemistry', 
   'Fundamental concepts underlying organic reactions.', 
+  'Medium',
   14
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1719,10 +1866,11 @@ SELECT
   'IUPAC nomenclature', 
   1
 FROM chapters WHERE slug = 'some-basic-principles-of-organic-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'IUPAC nomenclature' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'some-basic-principles-of-organic-chemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1731,10 +1879,11 @@ SELECT
   'Electronic effects (inductive, resonance, hyperconjugation)', 
   2
 FROM chapters WHERE slug = 'some-basic-principles-of-organic-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Electronic effects (inductive, resonance, hyperconjugation)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'some-basic-principles-of-organic-chemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1743,10 +1892,11 @@ SELECT
   'Isomerism', 
   3
 FROM chapters WHERE slug = 'some-basic-principles-of-organic-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Isomerism' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'some-basic-principles-of-organic-chemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1755,21 +1905,23 @@ SELECT
   'Reaction intermediates', 
   4
 FROM chapters WHERE slug = 'some-basic-principles-of-organic-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Reaction intermediates' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'some-basic-principles-of-organic-chemistry')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'hydrocarbons', 
   'Hydrocarbons', 
   'Compounds containing only carbon and hydrogen.', 
+  'Medium',
   15
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1777,10 +1929,11 @@ SELECT
   'Alkanes', 
   1
 FROM chapters WHERE slug = 'hydrocarbons'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Alkanes' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'hydrocarbons')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1789,10 +1942,11 @@ SELECT
   'Alkenes', 
   2
 FROM chapters WHERE slug = 'hydrocarbons'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Alkenes' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'hydrocarbons')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1801,10 +1955,11 @@ SELECT
   'Alkynes', 
   3
 FROM chapters WHERE slug = 'hydrocarbons'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Alkynes' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'hydrocarbons')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1813,21 +1968,23 @@ SELECT
   'Aromatic hydrocarbons (Benzene)', 
   4
 FROM chapters WHERE slug = 'hydrocarbons'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Aromatic hydrocarbons (Benzene)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'hydrocarbons')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'organic-compounds-containing-halogens', 
   'Organic Compounds Containing Halogens', 
   'Alkyl and aryl halides and their reactions.', 
+  'Medium',
   16
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1835,10 +1992,11 @@ SELECT
   'Haloalkanes and haloarenes', 
   1
 FROM chapters WHERE slug = 'organic-compounds-containing-halogens'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Haloalkanes and haloarenes' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'organic-compounds-containing-halogens')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1847,10 +2005,11 @@ SELECT
   'Substitution reactions (SN1, SN2)', 
   2
 FROM chapters WHERE slug = 'organic-compounds-containing-halogens'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Substitution reactions (SN1, SN2)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'organic-compounds-containing-halogens')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1859,21 +2018,23 @@ SELECT
   'Elimination reactions', 
   3
 FROM chapters WHERE slug = 'organic-compounds-containing-halogens'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Elimination reactions' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'organic-compounds-containing-halogens')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'organic-compounds-containing-oxygen', 
   'Organic Compounds Containing Oxygen', 
   'Oxygen-containing functional groups and their chemistry.', 
+  'Medium',
   17
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1881,10 +2042,11 @@ SELECT
   'Alcohols, Phenols, and Ethers', 
   1
 FROM chapters WHERE slug = 'organic-compounds-containing-oxygen'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Alcohols, Phenols, and Ethers' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'organic-compounds-containing-oxygen')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1893,10 +2055,11 @@ SELECT
   'Aldehydes and Ketones', 
   2
 FROM chapters WHERE slug = 'organic-compounds-containing-oxygen'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Aldehydes and Ketones' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'organic-compounds-containing-oxygen')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1905,21 +2068,23 @@ SELECT
   'Carboxylic Acids', 
   3
 FROM chapters WHERE slug = 'organic-compounds-containing-oxygen'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Carboxylic Acids' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'organic-compounds-containing-oxygen')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'organic-compounds-containing-nitrogen', 
   'Organic Compounds Containing Nitrogen', 
   'Nitrogen-containing functional groups.', 
+  'Medium',
   18
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1927,10 +2092,11 @@ SELECT
   'Amines', 
   1
 FROM chapters WHERE slug = 'organic-compounds-containing-nitrogen'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Amines' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'organic-compounds-containing-nitrogen')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1939,21 +2105,23 @@ SELECT
   'Diazonium salts', 
   2
 FROM chapters WHERE slug = 'organic-compounds-containing-nitrogen'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Diazonium salts' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'organic-compounds-containing-nitrogen')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'biomolecules', 
   'Biomolecules', 
   'Molecules essential for life processes.', 
+  'Medium',
   19
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -1961,10 +2129,11 @@ SELECT
   'Carbohydrates', 
   1
 FROM chapters WHERE slug = 'biomolecules'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Carbohydrates' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'biomolecules')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1973,10 +2142,11 @@ SELECT
   'Proteins', 
   2
 FROM chapters WHERE slug = 'biomolecules'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Proteins' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'biomolecules')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1985,10 +2155,11 @@ SELECT
   'Vitamins', 
   3
 FROM chapters WHERE slug = 'biomolecules'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Vitamins' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'biomolecules')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -1997,21 +2168,23 @@ SELECT
   'Nucleic acids', 
   4
 FROM chapters WHERE slug = 'biomolecules'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Nucleic acids' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'biomolecules')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'principles-related-to-practical-chemistry', 
   'Principles Related to Practical Chemistry', 
   'Practical laboratory techniques and concepts.', 
+  'Medium',
   20
 FROM subjects WHERE slug = 'chemistry'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2019,10 +2192,11 @@ SELECT
   'Titrations (Acid-base, Redox)', 
   1
 FROM chapters WHERE slug = 'principles-related-to-practical-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Titrations (Acid-base, Redox)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'principles-related-to-practical-chemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2031,10 +2205,11 @@ SELECT
   'Salt analysis', 
   2
 FROM chapters WHERE slug = 'principles-related-to-practical-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Salt analysis' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'principles-related-to-practical-chemistry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2043,10 +2218,11 @@ SELECT
   'Preparation of standard solutions', 
   3
 FROM chapters WHERE slug = 'principles-related-to-practical-chemistry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'chemistry')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Preparation of standard solutions' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'principles-related-to-practical-chemistry')
+  AND chapter_id = chapters.id
 );
 
 -- ==========================================
@@ -2057,15 +2233,16 @@ INSERT INTO subjects (slug, name)
 VALUES ('mathematics', 'Mathematics')
 ON CONFLICT (slug) DO NOTHING;
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'sets', 
   'Sets', 
   'Fundamental concepts of collections of objects.', 
+  'Medium',
   1
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2073,10 +2250,11 @@ SELECT
   'Sets and their representations', 
   1
 FROM chapters WHERE slug = 'sets'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Sets and their representations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'sets')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2085,10 +2263,11 @@ SELECT
   'Union, intersection and complement', 
   2
 FROM chapters WHERE slug = 'sets'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Union, intersection and complement' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'sets')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2097,21 +2276,23 @@ SELECT
   'Venn diagrams', 
   3
 FROM chapters WHERE slug = 'sets'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Venn diagrams' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'sets')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'relations', 
   'Relations', 
   'The mapping between sets and their properties.', 
+  'Medium',
   2
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2119,10 +2300,11 @@ SELECT
   'Relations and Functions', 
   1
 FROM chapters WHERE slug = 'relations'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Relations and Functions' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'relations')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2131,10 +2313,11 @@ SELECT
   'Domain, codomain and range', 
   2
 FROM chapters WHERE slug = 'relations'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Domain, codomain and range' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'relations')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2143,21 +2326,23 @@ SELECT
   'Types of relations', 
   3
 FROM chapters WHERE slug = 'relations'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Types of relations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'relations')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'complex-numbers', 
   'Complex Numbers', 
   'Numbers with real and imaginary parts and their geometric representation.', 
+  'Medium',
   3
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2165,10 +2350,11 @@ SELECT
   'Algebra of complex numbers', 
   1
 FROM chapters WHERE slug = 'complex-numbers'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Algebra of complex numbers' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'complex-numbers')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2177,10 +2363,11 @@ SELECT
   'Argand diagram', 
   2
 FROM chapters WHERE slug = 'complex-numbers'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Argand diagram' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'complex-numbers')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2189,10 +2376,11 @@ SELECT
   'Polar representation', 
   3
 FROM chapters WHERE slug = 'complex-numbers'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Polar representation' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'complex-numbers')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2201,21 +2389,23 @@ SELECT
   'Roots of unity', 
   4
 FROM chapters WHERE slug = 'complex-numbers'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Roots of unity' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'complex-numbers')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'quadratic-equations', 
   'Quadratic Equations', 
   'Polynomial equations of degree two and their properties.', 
+  'Medium',
   4
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2223,10 +2413,11 @@ SELECT
   'Roots of a quadratic equation', 
   1
 FROM chapters WHERE slug = 'quadratic-equations'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Roots of a quadratic equation' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'quadratic-equations')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2235,10 +2426,11 @@ SELECT
   'Relationship between roots and coefficients', 
   2
 FROM chapters WHERE slug = 'quadratic-equations'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Relationship between roots and coefficients' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'quadratic-equations')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2247,21 +2439,23 @@ SELECT
   'Nature of roots', 
   3
 FROM chapters WHERE slug = 'quadratic-equations'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Nature of roots' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'quadratic-equations')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'matrices', 
   'Matrices', 
   'Rectangular arrays of numbers and their algebraic operations.', 
+  'Medium',
   5
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2269,10 +2463,11 @@ SELECT
   'Types of matrices', 
   1
 FROM chapters WHERE slug = 'matrices'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Types of matrices' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'matrices')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2281,10 +2476,11 @@ SELECT
   'Matrix operations', 
   2
 FROM chapters WHERE slug = 'matrices'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Matrix operations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'matrices')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2293,21 +2489,23 @@ SELECT
   'Transpose and inverse', 
   3
 FROM chapters WHERE slug = 'matrices'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Transpose and inverse' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'matrices')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'determinants', 
   'Determinants', 
   'Scalar values associated with square matrices.', 
+  'Medium',
   6
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2315,10 +2513,11 @@ SELECT
   'Properties of determinants', 
   1
 FROM chapters WHERE slug = 'determinants'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Properties of determinants' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'determinants')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2327,10 +2526,11 @@ SELECT
   'Evaluation of determinants', 
   2
 FROM chapters WHERE slug = 'determinants'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Evaluation of determinants' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'determinants')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2339,21 +2539,23 @@ SELECT
   'System of linear equations', 
   3
 FROM chapters WHERE slug = 'determinants'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'System of linear equations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'determinants')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'p-c', 
   'P&C', 
   'Techniques for counting arrangements and selections.', 
+  'Medium',
   7
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2361,10 +2563,11 @@ SELECT
   'Fundamental principle of counting', 
   1
 FROM chapters WHERE slug = 'p-c'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Fundamental principle of counting' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'p-c')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2373,10 +2576,11 @@ SELECT
   'Permutations', 
   2
 FROM chapters WHERE slug = 'p-c'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Permutations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'p-c')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2385,21 +2589,23 @@ SELECT
   'Combinations', 
   3
 FROM chapters WHERE slug = 'p-c'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Combinations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'p-c')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'binomial', 
   'Binomial', 
   'Algebraic expansion of powers of a binomial.', 
+  'Medium',
   8
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2407,10 +2613,11 @@ SELECT
   'Binomial theorem for positive integral index', 
   1
 FROM chapters WHERE slug = 'binomial'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Binomial theorem for positive integral index' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'binomial')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2419,10 +2626,11 @@ SELECT
   'General and middle terms', 
   2
 FROM chapters WHERE slug = 'binomial'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'General and middle terms' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'binomial')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2431,21 +2639,23 @@ SELECT
   'Properties of binomial coefficients', 
   3
 FROM chapters WHERE slug = 'binomial'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Properties of binomial coefficients' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'binomial')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'sequence', 
   'Sequence', 
   'Ordered lists of numbers following specific patterns.', 
+  'Medium',
   9
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2453,10 +2663,11 @@ SELECT
   'Arithmetic Progression (AP)', 
   1
 FROM chapters WHERE slug = 'sequence'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Arithmetic Progression (AP)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'sequence')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2465,10 +2676,11 @@ SELECT
   'Geometric Progression (GP)', 
   2
 FROM chapters WHERE slug = 'sequence'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Geometric Progression (GP)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'sequence')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2477,10 +2689,11 @@ SELECT
   'Harmonic Progression (HP)', 
   3
 FROM chapters WHERE slug = 'sequence'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Harmonic Progression (HP)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'sequence')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2489,21 +2702,23 @@ SELECT
   'AM, GM, HM relations', 
   4
 FROM chapters WHERE slug = 'sequence'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'AM, GM, HM relations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'sequence')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'limits', 
   'Limits', 
   'The value a function approaches as the input approaches a point.', 
+  'Medium',
   10
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2511,10 +2726,11 @@ SELECT
   'Concept of limit', 
   1
 FROM chapters WHERE slug = 'limits'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Concept of limit' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'limits')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2523,10 +2739,11 @@ SELECT
   'Standard limits', 
   2
 FROM chapters WHERE slug = 'limits'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Standard limits' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'limits')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2535,21 +2752,23 @@ SELECT
   'L''Hopital''s rule', 
   3
 FROM chapters WHERE slug = 'limits'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'L''Hopital''s rule' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'limits')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'continuity', 
   'Continuity', 
   'The property of functions having no breaks or jumps.', 
+  'Medium',
   11
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2557,10 +2776,11 @@ SELECT
   'Continuity at a point', 
   1
 FROM chapters WHERE slug = 'continuity'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Continuity at a point' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'continuity')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2569,10 +2789,11 @@ SELECT
   'Continuity on an interval', 
   2
 FROM chapters WHERE slug = 'continuity'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Continuity on an interval' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'continuity')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2581,21 +2802,23 @@ SELECT
   'Discontinuity', 
   3
 FROM chapters WHERE slug = 'continuity'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Discontinuity' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'continuity')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'differentiability', 
   'Differentiability', 
   'The rate of change of a function and its applications.', 
+  'Medium',
   12
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2603,10 +2826,11 @@ SELECT
   'Derivative of a function', 
   1
 FROM chapters WHERE slug = 'differentiability'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Derivative of a function' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'differentiability')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2615,10 +2839,11 @@ SELECT
   'Rules of differentiation', 
   2
 FROM chapters WHERE slug = 'differentiability'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Rules of differentiation' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'differentiability')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2627,10 +2852,11 @@ SELECT
   'Maxima and Minima', 
   3
 FROM chapters WHERE slug = 'differentiability'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Maxima and Minima' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'differentiability')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2639,21 +2865,23 @@ SELECT
   'Tangents and Normals', 
   4
 FROM chapters WHERE slug = 'differentiability'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Tangents and Normals' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'differentiability')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'integral', 
   'Integral', 
   'The accumulation of quantities and inverse operation of differentiation.', 
+  'Medium',
   13
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2661,10 +2889,11 @@ SELECT
   'Indefinite integrals', 
   1
 FROM chapters WHERE slug = 'integral'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Indefinite integrals' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'integral')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2673,10 +2902,11 @@ SELECT
   'Definite integrals', 
   2
 FROM chapters WHERE slug = 'integral'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Definite integrals' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'integral')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2685,10 +2915,11 @@ SELECT
   'Properties of definite integrals', 
   3
 FROM chapters WHERE slug = 'integral'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Properties of definite integrals' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'integral')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2697,21 +2928,23 @@ SELECT
   'Area under curves', 
   4
 FROM chapters WHERE slug = 'integral'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Area under curves' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'integral')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'differential-equations', 
   'Differential Equations', 
   'Equations involving derivatives of functions.', 
+  'Medium',
   14
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2719,10 +2952,11 @@ SELECT
   'Order and degree', 
   1
 FROM chapters WHERE slug = 'differential-equations'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Order and degree' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'differential-equations')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2731,10 +2965,11 @@ SELECT
   'Formation of differential equations', 
   2
 FROM chapters WHERE slug = 'differential-equations'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Formation of differential equations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'differential-equations')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2743,21 +2978,23 @@ SELECT
   'Solving first-order first-degree equations', 
   3
 FROM chapters WHERE slug = 'differential-equations'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Solving first-order first-degree equations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'differential-equations')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'coordinate-geometry', 
   'Coordinate Geometry', 
   'Geometry using a coordinate system.', 
+  'Medium',
   15
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2765,10 +3002,11 @@ SELECT
   'Straight lines', 
   1
 FROM chapters WHERE slug = 'coordinate-geometry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Straight lines' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'coordinate-geometry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2777,10 +3015,11 @@ SELECT
   'Circles', 
   2
 FROM chapters WHERE slug = 'coordinate-geometry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Circles' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'coordinate-geometry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2789,21 +3028,23 @@ SELECT
   'Parabola, Ellipse, and Hyperbola (Conic sections)', 
   3
 FROM chapters WHERE slug = 'coordinate-geometry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Parabola, Ellipse, and Hyperbola (Conic sections)' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'coordinate-geometry')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   '3d', 
   '3D', 
   'Geometry in three dimensions.', 
+  'Medium',
   16
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2811,10 +3052,11 @@ SELECT
   'Direction cosines and ratios', 
   1
 FROM chapters WHERE slug = '3d'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Direction cosines and ratios' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = '3d')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2823,10 +3065,11 @@ SELECT
   'Equation of a line in space', 
   2
 FROM chapters WHERE slug = '3d'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Equation of a line in space' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = '3d')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2835,10 +3078,11 @@ SELECT
   'Equation of a plane', 
   3
 FROM chapters WHERE slug = '3d'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Equation of a plane' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = '3d')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2847,21 +3091,23 @@ SELECT
   'Shortest distance between skew lines', 
   4
 FROM chapters WHERE slug = '3d'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Shortest distance between skew lines' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = '3d')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'vector', 
   'Vector', 
   'Quantities having both magnitude and direction.', 
+  'Medium',
   17
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2869,10 +3115,11 @@ SELECT
   'Vector addition and scalar multiplication', 
   1
 FROM chapters WHERE slug = 'vector'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Vector addition and scalar multiplication' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'vector')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2881,10 +3128,11 @@ SELECT
   'Dot and cross product', 
   2
 FROM chapters WHERE slug = 'vector'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Dot and cross product' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'vector')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2893,21 +3141,23 @@ SELECT
   'Scalar triple product', 
   3
 FROM chapters WHERE slug = 'vector'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Scalar triple product' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'vector')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'statistics', 
   'Statistics', 
   'Analysis of data sets.', 
+  'Medium',
   18
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2915,10 +3165,11 @@ SELECT
   'Mean, median, mode', 
   1
 FROM chapters WHERE slug = 'statistics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Mean, median, mode' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'statistics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2927,10 +3178,11 @@ SELECT
   'Variance and standard deviation', 
   2
 FROM chapters WHERE slug = 'statistics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Variance and standard deviation' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'statistics')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2939,21 +3191,23 @@ SELECT
   'Mean deviation', 
   3
 FROM chapters WHERE slug = 'statistics'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Mean deviation' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'statistics')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'probability', 
   'Probability', 
   'The measure of the likelihood that an event will occur.', 
+  'Medium',
   19
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -2961,10 +3215,11 @@ SELECT
   'Axiomatic probability', 
   1
 FROM chapters WHERE slug = 'probability'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Axiomatic probability' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'probability')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2973,10 +3228,11 @@ SELECT
   'Conditional probability', 
   2
 FROM chapters WHERE slug = 'probability'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Conditional probability' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'probability')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2985,10 +3241,11 @@ SELECT
   'Bayes'' theorem', 
   3
 FROM chapters WHERE slug = 'probability'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Bayes'' theorem' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'probability')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -2997,21 +3254,23 @@ SELECT
   'Binomial distribution', 
   4
 FROM chapters WHERE slug = 'probability'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Binomial distribution' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'probability')
+  AND chapter_id = chapters.id
 );
 
-INSERT INTO chapters (subject_id, slug, title, description, order_index)
+INSERT INTO chapters (subject_id, slug, title, description, difficulty, order_index)
 SELECT 
   id, 
   'trigonometry', 
   'Trigonometry', 
   'Relationships between angles and sides of triangles.', 
+  'Medium',
   20
 FROM subjects WHERE slug = 'mathematics'
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (subject_id, slug) DO NOTHING;
 
 INSERT INTO topics (chapter_id, title, order_index)
 SELECT 
@@ -3019,10 +3278,11 @@ SELECT
   'Trigonometric identities', 
   1
 FROM chapters WHERE slug = 'trigonometry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Trigonometric identities' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'trigonometry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -3031,10 +3291,11 @@ SELECT
   'Trigonometric equations', 
   2
 FROM chapters WHERE slug = 'trigonometry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Trigonometric equations' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'trigonometry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -3043,10 +3304,11 @@ SELECT
   'Inverse trigonometric functions', 
   3
 FROM chapters WHERE slug = 'trigonometry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Inverse trigonometric functions' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'trigonometry')
+  AND chapter_id = chapters.id
 );
 
 INSERT INTO topics (chapter_id, title, order_index)
@@ -3055,10 +3317,11 @@ SELECT
   'Properties of triangles', 
   4
 FROM chapters WHERE slug = 'trigonometry'
-WHERE NOT EXISTS (
+AND subject_id = (SELECT id FROM subjects WHERE slug = 'mathematics')
+AND NOT EXISTS (
   SELECT 1 FROM topics 
   WHERE title = 'Properties of triangles' 
-  AND chapter_id = (SELECT id FROM chapters WHERE slug = 'trigonometry')
+  AND chapter_id = chapters.id
 );
 
 COMMIT;

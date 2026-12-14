@@ -6,10 +6,10 @@ import { Check, Minus } from "lucide-react";
 const features = [
   {
     name: "Syllabus access",
-    description: "Complete 90-chapter Physics, Chemistry & Maths curriculum",
-    free: "Full access (90 chapters)",
-    pro: "Full access (90 chapters)",
-    proMax: "Full access (90 chapters)",
+    description: "Complete JEE Main Physics, Chemistry & Maths curriculum",
+    free: "Full access (61 chapters)",
+    pro: "Full access (61 chapters)",
+    proMax: "Full access (61 chapters)",
   },
   {
     name: "Chapter tracking",
