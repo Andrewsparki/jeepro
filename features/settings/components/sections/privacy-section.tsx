@@ -30,6 +30,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
+import { attemptKey, daysKey, notesKey, readRecord, reviewKey, setsKey } from "@/features/boards/study-storage";
+
 const exportTables = ["user_topic_progress", "study_sessions", "user_bookmarks", "user_notes", "formulas"] as const;
 
 export function PrivacySection() {
@@ -70,6 +72,13 @@ export function PrivacySection() {
         version: "1.0",
         exported_at: new Date().toISOString(),
         ...Object.fromEntries(archive),
+        boards: {
+          attempts: readRecord(attemptKey),
+          activeDays: readRecord(daysKey),
+          review: readRecord(reviewKey),
+          notes: readRecord(notesKey),
+          sets: readRecord(setsKey),
+        },
       };
 
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });

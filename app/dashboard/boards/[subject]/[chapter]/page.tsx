@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BookOpen } from "lucide-react";
-import { MathRenderer } from "@/components/ui/math-renderer";
+import { FormulaRecall, PaperPacing } from "@/features/boards/chapter-tools";
+import { boardPrerequisites } from "@/features/boards/data/prerequisites";
 import { boardSubjects } from "@/features/boards/data/boards";
 
 type ChapterParams = { params: Promise<{ subject: string; chapter: string }> };
@@ -46,6 +47,15 @@ export default async function BoardChapterPage({ params }: ChapterParams) {
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
       </header>
 
+      {boardPrerequisites[chapter]?.length > 0 && <section aria-labelledby="prerequisites" className="rounded-lg border border-border p-4">
+        <h2 id="prerequisites" className="mb-2 font-semibold">Review these chapters first</h2>
+        <ul className="flex flex-wrap gap-x-4 gap-y-2">
+          {subjectEntry.chapters.filter(({ id }) => boardPrerequisites[chapter].includes(id)).map(({ id, title }) => (
+            <li key={id}><Link className="text-accent underline" href={"/dashboard/boards/" + subject + "/" + id}>{title}</Link></li>
+          ))}
+        </ul>
+      </section>}
+      {timedPaper && <PaperPacing />}
       <section aria-labelledby="practice-heading" className="space-y-3 rounded-xl border border-border bg-surface p-5">
         <h2 id="practice-heading" className="flex items-center gap-2 text-lg font-semibold">
           <BookOpen size={19} aria-hidden className="text-accent" /> Practice questions
@@ -63,7 +73,7 @@ export default async function BoardChapterPage({ params }: ChapterParams) {
             <div className="min-w-0 px-4 py-4 sm:px-5" key={label}>
               <dt className="mb-2 font-medium">{label}</dt>
               <dd>
-                <MathRenderer content={"$$" + latex + "$$"} className="min-w-0 [&>div]:my-0 [&>div]:justify-start [&>div]:border-0 [&>div]:bg-transparent [&>div]:px-0 [&>div]:py-1" />
+                <FormulaRecall latex={latex} />
                 {note && <p className="mt-2 text-sm text-muted-foreground">{note}</p>}
               </dd>
             </div>

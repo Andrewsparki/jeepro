@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { BookmarkCheck, RotateCcw } from "lucide-react";
 
-const REVIEW_STORAGE_KEY = "jeepro:boards-question-review:v1";
-type ReviewState = Record<string, "review" | "mastered">;
+import { attemptKey, daysKey, reviewKey, updateRecord, useRecord, type Attempt } from "./study-storage";
+import { getLocalISTDateString } from "@/lib/date-utils";
 
 export interface PracticeQuestion {
   id: string;
@@ -19,52 +19,27 @@ export interface PracticeQuestion {
 export function QuestionCards({ questions }: { questions: PracticeQuestion[] }) {
   const [marks, setMarks] = useState(0);
   const [limit, setLimit] = useState(20);
-  const [reviewState, setReviewState] = useState<ReviewState>(() => {
-    if (typeof window === "undefined") return {};
-    try {
-      const parsed: unknown = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) ?? "{}");
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-        ? Object.fromEntries(Object.entries(parsed).filter(([, value]) => value === "review" || value === "mastered")) as ReviewState
-        : {};
-    } catch {
-      return {};
-    }
-  });
+  const reviewState = useRecord<"review" | "mastered">(reviewKey);
   const [reviewOnly, setReviewOnly] = useState(false);
-  const [storageReady] = useState(true);
-  const questionIds = useMemo(() => new Set(questions.map(({ id }) => id)), [questions]);
-
-  useEffect(() => {
-    if (!storageReady) return;
-    try {
-      const existing: unknown = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) ?? "{}");
-      const merged: Record<string, unknown> = existing && typeof existing === "object" && !Array.isArray(existing)
-        ? { ...existing }
-        : {};
-      for (const id of questionIds) delete merged[id];
-      Object.assign(merged, reviewState);
-      localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(merged));
-    } catch {
-      // Browser storage is optional; this page remains fully usable without it.
-    }
-  }, [questionIds, reviewState, storageReady]);
-
+  const [warmup, setWarmup] = useState(false);
   const options = [...new Set(questions.map((question) => question.marks))].sort((a, b) => a - b);
-  const filtered = questions.filter((question) => (!marks || question.marks === marks) && (!reviewOnly || reviewState[question.id] === "review"));
+  const pool = warmup ? questions.filter(({ marks, images }) => marks === 1 && images.length === 0).slice(0, 5) : questions;
+  const filtered = pool.filter((question) => (!marks || question.marks === marks) && (!reviewOnly || reviewState[question.id] === "review"));
   const reviewCount = questions.filter(({ id }) => reviewState[id] === "review").length;
 
   function setQuestionState(id: string, value: "review" | "mastered" | null) {
-    setReviewState((current) => {
-      const next = { ...current };
-      if (value) next[id] = value;
-      else delete next[id];
-      return next;
-    });
+    updateRecord(reviewKey, id, value);
   }
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
+        <button type="button" aria-pressed={warmup} className="rounded-lg border px-3 py-2 text-sm" onClick={() => {
+          setWarmup(!warmup);
+          setMarks(0);
+          setReviewOnly(false);
+          setLimit(20);
+        }}>{warmup ? "Exit warmup" : "One-mark warmup"}</button>
         <label className="flex w-fit items-center gap-3 text-sm font-medium">
           Mark value
           <select value={marks} onChange={(event) => { setMarks(Number(event.target.value)); setLimit(20); }} className="rounded-lg border border-border bg-background p-2">
@@ -106,10 +81,57 @@ export function QuestionCards({ questions }: { questions: PracticeQuestion[] }) 
             </button>}
             {reviewState[question.id] === "mastered" && <button type="button" onClick={() => setQuestionState(question.id, "review")} className="min-h-10 rounded-lg px-3 py-2 text-sm font-medium text-emerald-300 hover:bg-emerald-400/10">Mastered · undo</button>}
           </footer>
+          <AttemptForm id={question.id} />
         </article>
       ))}
+      {warmup && pool.length === 0 && <p>No short text questions are available for this warmup.</p>}
       {reviewOnly && filtered.length === 0 && <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No questions are in your review list yet. Save one with “Review later” as you practise.</p>}
       {limit < filtered.length && <button type="button" className="rounded-lg border border-border px-4 py-2 text-sm font-medium" onClick={() => setLimit(limit + 20)}>Show more questions</button>}
     </div>
+  );
+}
+
+function AttemptForm({ id }: { id: string }) {
+  const [confidence, setConfidence] = useState(0);
+  const attempts = useRecord<Attempt>(attemptKey);
+  const previous = attempts[id];
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer">Log an attempt{previous ? " · " + (previous.correct ? "Correct" : previous.reason) : ""}</summary>
+      <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const reason = String(form.get("result"));
+        const day = getLocalISTDateString();
+        if (updateRecord(attemptKey, id, {
+          day,
+          confidence,
+          correct: reason === "Correct",
+          reason,
+        })) {
+          updateRecord(daysKey, day, true);
+          if (reason !== "Correct") updateRecord(reviewKey, id, "review");
+          setConfidence(0);
+        }
+      }}>
+        <label className="grid gap-1">Confidence before checking
+          <select className="rounded border bg-background p-2" value={confidence} onChange={(event) => setConfidence(Number(event.target.value))}>
+            <option value={0}>Choose confidence</option>
+            <option value={1}>Low</option>
+            <option value={2}>Medium</option>
+            <option value={3}>High</option>
+          </select>
+        </label>
+        {confidence > 0 && <>
+          <label className="grid gap-1">Result after checking your answer
+            <select name="result" defaultValue="" required className="rounded border bg-background p-2">
+              <option value="" disabled>Choose result</option>
+              {["Correct", "Concept gap", "Calculation slip", "Misread question", "Time pressure", "Other mistake"].map((result) => <option key={result}>{result}</option>)}
+            </select>
+          </label>
+          <button className="rounded border px-3 py-2">Save attempt</button>
+        </>}
+      </form>
+    </details>
   );
 }
