@@ -162,6 +162,7 @@ export function PracticeLibrary({ questions, chapters }: { questions: PracticeQu
               const id = crypto.randomUUID();
               if (updateRecord(setsKey, id, { name, ids: selected })) {
                 setActive(id);
+                setQuiz(null);
                 setSelected([]);
               }
             }}>
