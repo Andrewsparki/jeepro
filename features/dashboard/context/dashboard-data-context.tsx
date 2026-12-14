@@ -33,33 +33,16 @@ const DashboardDataContext = createContext<DashboardDataContextType | undefined>
 const SESSION_CACHE_KEY_PREFIX = "jee_dashboard_metrics_cache_";
 
 function readSessionCache(userId?: string): CompleteDashboardMetrics | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || !userId) return null;
   try {
-    const key = userId ? `${SESSION_CACHE_KEY_PREFIX}${userId}` : null;
-    if (key) {
-      const raw = sessionStorage.getItem(key);
-      if (raw) {
-        const entry = JSON.parse(raw);
-        if (Date.now() - (entry.timestamp || 0) < 5 * 60 * 1000) {
-          return entry.data as CompleteDashboardMetrics;
-        }
-      }
-    }
-    // Fallback: search for any recent valid dashboard cache entry
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const k = sessionStorage.key(i);
-      if (k?.startsWith(SESSION_CACHE_KEY_PREFIX)) {
-        const raw = sessionStorage.getItem(k);
-        if (raw) {
-          const entry = JSON.parse(raw);
-          if (Date.now() - (entry.timestamp || 0) < 5 * 60 * 1000) {
-            return entry.data as CompleteDashboardMetrics;
-          }
-        }
-      }
+    const raw = sessionStorage.getItem(SESSION_CACHE_KEY_PREFIX + userId);
+    if (!raw) return null;
+    const entry = JSON.parse(raw);
+    if (Date.now() - (entry.timestamp || 0) < 5 * 60 * 1000) {
+      return entry.data as CompleteDashboardMetrics;
     }
   } catch {
-    // Ignore storage parse errors
+    // Ignore storage parse errors.
   }
   return null;
 }

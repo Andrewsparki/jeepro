@@ -102,7 +102,7 @@ export default function PrivacyPage() {
         <div>
           <h3 className="font-bold text-sm text-[#F5F7FB]">Change or Withdraw Your Consent</h3>
           <p className="text-xs text-[#A4ADBB] mt-0.5">
-            You can modify or revoke your analytics consent at any time in your Account Settings.
+            You can change analytics and personalization preferences at any time. Personalized suggestions use your JeePro planner and study progress in your browser.
           </p>
         </div>
         <Link

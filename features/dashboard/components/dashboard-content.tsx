@@ -21,6 +21,7 @@ import { DashboardHero } from "@/features/dashboard/components/dashboard-hero";
 import { QuickActions } from "@/features/dashboard/components/quick-actions";
 import { TodaysTimeline } from "@/features/dashboard/components/todays-timeline";
 import { ContinueLearning } from "@/features/dashboard/components/continue-learning";
+import { StudyCoach } from "./study-coach";
 import { MotivationalQuotes } from "@/features/dashboard/components/motivational-quotes";
 
 const WeeklyProgress = dynamic(
@@ -223,6 +224,8 @@ export function DashboardContent({
             <div className="absolute top-[30px] right-[18%] w-[420px] h-[260px] bg-[radial-gradient(ellipse_at_center,rgba(120,169,255,0.05),transparent_70%)] blur-[80px] transform-gpu" />
           </div>
         )}
+
+        {user && <StudyCoach key={user.id} userId={user.id} critical={criticalMetrics} secondary={secondaryMetrics ?? null} />}
 
         {/* ROW 1: Hero & Metric Cards */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">

@@ -3,7 +3,7 @@ export type CookieCategory = "essential" | "analytics" | "preferences";
 export interface CookieConsentPreferences {
   essential: true; // Always true, cannot be disabled
   analytics: boolean; // Optional tracking/usage telemetry
-  preferences: boolean; // UI preferences (theme, audio cues, font sizes)
+  preferences: boolean; // UI preferences and personalized study suggestions
   timestamp: string;
   version: string;
 }

@@ -103,7 +103,7 @@ export function CookiePreferencesModal() {
               </label>
             </div>
             <p className="text-xs text-[#A4ADBB] leading-relaxed">
-              Remembers your chosen Obsidian/Midnight theme, study audio volume, sound effects toggle, and workspace panel collapse states.
+              Remembers your chosen Obsidian/Midnight theme, study audio volume, sound effects toggle, and workspace panel collapse states. Also enables study recommendations based on your planner and study progress.
             </p>
           </div>
 

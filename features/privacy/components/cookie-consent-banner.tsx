@@ -39,7 +39,7 @@ export function CookieConsentBanner() {
                   </span>
                 </div>
                 <p className="text-xs text-[#A4ADBB] leading-relaxed">
-                  JEE Pro uses essential cookies for secure authentication and optional telemetry to improve problem solving and feature responsiveness. We never sell your data or deploy third-party advertising trackers.
+                  JEE Pro uses essential cookies for secure authentication and optional preferences for personalized study suggestions, and optional usage analytics. We never sell your data or deploy third-party advertising trackers.
                 </p>
               </div>
             </div>
