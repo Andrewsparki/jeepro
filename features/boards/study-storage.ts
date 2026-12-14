@@ -6,6 +6,7 @@ import { toast } from "sonner";
 export const reviewKey = "jeepro:boards-question-review:v1";
 export const attemptKey = "jeepro:boards-attempts:v1";
 export const daysKey = "jeepro:boards-practice-days:v1";
+export const planKey = "jeepro:boards-weekly-plan:v1";
 export const notesKey = "jeepro:boards-session-notes:v1";
 export const setsKey = "jeepro:boards-question-sets:v1";
 export type Attempt = { day: string; confidence: number; correct: boolean; reason: string };
