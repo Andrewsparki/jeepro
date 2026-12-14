@@ -17,6 +17,7 @@ export default function BoardsPage() {
           Revise chapter formulas, then work through available question banks by mark value.
         </p>
         <Link href="/dashboard/boards/study-tools" className="mt-4 inline-block rounded-lg border border-border px-4 py-2 hover:border-accent">Open study tools</Link>
+        <Link href="/dashboard/boards/diagnostic" className="ml-2 mt-4 inline-block rounded-lg border border-border px-4 py-2 hover:border-accent">Try Mathematics diagnostic</Link>
       </header>
 
       <nav aria-label="Board subjects" className="flex flex-wrap gap-2">

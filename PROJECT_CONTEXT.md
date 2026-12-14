@@ -49,6 +49,7 @@ Unlike conventional edtech apps that feature ad banners, algorithmically driven 
 - `/dashboard/syllabus` & `/[subject]/[chapterSlug]`: Explorer for the application's 61 JEE chapters.
 - `/dashboard/boards` & `/[subject]/[chapter]`: CBSE Class XII formula sheets and extracted question cards grouped by chapter and mark value, separate from the JEE syllabus.
 - `/dashboard/boards/study-tools` and `/dashboard/boards/practice-library`: Browser-local attempt logs, confidence summaries, study notes, and question sets from the saved Mathematics bank.
+- `/dashboard/boards/diagnostic`: Short self-assessed Mathematics diagnostic with chapter practice recommendations.
 - `/dashboard/focus`: Dedicated Deep Work Chamber with Pomodoro and flow modes, PiP floating timer, and ambient acoustic soundscapes.
 - `/dashboard/analytics`: Comprehensive preparation telemetry, chapter completion velocity, accuracy distributions, and difficulty tiers.
 - `/dashboard/planner`: Study calendar and event scheduler (`planner_events`).

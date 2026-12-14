@@ -50,7 +50,7 @@ c:\jee-pro\
 
 | Feature Directory | Primary Responsibilities | Key Files to Check |
 |---|---|---|
-| **`features/boards/`** | CBSE Class XII formulas, question cards, study tools, and source material | `data/boards.ts`, `documents/`, `app/dashboard/boards/` |
+| **`features/boards/`** | CBSE Class XII formulas, question cards, study tools, diagnostic, and source material | `data/boards.ts`, `documents/`, `app/dashboard/boards/` |
 | **`features/auth/`** | Auth state listener, session initialization, sign-in/sign-up forms | `components/auth-provider.tsx`, `components/auth-form.tsx` |
 | **`features/dashboard/`** | Aspirant dashboard metrics, widgets, daily progress | `components/dashboard-content.tsx`, `context/dashboard-data-context.tsx` |
 | **`features/study/`** | Core study workspace, chapter checklist, formulas, derivations | `components/workspace/*`, `services/progress.ts`, `services/study-session.ts` |
