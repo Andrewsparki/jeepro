@@ -5,6 +5,11 @@ import { isCorrect, questions, type Question } from "./questions";
 import { updateRecord, useRecord } from "@/features/boards/study-storage";
 import { getLocalISTDateString } from "@/lib/date-utils";
 
+const mockKey = "jeepro:jee-mock-history:v1";
+const practiceKey = "jeepro:jee-practice-results:v1";
+type Outcome = { correct: boolean; at: number };
+type MockRecord = { score: number; maximum: number; outcomes: Record<string, Outcome> };
+
 const notebookKey = "jeepro:jee-mistakes:v1";
 const panel = "space-y-4 rounded-xl border border-border bg-surface p-5";
 const button = "rounded-lg border border-border px-4 py-2 hover:border-accent disabled:opacity-50";
@@ -12,11 +17,30 @@ type Review = { day: string; reason: string };
 
 export function JeePractice() {
   const notebook = useRecord<Review>(notebookKey);
+  const history = useRecord<MockRecord>(mockKey);
+  const practice = useRecord<Outcome>(practiceKey);
   const [subject, setSubject] = useState("");
   const [query, setQuery] = useState("");
   const [retry, setRetry] = useState(false);
   const [paper, setPaper] = useState<{ questions: Question[]; start: number } | null>(null);
   const today = getLocalISTDateString();
+  const mocks = Object.entries(history).sort(([a], [b]) => Number(b) - Number(a));
+  const latest = { ...practice };
+  for (const [, mock] of mocks) {
+    for (const [id, outcome] of Object.entries(mock.outcomes)) {
+      if (!latest[id] || outcome.at > latest[id].at) latest[id] = outcome;
+    }
+  }
+  const calendarDay = Math.floor(Date.parse(today) / 86400000);
+  const rotation = calendarDay % questions.length;
+  const rotated = [...questions.slice(rotation), ...questions.slice(0, rotation)];
+  const priority = (item: Question) => {
+    if (notebook[item.id]?.day < today) return 0;
+    if (latest[item.id]?.correct === false) return 1;
+    if (!latest[item.id]) return 2;
+    return 3;
+  };
+  const daily = rotated.sort((a, b) => priority(a) - priority(b)).slice(0, 3);
   const available = questions.filter((question) =>
     (!subject || question.subject === subject)
     && (!retry || (notebook[question.id] && notebook[question.id].day < today))
@@ -29,6 +53,23 @@ export function JeePractice() {
       <a className="text-accent underline" href="https://jeeadv.ac.in/archive.html">Official JEE Advanced question paper archive</a>
     </header>
     {paper ? <MiniMock paper={paper.questions} start={paper.start} onExit={() => setPaper(null)} /> : <>
+      <section className={panel}>
+        <h2 className="text-xl font-semibold">Daily practice</h2>
+        <p className="text-muted-foreground">Prioritizes due retries, missed questions, and questions you haven’t tried.</p>
+        <ul className="list-disc space-y-1 pl-5">
+          {daily.map(({ id, subject, topic }) => <li key={id}>{subject} · {topic}</li>)}
+        </ul>
+        <button className={button} onClick={() => setPaper({ questions: daily, start: Date.now() })}>Start daily set</button>
+        {mocks.length > 0 && <details>
+          <summary className="cursor-pointer">Recent timed sets</summary>
+          <ul className="my-2 space-y-1">
+            {mocks.slice(0, 10).map(([id, record]) => {
+              const day = getLocalISTDateString(new Date(Number(id)));
+              return <li key={id}><time dateTime={day}>{day}</time> · {record.score}/{record.maximum} marks</li>;
+            })}
+          </ul>
+        </details>}
+      </section>
       <section className={panel}>
         <h2 className="text-xl font-semibold">Question bank</h2>
         <div className="flex flex-wrap gap-3">
@@ -77,7 +118,10 @@ function PracticeCard({ question, saved }: { question: Question; saved?: Review 
     <p>{question.prompt}</p>
     <AnswerInput question={question} answer={answer} change={(value) => { setAnswer(value); setChecked(false); }} />
     <details><summary className="cursor-pointer">Hint</summary><p>{question.hint}</p></details>
-    <button className={button} disabled={!answer} onClick={() => setChecked(true)}>Check answer</button>
+    <button className={button} disabled={!answer} onClick={() => {
+      setChecked(true);
+      updateRecord(practiceKey, question.id, { at: Date.now(), correct: isCorrect(question, answer) });
+    }}>Check answer</button>
     {checked && <p aria-live="polite"><strong>{isCorrect(question, answer) ? "Correct. " : "Incorrect. "}</strong>{question.solution}</p>}
     <div className="flex flex-wrap items-end gap-2">
       <label className="grid gap-1">Reason to revisit
@@ -117,6 +161,18 @@ function MiniMock({ paper, start, onExit }: { paper: Question[]; start: number; 
     setIndex(next);
   }
 
+  useEffect(() => {
+    if (!finished) return;
+    const at = Math.min(now, deadline);
+    const outcomes = Object.fromEntries(paper.map((item) => [item.id, {
+      correct: isCorrect(item, answers[item.id] ?? ""),
+      at,
+    }]));
+    const score = paper.reduce((sum, item) =>
+      sum + (!answers[item.id] ? 0 : outcomes[item.id].correct ? 4 : -1), 0);
+    updateRecord(mockKey, String(start), { score, maximum: paper.length * 4, outcomes });
+  }, [finished, paper, answers, deadline, now, start]);
+
   if (finished) {
     const results = paper.map((item) => {
       const answer = answers[item.id] ?? "";
@@ -155,7 +211,7 @@ function MiniMock({ paper, start, onExit }: { paper: Question[]; start: number; 
     <div className="flex flex-wrap gap-2">
       <button className={button} onClick={() => { if (Date.now() < deadline) setAnswers({ ...answers, [question.id]: "" }); }}>Clear answer</button>
       <button className={button} aria-pressed={flags.includes(question.id)} onClick={() => setFlags(flags.includes(question.id) ? flags.filter((id) => id !== question.id) : [...flags, question.id])}>Flag for review</button>
-      <button className={button} onClick={() => { navigate(index, Date.now()); setSubmitted(true); }}>Submit mock</button>
+      <button className={button} onClick={() => { const time = Date.now(); navigate(index, time); setNow(time); setSubmitted(true); }}>Submit mock</button>
     </div>
   </section>;
 }
