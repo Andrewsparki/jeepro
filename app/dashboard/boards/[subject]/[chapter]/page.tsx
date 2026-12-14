@@ -68,6 +68,13 @@ export default async function BoardChapterPage({ params }: ChapterParams) {
 
       {entry && <section aria-labelledby="formulas-heading">
         <h2 id="formulas-heading" className="mb-4 text-2xl font-semibold">Formulas and results</h2>
+        <a
+          className="mb-4 inline-block text-accent underline"
+          download={chapter + "-formulas.txt"}
+          href={"data:text/plain;charset=utf-8," + encodeURIComponent(
+            [title, ...entry.formulas.map(([label, latex, note]) => [label, latex, note].filter(Boolean).join("\n"))].join("\n\n")
+          )}
+        >Download formula sheet for offline use (LaTeX text)</a>
         <dl className="divide-y divide-border rounded-xl border border-border bg-surface">
           {entry.formulas.map(([label, latex, note]) => (
             <div className="min-w-0 px-4 py-4 sm:px-5" key={label}>

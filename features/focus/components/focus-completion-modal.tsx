@@ -1,5 +1,8 @@
 "use client";
 
+import { getLocalISTDateString } from "@/lib/date-utils";
+import { notesKey, updateRecord } from "@/features/boards/study-storage";
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -22,17 +25,18 @@ export function FocusCompletionModal({
   xpEarned,
 }: FocusCompletionModalProps) {
   const dashboardData = useOptionalDashboardData();
-  const [metrics, setMetrics] = useState(dashboardData?.metrics ?? null);
+  const [fallbackMetrics, setFallbackMetrics] = useState<Awaited<ReturnType<typeof getDashboardMetrics>> | null>(null);
+  const dashboardMetrics = dashboardData?.metrics;
+  const metrics = dashboardMetrics ?? fallbackMetrics;
 
   useEffect(() => {
-    if (dashboardData?.metrics) {
-      setMetrics(dashboardData.metrics);
-      return;
-    }
-    if (isOpen) {
-      getDashboardMetrics().then(setMetrics).catch(console.error);
-    }
-  }, [isOpen, dashboardData?.metrics]);
+    if (!isOpen || dashboardMetrics) return;
+    let active = true;
+    getDashboardMetrics().then((value) => {
+      if (active) setFallbackMetrics(value);
+    }).catch(console.error);
+    return () => { active = false; };
+  }, [isOpen, dashboardMetrics]);
 
   const formatTime = (secs: number) => {
     const mins = Math.floor(secs / 60);
@@ -62,7 +66,7 @@ export function FocusCompletionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden bg-black/60 backdrop-blur-3xl border-white/10 shadow-2xl rounded-3xl" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[420px] p-0 max-h-[90dvh] overflow-y-auto bg-black/60 backdrop-blur-3xl border-white/10 shadow-2xl rounded-3xl" showCloseButton={false}>
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -78,6 +82,7 @@ export function FocusCompletionModal({
               <motion.button 
                 variants={itemVariants}
                 className="absolute top-4 right-4 rounded-full h-8 w-8 flex items-center justify-center text-muted-foreground hover:bg-white/10 transition-colors"
+                aria-label="Close session summary"
                 onClick={() => onOpenChange(false)}
               >
                 <X className="w-4 h-4" />
@@ -136,6 +141,26 @@ export function FocusCompletionModal({
                   </span>
                 </motion.div>
               </div>
+
+              <details className="mb-4 w-full text-left">
+                <summary className="cursor-pointer">Add a session note</summary>
+                <form className="mt-2 grid gap-2" onSubmit={(event) => {
+                  event.preventDefault();
+                  const form = event.currentTarget;
+                  const fields = new FormData(form);
+                  const learned = String(fields.get("learned")).trim();
+                  const next = String(fields.get("next")).trim();
+                  if (!learned && !next) return;
+                  if (updateRecord(notesKey, crypto.randomUUID(), { learned, next, day: getLocalISTDateString() })) {
+                    form.reset();
+                    toast.success("Session note saved in Study tools.");
+                  }
+                }}>
+                  <label className="grid gap-1">What I learned<textarea name="learned" maxLength={2000} className="rounded-lg border border-border bg-background p-2" /></label>
+                  <label className="grid gap-1">What’s next<textarea name="next" maxLength={2000} className="rounded-lg border border-border bg-background p-2" /></label>
+                  <Button type="submit" variant="outline">Save note</Button>
+                </form>
+              </details>
 
               <motion.div variants={itemVariants} className="w-full" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Button 

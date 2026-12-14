@@ -51,6 +51,7 @@ export function JeePractice() {
       </section>
       {available.map((question) => <PracticeCard key={question.id} question={question} saved={notebook[question.id]} />)}
       <ProjectileLab />
+      <DerivativeLab />
     </>}
   </div>;
 }
@@ -177,5 +178,19 @@ function ProjectileLab() {
       <input type="range" min={5} max={50} value={speed} onChange={(event) => setSpeed(Number(event.target.value))} />
     </label>
     <output className="block">Range {range.toFixed(1)} m · peak height {height.toFixed(1)} m · flight time {duration.toFixed(2)} s</output>
+  </section>;
+}
+
+function DerivativeLab() {
+  const [x, setX] = useState(1);
+  const y = x ** 2;
+  const slope = 2 * x;
+  return <section className={panel}>
+    <h2 className="text-xl font-semibold">Derivative lab</h2>
+    <p>Move along the curve y = x² to see how the tangent slope changes.</p>
+    <label className="grid gap-1">x = {x}
+      <input type="range" min={-3} max={3} step={0.1} value={x} onChange={(event) => setX(Number(event.target.value))} />
+    </label>
+    <output className="block">Point ({x}, {y.toFixed(2)}) · derivative {slope.toFixed(2)} · tangent y = {slope.toFixed(2)}x − {y.toFixed(2)}</output>
   </section>;
 }
