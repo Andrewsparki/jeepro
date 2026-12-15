@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { 
   LayoutDashboard, 
   BookOpen, 
-  Target, 
   LineChart, 
   Calendar, 
   Settings, 
@@ -93,7 +92,6 @@ const mainNav = [
   { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
   { href: "/dashboard/focus", label: "Focus", icon: <Crosshair className="h-5 w-5" /> },
   { href: "/dashboard/study", label: "Study", icon: <BookOpen className="h-5 w-5" /> },
-  { href: "/dashboard/syllabus", label: "Syllabus", icon: <Target className="h-5 w-5" /> },
   { href: "/dashboard/boards", label: "Boards Practice", icon: <GraduationCap className="h-5 w-5" /> },
   { href: "/dashboard/analytics", label: "Analytics", icon: <LineChart className="h-5 w-5" /> },
   { href: "/dashboard/planner", label: "Planner", icon: <Calendar className="h-5 w-5" /> },
@@ -140,7 +138,7 @@ export function MobileNav() {
         <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto py-6 px-4 custom-scrollbar">
           <nav className="flex flex-col gap-1">
             {mainNav.map((item) => {
-              const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(`${item.href}/`));
+              const isActive = (item.href === "/dashboard/study" && (pathname === "/dashboard/syllabus" || pathname?.startsWith("/dashboard/syllabus/"))) || pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(`${item.href}/`));
               return (
                 <MobileNavItem
                   key={item.href}

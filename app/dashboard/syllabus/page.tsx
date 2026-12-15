@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
 import { SectionHeading } from "@/features/dashboard/components/section-heading";
 import { ChapterList } from "@/features/syllabus/components/chapter-list";
@@ -17,9 +19,17 @@ import confetti from "canvas-confetti";
 import { useSettings } from "@/providers/settings-provider";
 
 export default function SyllabusPage() {
+  return (
+    <Suspense fallback={<DashboardShell><Skeleton className="h-48 w-full rounded-xl" /></DashboardShell>}>
+      <SyllabusContent />
+    </Suspense>
+  );
+}
+
+function SyllabusContent() {
   const { triggerRefresh } = useStudySession();
   const { playSound } = useSettings();
-  const [activeSubject, setActiveSubject] = useState("physics");
+  const requestedSubject = useSearchParams().get("subject");
   const [syllabus, setSyllabus] = useState<Record<string, Subject>>({});
   const [loading, setLoading] = useState(true);
 
@@ -41,6 +51,7 @@ export default function SyllabusPage() {
   const refreshSyllabus = () => setRefreshKey(k => k + 1);
 
   const subjects = Object.values(syllabus).map(s => ({ id: s.slug, label: s.name }));
+  const activeSubject = subjects.find(({ id }) => id === requestedSubject)?.id ?? subjects[0]?.id ?? "physics";
   const currentSubjectData = syllabus[activeSubject];
 
   const handleSubjectAction = async (action: 'complete' | 'reset') => {
@@ -78,6 +89,7 @@ export default function SyllabusPage() {
 
   return (
     <DashboardShell className="animate-stagger-container">
+      <Link href="/dashboard/study" className="mb-4 inline-block text-sm text-accent hover:underline">Back to Study subjects</Link>
       <SectionHeading 
         title="Syllabus" 
         description="Master the core concepts. Track your progress across all subjects."
@@ -110,9 +122,13 @@ export default function SyllabusPage() {
               {subjects.map((subject) => (
                 <button
                   key={subject.id}
+                  type="button"
+                  aria-pressed={activeSubject === subject.id}
                   onClick={() => {
                     playSound("swish");
-                    setActiveSubject(subject.id);
+                    const url = new URL(window.location.href);
+                    url.searchParams.set("subject", subject.id);
+                    window.history.pushState(null, "", url);
                   }}
                   className={cn(
                     "relative px-4 py-2.5 text-sm font-medium transition-colors outline-none",

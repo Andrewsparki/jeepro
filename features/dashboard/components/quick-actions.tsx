@@ -20,9 +20,9 @@ const actions = [
     href: "/dashboard/focus",
   },
   {
-    label: "90-Ch Syllabus",
+    label: "Browse Study Subjects",
     icon: <Target className="w-4 h-4" />,
-    href: "/dashboard/syllabus",
+    href: "/dashboard/study",
   },
   {
     label: "Study Planner",

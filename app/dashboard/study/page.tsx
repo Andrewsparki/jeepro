@@ -36,7 +36,7 @@ export default function StudyHomePage() {
     <DashboardShell className="animate-stagger-container">
       <SectionHeading 
         title="Study" 
-        description="Select a subject to continue your preparation."
+        description="Select a subject to open its syllabus."
       />
 
       <div className="mt-8">
@@ -60,7 +60,7 @@ export default function StudyHomePage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.08, duration: 0.3 }}
                 >
-                  <Link href={`/dashboard/study/${subject.slug}`}>
+                  <Link href={`/dashboard/syllabus?subject=${encodeURIComponent(subject.slug)}`}>
                     <div className="group relative overflow-hidden rounded-xl border border-border bg-card hover:border-accent/40 p-6 transition-all h-full flex flex-col shadow-sm">
                       <div className="flex items-center justify-between mb-5">
                         <div className="p-3 rounded-lg bg-accent/10 border border-accent/20 text-accent">

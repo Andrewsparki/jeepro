@@ -35,6 +35,7 @@ export const SidebarItem = memo(function SidebarItem({
 
   const isActive = useMemo(() => {
     if (isRoot) return pathname === href;
+    if (href === "/dashboard/study" && (pathname === "/dashboard/syllabus" || pathname?.startsWith("/dashboard/syllabus/"))) return true;
 
     if (isDirectMsg) {
       return typeof window !== "undefined" && window.location.search.includes("tab=direct");
