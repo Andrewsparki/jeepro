@@ -173,7 +173,6 @@ export function DashboardContent({
   const dashboardContext = useDashboardData();
   const criticalMetrics = dashboardContext.criticalMetrics || initialMetrics;
   const secondaryMetrics = dashboardContext.secondaryMetrics || initialMetrics;
-  const isCriticalLoading = !criticalMetrics && dashboardContext.isCriticalLoading;
 
   const { profile, user } = useAuth();
   const { ambientLighting, pageTransitions } = usePerformance();
@@ -191,15 +190,24 @@ export function DashboardContent({
       if (stored === "true") return;
       hasSessionEntrancePlayed = true;
       sessionStorage.setItem("jee_dashboard_entrance_played", "true");
-      setShouldAnimate(true);
-      controls.set("hidden");
-      controls.start("visible");
+      const frame = window.requestAnimationFrame(() => {
+        setShouldAnimate(true);
+        controls.set("hidden");
+        void controls.start("visible");
+      });
+      return () => window.cancelAnimationFrame(frame);
     } catch {
       // Ignore storage access errors
     }
   }, [controls, pageTransitions]);
 
-  if (isCriticalLoading || !criticalMetrics) {
+  if (!criticalMetrics && dashboardContext.loadError) {
+    return <DashboardShell>
+      <p role="alert" className="mb-3">Couldn’t load your dashboard.</p>
+      <button type="button" className="rounded-lg border border-border px-4 py-2" onClick={() => void dashboardContext.refreshMetrics()}>Try again</button>
+    </DashboardShell>;
+  }
+  if (!criticalMetrics) {
     return <DashboardSkeleton />;
   }
 
@@ -419,7 +427,7 @@ export function DashboardContent({
               {secondaryMetrics ? (
                 <DailyMissionsCard missions={secondaryMetrics.dailyMissions} />
               ) : (
-                <DailyMissionsCard isLoading={true} />
+                <DailyMissionsCard isLoading={!dashboardContext.loadError} />
               )}
             </div>
             {user && <StudyCoach key={user.id} userId={user.id} critical={criticalMetrics} secondary={secondaryMetrics ?? null} />}

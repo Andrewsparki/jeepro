@@ -3,8 +3,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode, useRef } from "react";
 import { ActivityType } from "@/features/progress/config/xp-config";
 import { SessionService } from "@/features/study-engine/services/session.service";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import { toast } from "sonner";
 import { useSettings } from "@/providers/settings-provider";
+import { useFocusStore } from "@/features/focus/store/focus-store";
 import { trackEvent } from "@/features/analytics/services/telemetry.service";
 
 
@@ -30,23 +32,33 @@ interface ActiveSession {
   chapterId?: string;
   topicId?: string;
   activityType?: ActivityType;
+  owner: string;
 }
 
 export function StudySessionProvider({ children }: { children: ReactNode }) {
   const { playSound } = useSettings();
+  const { user } = useAuth();
+  const userId = user?.id;
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Attempt to sync offline sessions on mount
   useEffect(() => {
-    SessionService.syncOfflineSessions();
-  }, []);
+    if (!userId) return;
+    const sync = () => { void SessionService.syncOfflineSessions(); };
+    sync();
+    window.addEventListener("online", sync);
+    return () => window.removeEventListener("online", sync);
+  }, [userId]);
 
   const triggerRefresh = useCallback(() => setRefreshKey(prev => prev + 1), []);
 
   const startSession = useCallback((subjectId?: string, chapterId?: string, topicId?: string, activityType?: ActivityType) => {
+    if (!userId) return;
+    const focus = useFocusStore.getState();
+    if (focus.isActive) focus.togglePlayPause();
+
     // If an existing session is already running, cleanly finalize it before starting a new one
-    if (session) {
+    if (session?.owner === userId) {
       const endTime = Date.now();
       const prevDuration = Math.floor((endTime - session.startTime) / 1000);
       if (prevDuration >= 60) {
@@ -59,13 +71,14 @@ export function StudySessionProvider({ children }: { children: ReactNode }) {
           sectionId: session.topicId,
           activityType: session.activityType,
           completionPercentage: 0,
-        }).then(() => triggerRefresh()).catch(() => {});
+        }, session.owner).then(() => triggerRefresh()).catch(() => {});
       }
     }
 
     playSound("pop-up");
     setSession({
       startTime: Date.now(),
+      owner: userId,
       subjectId,
       chapterId,
       topicId,
@@ -89,12 +102,12 @@ export function StudySessionProvider({ children }: { children: ReactNode }) {
         activityType,
       },
     });
-  }, [session, playSound, triggerRefresh]);
+  }, [session, playSound, triggerRefresh, userId]);
 
   const isSavingRef = useRef(false);
 
   const endSession = useCallback(async (completionPercentage: number = 0) => {
-    if (!session || isSavingRef.current) return;
+    if (!session || session.owner !== userId || isSavingRef.current) return;
 
     playSound("pop-down");
     isSavingRef.current = true;
@@ -117,7 +130,7 @@ export function StudySessionProvider({ children }: { children: ReactNode }) {
             sectionId: currentSession.topicId,
             activityType: currentSession.activityType,
             completionPercentage,
-          });
+          }, currentSession.owner);
           toast.success("Study session saved successfully!");
         } catch {
           toast.warning("Network issue: Session saved offline", {
@@ -143,20 +156,21 @@ export function StudySessionProvider({ children }: { children: ReactNode }) {
     } finally {
       isSavingRef.current = false;
     }
-  }, [session, triggerRefresh, playSound]);
+  }, [session, triggerRefresh, playSound, userId]);
 
+  const activeSession = session?.owner === userId ? session : null;
   const contextValue = React.useMemo(() => ({
-    isActive: Boolean(session),
-    startTime: session?.startTime ?? null,
-    subjectId: session?.subjectId,
-    chapterId: session?.chapterId,
-    topicId: session?.topicId,
-    activityType: session?.activityType,
+    isActive: Boolean(activeSession),
+    startTime: activeSession?.startTime ?? null,
+    subjectId: activeSession?.subjectId,
+    chapterId: activeSession?.chapterId,
+    topicId: activeSession?.topicId,
+    activityType: activeSession?.activityType,
     refreshKey,
     triggerRefresh,
     startSession,
     endSession,
-  }), [session, refreshKey, triggerRefresh, startSession, endSession]);
+  }), [activeSession, refreshKey, triggerRefresh, startSession, endSession]);
 
   return (
     <StudySessionContext.Provider value={contextValue}>

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
-import { getDashboardMetrics } from "@/features/study/services/progress";
 import { 
   Clock, 
   Target, 
@@ -72,63 +71,12 @@ const LevelProgressChart = dynamic(
 );
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useStudySession } from "@/features/study/context/study-session-context";
-import { useOptionalDashboardData } from "@/features/dashboard/context/dashboard-data-context";
+import { useDashboardData } from "@/features/dashboard/context/dashboard-data-context";
 
 export default function AnalyticsPage() {
-  const { refreshKey } = useStudySession();
-  const dashboardData = useOptionalDashboardData();
-  const [standaloneMetrics, setStandaloneMetrics] = useState<Awaited<ReturnType<typeof getDashboardMetrics>> | null>(null);
-  const metrics = dashboardData?.metrics ?? standaloneMetrics;
+  const { metrics, loadError, refreshMetrics } = useDashboardData();
   const [chartsReady, setChartsReady] = useState(false);
   const shouldReduceMotion = useReducedMotion();
-
-  // If mounted outside DashboardDataProvider, fetch standalone metrics
-  useEffect(() => {
-    if (!dashboardData) {
-      void getDashboardMetrics(undefined, { forceFresh: true }).then((data) => setStandaloneMetrics(data));
-    }
-  }, [dashboardData]);
-
-  // If metrics were seeded with 0 sessions while user is logged in, trigger fresh fetch
-  useEffect(() => {
-    if (
-      dashboardData?.metrics &&
-      dashboardData.metrics.study_sessions.length === 0 &&
-      (dashboardData.metrics.xpDetails?.totalXP || 0) > 0
-    ) {
-      void dashboardData.refreshMetrics();
-    }
-  }, [dashboardData]);
-
-  // When study sessions complete or refreshKey updates, revalidate metrics
-  useEffect(() => {
-    if (refreshKey > 0) {
-      if (dashboardData?.refreshMetrics) {
-        void dashboardData.refreshMetrics();
-      } else {
-        void getDashboardMetrics(undefined, { forceFresh: true }).then((data) => setStandaloneMetrics(data));
-      }
-    }
-  }, [refreshKey, dashboardData]);
-
-  // Listen for real-time study session and progress completion events
-  useEffect(() => {
-    const handleDataChange = () => {
-      if (dashboardData?.refreshMetrics) {
-        void dashboardData.refreshMetrics();
-      } else {
-        void getDashboardMetrics(undefined, { forceFresh: true }).then((data) => setStandaloneMetrics(data));
-      }
-    };
-
-    window.addEventListener("jee-pro:study-session-completed", handleDataChange);
-    window.addEventListener("jee-pro:progress-updated", handleDataChange);
-    return () => {
-      window.removeEventListener("jee-pro:study-session-completed", handleDataChange);
-      window.removeEventListener("jee-pro:progress-updated", handleDataChange);
-    };
-  }, [dashboardData]);
 
   useEffect(() => {
     let idleId: number | ReturnType<typeof setTimeout> | undefined;
@@ -152,6 +100,12 @@ export default function AnalyticsPage() {
     };
   }, []);
 
+  if (!metrics && loadError) {
+    return <DashboardShell>
+      <p role="alert" className="mb-3">Couldn’t load your analytics.</p>
+      <button type="button" className="rounded-lg border border-border px-4 py-2" onClick={() => void refreshMetrics()}>Try again</button>
+    </DashboardShell>;
+  }
   if (!metrics) {
     return (
       <DashboardShell>

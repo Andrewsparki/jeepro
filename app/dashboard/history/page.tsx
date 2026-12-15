@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
-import { getStudySessions, StudySession, deleteStudySessions, clearAllStudySessions } from "@/features/study/services/progress";
-import { getSyllabus, Subject } from "@/features/syllabus/services/syllabus";
+import { getStudySessions, resolveSessionSubjects, StudySession, deleteStudySessions, clearAllStudySessions } from "@/features/study/services/progress";
+import { prefetchMapping } from "@/features/syllabus/services/mapping.service";
+import type { Subject } from "@/features/syllabus/services/syllabus";
 import { calculateSessionXP, ActivityType } from "@/features/progress/config/xp-config";
 import { isToday, isThisWeek, isThisMonth } from "date-fns";
 import { Calendar } from "lucide-react";
@@ -61,28 +62,25 @@ function HistorySkeleton() {
   );
 }
 
-import { useStudySession } from "@/features/study/context/study-session-context";
-import { useOptionalDashboardData } from "@/features/dashboard/context/dashboard-data-context";
+import { useDashboardData } from "@/features/dashboard/context/dashboard-data-context";
 
 const PAGE_SIZE = 50;
+const EMPTY_SESSIONS: StudySession[] = [];
+const EMPTY_SYLLABUS: Subject[] = [];
 
 export default function HistoryPage() {
-  const { refreshKey } = useStudySession();
-  const dashboardData = useOptionalDashboardData();
+  const { criticalMetrics, loadError, refreshMetrics } = useDashboardData();
   const { alert, confirm } = useDialog();
 
-  const [sessions, setSessions] = useState<StudySession[]>(
-    () => dashboardData?.criticalMetrics?.study_sessions.slice(0, PAGE_SIZE) ?? []
-  );
-  const [syllabus, setSyllabus] = useState<Subject[]>(
-    () => dashboardData?.criticalMetrics?.syllabus ?? []
-  );
-  const [loading, setLoading] = useState(
-    () => !dashboardData?.criticalMetrics
-  );
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [extra, setExtra] = useState<{ snapshot: StudySession[]; rows: StudySession[]; hasMore: boolean }>();
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  
+  const syllabus = criticalMetrics?.syllabus ?? EMPTY_SYLLABUS;
+  const snapshot = criticalMetrics?.study_sessions ?? EMPTY_SESSIONS;
+  const older = extra?.snapshot === snapshot ? extra : undefined;
+  const sessions = useMemo(() => [...snapshot, ...(older?.rows ?? [])].slice(0, limit), [snapshot, older, limit]);
+  const hasMore = limit < snapshot.length + (older?.rows.length ?? 0) || (older?.hasMore ?? snapshot.length >= PAGE_SIZE);
+
   // Filtering & Sorting State
   const [searchQuery, setSearchQuery] = useState("");
   const [timeFilter, setTimeFilter] = useState<string>("all");
@@ -92,48 +90,28 @@ export default function HistoryPage() {
   // Selection State
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    // If dashboard cache already has fresh metrics, use them immediately
-    if (dashboardData?.criticalMetrics) {
-      setSessions(dashboardData.criticalMetrics.study_sessions.slice(0, PAGE_SIZE));
-      setSyllabus(dashboardData.criticalMetrics.syllabus);
-      setHasMore(dashboardData.criticalMetrics.study_sessions.length >= PAGE_SIZE);
-      setLoading(false);
+  const handleLoadMore = async () => {
+    if (isLoadingMore || !hasMore) return;
+    const loadedCount = snapshot.length + (older?.rows.length ?? 0);
+    if (limit < loadedCount) {
+      setLimit((previous) => previous + PAGE_SIZE);
       return;
     }
 
-    async function loadData() {
-      const [sessionsData, syllabusData] = await Promise.all([
-        getStudySessions(PAGE_SIZE, undefined, 0),
-        getSyllabus()
-      ]);
-      setSessions(sessionsData);
-      setSyllabus(syllabusData);
-      setHasMore(sessionsData.length >= PAGE_SIZE);
-      setLoading(false);
-    }
-    loadData();
-  }, [refreshKey, dashboardData?.criticalMetrics]);
-
-  const handleLoadMore = async () => {
-    if (isLoadingMore || !hasMore) return;
     setIsLoadingMore(true);
     try {
-      const olderSessions = await getStudySessions(PAGE_SIZE, undefined, sessions.length);
-      if (olderSessions.length === 0) {
-        setHasMore(false);
-      } else {
-        setSessions((prev) => {
-          const existingIds = new Set(prev.map((s) => s.id));
-          const fresh = olderSessions.filter((s) => !existingIds.has(s.id));
-          return [...prev, ...fresh];
-        });
-        if (olderSessions.length < PAGE_SIZE) {
-          setHasMore(false);
-        }
-      }
-    } catch (err) {
-      console.error("Failed to load older sessions:", err);
+      const [page] = await Promise.all([
+        getStudySessions(PAGE_SIZE, undefined, loadedCount, undefined, true),
+        prefetchMapping(),
+      ]);
+      const olderSessions = older?.rows ?? [];
+      const seen = new Set([...snapshot, ...olderSessions].map(({ id }) => id));
+      const fresh = resolveSessionSubjects(page, syllabus).filter(({ id }) => !seen.has(id));
+      setExtra({ snapshot, rows: [...olderSessions, ...fresh], hasMore: page.length === PAGE_SIZE && fresh.length > 0 });
+      setLimit((previous) => previous + PAGE_SIZE);
+    } catch (error) {
+      console.error(error);
+      await alert({ title: "Couldn’t load more sessions", message: "Try again when your connection is available." });
     } finally {
       setIsLoadingMore(false);
     }
@@ -221,10 +199,6 @@ export default function HistoryPage() {
     const success = await deleteStudySessions(Array.from(selectedIds));
     if (success) {
       setSelectedIds(new Set());
-      // Re-fetch data
-      const sessionsData = await getStudySessions(PAGE_SIZE, undefined, 0);
-      setSessions(sessionsData);
-      setHasMore(sessionsData.length >= PAGE_SIZE);
     } else {
       await alert({ title: "Error", message: "Failed to delete sessions." });
     }
@@ -242,8 +216,7 @@ export default function HistoryPage() {
     const success = await clearAllStudySessions();
     if (success) {
       setSelectedIds(new Set());
-      setSessions([]);
-      setHasMore(false);
+      setLimit(PAGE_SIZE);
     } else {
       await alert({ title: "Error", message: "Failed to clear history." });
     }
@@ -303,7 +276,13 @@ export default function HistoryPage() {
     link.click();
   };
 
-  if (loading) {
+  if (!criticalMetrics && loadError) {
+    return <DashboardShell>
+      <p role="alert" className="mb-3">Couldn’t load your study history.</p>
+      <Button variant="outline" onClick={() => void refreshMetrics()}>Try again</Button>
+    </DashboardShell>;
+  }
+  if (!criticalMetrics) {
     return <HistorySkeleton />;
   }
 

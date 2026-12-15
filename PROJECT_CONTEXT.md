@@ -60,6 +60,7 @@ Unlike conventional edtech apps that feature ad banners, algorithmically driven 
 - `/dashboard/groups`: Study group management, member rosters, invites, and group chats.
 - `/dashboard/chat` & `/dashboard/chat/[userId]`: Direct private messaging with Realtime WebSockets.
 - `/dashboard/history`: Historical study sessions log.
+- The dashboard, analytics, history, and Focus summary share account-scoped metrics. The provider coalesces write notifications and rereads after saves that overlap a fetch.
 - `/dashboard/settings`: Account profile, target exam year, theme preferences, and sound effect toggles.
 - `/dashboard/support`: Student support ticketing system (`support_tickets`).
 

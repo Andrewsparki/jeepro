@@ -32,8 +32,7 @@ export async function getPlannerEvents(): Promise<PlannerEvent[]> {
     .order("start_time", { ascending: true });
 
   if (error) {
-    console.error("Error fetching events:", error);
-    return [];
+    throw new Error("Couldn’t load planner events.", { cause: error });
   }
   return data as PlannerEvent[];
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { format, addHours, parseISO, differenceInHours } from "date-fns";
+import { format, addHours, parseISO, differenceInMinutes } from "date-fns";
 import { Loader2, Calendar as CalendarIcon, Clock, Link as LinkIcon, Check } from "lucide-react";
 import { createPlannerEvent, updatePlannerEvent, EventType, PlannerEvent } from "@/features/planner/services/planner.service";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { Modal } from "@/components/ui/modal";
 interface CreateEventDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (event: PlannerEvent) => void;
   initialEvent?: PlannerEvent | null;
   defaultDate?: Date;
   defaultChapterId?: string;
@@ -60,7 +60,7 @@ export function CreateEventDialog({
 
 interface CreateEventFormContentProps {
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (event: PlannerEvent) => void;
   initialEvent?: PlannerEvent | null;
   defaultDate?: Date;
   defaultChapterId?: string;
@@ -99,7 +99,7 @@ function CreateEventFormContent({
     if (initialEvent?.start_time && initialEvent?.end_time) {
       const startDate = parseISO(initialEvent.start_time);
       const endDate = parseISO(initialEvent.end_time);
-      return Math.max(1, differenceInHours(endDate, startDate));
+      return differenceInMinutes(endDate, startDate) / 60;
     }
     return 2;
   });
@@ -115,28 +115,24 @@ function CreateEventFormContent({
     const endDateTime = addHours(startDateTime, durationHours);
 
     try {
-      if (initialEvent && initialEvent.id) {
-        await updatePlannerEvent({
-          ...initialEvent,
-          title: title.trim(),
-          event_type: eventType,
-          start_time: startDateTime.toISOString(),
-          end_time: endDateTime.toISOString(),
-        });
-        toast.success("Study session updated successfully");
-      } else {
-        await createPlannerEvent({
-          title: title.trim(),
-          event_type: eventType,
-          start_time: startDateTime.toISOString(),
-          end_time: endDateTime.toISOString(),
-          chapter_id: defaultChapterId,
-          subject_id: defaultSubjectId,
-          status: "pending"
-        });
-        toast.success("Study session scheduled");
-      }
-      onSuccess?.();
+      const changes = {
+        title: title.trim(),
+        event_type: eventType,
+        start_time: startDateTime.toISOString(),
+        end_time: endDateTime.toISOString(),
+      };
+      const saved = initialEvent?.id
+        ? await updatePlannerEvent({ ...initialEvent, ...changes })
+        : await createPlannerEvent({
+            ...changes,
+            chapter_id: defaultChapterId,
+            subject_id: defaultSubjectId,
+            status: "pending",
+          });
+      if (!saved) throw new Error("Planner did not return the saved event.");
+      window.dispatchEvent(new CustomEvent("jee-pro:planner-updated", { detail: { userId: saved.user_id } }));
+      toast.success(initialEvent?.id ? "Study session updated" : "Study session scheduled");
+      onSuccess?.(saved);
       onClose();
     } catch (err) {
       console.error(err);
@@ -238,7 +234,7 @@ function CreateEventFormContent({
               Duration (Hours)
             </label>
             <div className="grid grid-cols-4 gap-2">
-              {[1, 2, 3, 4].map((hours) => {
+              {[...new Set([0.5, 1, 2, 3, 4, durationHours])].sort((a, b) => a - b).map((hours) => {
                 const isSelected = durationHours === hours;
                 return (
                   <button
@@ -252,7 +248,7 @@ function CreateEventFormContent({
                         : "bg-white/[0.03] border-white/10 text-muted-foreground hover:bg-white/[0.06] hover:text-foreground hover:border-white/20"
                     )}
                   >
-                    {hours}h
+                    {Math.round(hours * 60)} min
                   </button>
                 );
               })}

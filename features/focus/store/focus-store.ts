@@ -1,3 +1,4 @@
+import { getFocusElapsed, getFocusPhaseTime, getRecordableFocusTime } from "./focus-timing";
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { SessionService } from '@/features/study-engine/services/session.service';
@@ -56,6 +57,7 @@ interface FocusState {
   setIsCompletionModalOpen: (open: boolean) => void;
   togglePlayPause: () => void;
   restartTimer: () => void;
+  stopTimer: () => { durationSeconds: number; startedAt: string | null; endedAt: Date; sittingSeconds: number };
   handleTimerComplete: () => void;
 }
 
@@ -162,16 +164,35 @@ export const useFocusStore = create<FocusState>()(
         });
       },
 
+      stopTimer: () => {
+        const state = get();
+        const now = Date.now();
+        const { durationSeconds, endedAt } = getRecordableFocusTime(state, now);
+        set({
+          isActive: false,
+          lastResumeTime: null,
+          phaseAccumulated: 0,
+          sessionAccumulated: 0,
+          initialStartTime: null,
+        });
+        return {
+          durationSeconds,
+          startedAt: state.initialStartTime,
+          endedAt,
+          sittingSeconds: state.totalCompletedSittingSeconds + (durationSeconds >= 60 ? durationSeconds : 0),
+        };
+      },
+
       handleTimerComplete: () => {
         const state = get();
-        if (!state.isActive && state.sessionAccumulated === 0) return;
+        if (!state.isActive) return;
 
         const now = Date.now();
-        const lrt = state.lastResumeTime || now;
-        const delta = state.isActive ? (now - lrt) / 1000 : 0;
-        const currentStudySeconds =
-          state.phase === 'study' ? state.sessionAccumulated + delta : state.sessionAccumulated;
-        const exactStudyDuration = Math.floor(currentStudySeconds);
+        const elapsed = getFocusElapsed(state, now);
+        const total = getFocusPhaseTime(state);
+        if (total <= 0 || elapsed.phaseSeconds < total) return;
+
+        const { durationSeconds: exactStudyDuration, endedAt } = getRecordableFocusTime(state, now);
 
         if (state.timerMode === 'pomodoro') {
           if (state.phase === 'study') {
@@ -179,7 +200,6 @@ export const useFocusStore = create<FocusState>()(
             const nextPhase = nextCount % state.pomodoroCycles === 0 ? 'longBreak' : 'shortBreak';
 
             if (exactStudyDuration >= 60) {
-              const endedAt = new Date();
               const startedAt = state.initialStartTime
                 ? new Date(state.initialStartTime)
                 : new Date(endedAt.getTime() - exactStudyDuration * 1000);
@@ -215,7 +235,6 @@ export const useFocusStore = create<FocusState>()(
           const finalDurationToRecord = totalDuration > 0 ? totalDuration : exactStudyDuration;
 
           if (exactStudyDuration >= 60) {
-            const endedAt = new Date();
             const startedAt = state.initialStartTime
               ? new Date(state.initialStartTime)
               : new Date(endedAt.getTime() - exactStudyDuration * 1000);

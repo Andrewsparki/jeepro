@@ -31,6 +31,15 @@ export function getLocalISTDateString(dateInput: Date | string = new Date()): st
   }
 }
 
+/** UTC timestamps bounding an IST calendar day. */
+export function getISTDayBounds(day = getLocalISTDateString()) {
+  const start = Date.parse(day + "T00:00:00+05:30");
+  return {
+    start: new Date(start).toISOString(),
+    end: new Date(start + 86_400_000).toISOString(),
+  };
+}
+
 /**
  * Checks whether two dates fall on the same calendar day in IST.
  */

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { usePerformance } from "@/lib/performance-context";
 import { useFocusStore, TimerMode } from "@/features/focus/store/focus-store";
+import { getFocusElapsed, getFocusPhaseTime } from "@/features/focus/store/focus-timing";
 import { FocusTimer } from "@/features/focus/components/focus-timer";
 import { FocusControls } from "@/features/focus/components/focus-controls";
 import { useKeyboardShortcuts } from "@/features/focus/hooks/use-keyboard-shortcuts";
@@ -32,8 +33,8 @@ export default function FocusPage() {
   const { 
     timerMode, 
     setTimerMode,
-    defaultStudyTime, 
-    defaultBreakTime, 
+    defaultStudyTime,
+    defaultBreakTime,
     pomodoroCycles,
     isImmersive,
     toggleImmersive,
@@ -42,15 +43,12 @@ export default function FocusPage() {
     phase,
     setPhase,
     pomodoroCount,
-    setPomodoroCount,
     sessionAccumulated,
     setSessionAccumulated,
     phaseAccumulated,
     setPhaseAccumulated,
     lastResumeTime,
     setLastResumeTime,
-    initialStartTime,
-    setInitialStartTime,
     totalCompletedSittingSeconds,
     setTotalCompletedSittingSeconds,
     isCompletionModalOpen,
@@ -58,44 +56,27 @@ export default function FocusPage() {
     restartTimer,
   } = useFocusStore();
 
-  const { triggerRefresh, isActive: isGlobalSessionActive, endSession: endGlobalSession } = useStudySession();
+  const { isActive: isGlobalSessionActive, endSession: endGlobalSession } = useStudySession();
   const { playSound } = useSettings();
 
   // ── Picture-in-Picture / Floating Timer ──
   const { isPipSupported, isPipOpen, pipContainer, openPip, closePip } = usePipTimer();
   const [showFallbackFloat, setShowFallbackFloat] = useState(false);
 
-  // Finalize any active global floating session when navigating to Focus page to prevent overlapping timers
+  // Close an active workspace timer when entering Focus.
   useEffect(() => {
-    if (isGlobalSessionActive) {
-      void endGlobalSession();
-      toast.info("Active study session was saved before opening Focus mode.");
-    }
-  }, []);
+    if (isGlobalSessionActive) void endGlobalSession();
+  }, [isGlobalSessionActive, endGlobalSession]);
 
-  // Helper functions for exact elapsed time:
-  // getSessionElapsed STRICTLY accumulates time only when in 'study' phase!
-  const getSessionElapsed = () =>
-    sessionAccumulated + (isActive && phase === "study" && lastResumeTime ? (Date.now() - lastResumeTime) / 1000 : 0);
-  const getPhaseElapsed = () =>
-    phaseAccumulated + (isActive && lastResumeTime ? (Date.now() - lastResumeTime) / 1000 : 0);
+  const getSessionElapsed = () => getFocusElapsed(useFocusStore.getState(), Date.now()).studySeconds;
+  const currentTotalTime = getFocusPhaseTime({ timerMode, phase, defaultStudyTime, defaultBreakTime });
 
-  const getTotalTime = () => {
-    if (timerMode === 'stopwatch') return 0;
-    if (phase === 'study') return defaultStudyTime;
-    if (phase === 'shortBreak') return defaultBreakTime;
-    return defaultBreakTime * 4;
-  };
-
-  const persistStudySession = async (durationSeconds: number, startTimeOverride?: string) => {
+  const persistStudySession = async (durationSeconds: number, startTime: string | null, endedAt: Date) => {
     const exactDuration = Math.floor(durationSeconds);
     if (exactDuration < 60) return;
 
-    const endedAt = new Date();
-    const startedAt = startTimeOverride
-      ? new Date(startTimeOverride)
-      : initialStartTime
-      ? new Date(initialStartTime)
+    const startedAt = startTime
+      ? new Date(startTime)
       : new Date(endedAt.getTime() - exactDuration * 1000);
 
     try {
@@ -118,7 +99,6 @@ export default function FocusPage() {
       metadata: { timerMode, phase },
     });
 
-    triggerRefresh();
   };
 
   const handleRestart = (silent?: boolean) => {
@@ -126,16 +106,9 @@ export default function FocusPage() {
     restartTimer();
   };
 
-  const handleEndSession = async (overrideSessionElapsed?: number) => {
-    const finalElapsed = typeof overrideSessionElapsed === 'number' ? overrideSessionElapsed : getSessionElapsed();
-    const exactDuration = Math.floor(finalElapsed);
-    const totalSittingTime = totalCompletedSittingSeconds + (exactDuration >= 60 ? exactDuration : 0);
-
-    setIsActive(false);
-    setSessionAccumulated(0);
-    setPhaseAccumulated(0);
-    setLastResumeTime(null);
-    setInitialStartTime(null);
+  const handleEndSession = async () => {
+    const { durationSeconds: exactDuration, startedAt, endedAt, sittingSeconds: totalSittingTime } = useFocusStore.getState().stopTimer();
+    const finalElapsed = exactDuration;
 
     if (finalElapsed < 10 && totalSittingTime === 0) {
       // Silently discard spam/accidental starts
@@ -147,151 +120,34 @@ export default function FocusPage() {
     } else {
       playSound("chime");
       if (exactDuration >= 60) {
-        await persistStudySession(exactDuration);
+        await persistStudySession(exactDuration, startedAt, endedAt);
       }
       setTotalCompletedSittingSeconds(totalSittingTime > 0 ? totalSittingTime : exactDuration);
       setIsCompletionModalOpen(true);
     }
   };
 
-  function handleTimerComplete() {
-    playSound("chime");
-    const currentStudySeconds = getSessionElapsed();
-    const exactDuration = Math.floor(currentStudySeconds);
-    
-    setIsActive(false);
-    setLastResumeTime(null);
-    setPhaseAccumulated(0); // Reset phase for next step
-    
-    toast("Time's up!");
-    
-    if (timerMode === 'pomodoro') {
-      if (phase === 'study') {
-        const nextCount = pomodoroCount + 1;
-        setPomodoroCount(nextCount);
-
-        // Auto-save the completed Pomodoro study session block so progress is never lost
-        if (exactDuration >= 60) {
-          persistStudySession(exactDuration);
-          setTotalCompletedSittingSeconds((prev) => prev + exactDuration);
-        }
-        setSessionAccumulated(0);
-        setInitialStartTime(null);
-
-        if (nextCount % pomodoroCycles === 0) {
-          setPhase('longBreak');
-        } else {
-          setPhase('shortBreak');
-        }
-      } else {
-        setPhase('study');
-      }
-    } else {
-      // Countdown ended
-      handleEndSession(exactDuration);
-    }
-  }
-
-  // Reliable background-safe interval solely for auto-completion (does not trigger renders)
-  useEffect(() => {
-    if (!isActive || timerMode === 'stopwatch') return;
-
-    const interval = setInterval(() => {
-      const elapsed = getPhaseElapsed();
-      const total = getTotalTime();
-      if (total > 0 && total - elapsed <= 0) {
-        handleTimerComplete();
-      }
-    }, 500);
-
-    return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, timerMode, phase, sessionAccumulated, phaseAccumulated, lastResumeTime, defaultStudyTime, defaultBreakTime]);
-
-  const togglePlayPause = async () => {
-    if (!isActive) {
-      // Coordinate with global session: end outside session cleanly if running
-      if (isGlobalSessionActive) {
-        try {
-          await endGlobalSession();
-        } catch {
-          // ignore
-        }
-      }
-      playSound("pop-up");
-      if (phase === "study" && sessionAccumulated === 0 && !initialStartTime) {
-        setInitialStartTime(new Date().toISOString());
-      }
-      setLastResumeTime(Date.now());
-      setIsActive(true);
-
+  const togglePlayPause = () => {
+    const state = useFocusStore.getState();
+    playSound(state.isActive ? "pop-down" : "pop-up");
+    state.togglePlayPause();
+    if (!state.isActive) {
       void trackEvent("focus_start", "/dashboard/focus", {
         feature: "Focus Mode",
         metadata: { timerMode, phase },
       });
-    } else {
-      playSound("pop-down");
-      if (phase === "study") {
-        setSessionAccumulated(getSessionElapsed());
-      }
-      setPhaseAccumulated(getPhaseElapsed());
-      setLastResumeTime(null);
-      setIsActive(false);
     }
   };
 
   const handleStartBreak = () => {
     playSound("pop-up");
+    const studySeconds = getSessionElapsed();
     setIsActive(false);
-    if (phase === "study") {
-      setSessionAccumulated(getSessionElapsed());
-    }
+    if (phase === "study") setSessionAccumulated(studySeconds);
     setPhaseAccumulated(0);
     setLastResumeTime(null);
     setPhase("shortBreak");
   };
-
-  // Safe window beforeunload persistence: saves session ONLY if browser tab/window is closing,
-  // NOT on internal React router unmount (so the timer keeps ticking across internal routes!)
-  const sessionRef = useRef({
-    isActive,
-    phase,
-    sessionAccumulated,
-    lastResumeTime,
-    initialStartTime,
-  });
-
-  useEffect(() => {
-    sessionRef.current = {
-      isActive,
-      phase,
-      sessionAccumulated,
-      lastResumeTime,
-      initialStartTime,
-    };
-  }, [isActive, phase, sessionAccumulated, lastResumeTime, initialStartTime]);
-
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      const { isActive: wasActive, phase: currentPhase, sessionAccumulated: acc, lastResumeTime: lrt, initialStartTime: ist } = sessionRef.current;
-      const activeSeconds =
-        acc + (wasActive && currentPhase === "study" && lrt ? (Date.now() - lrt) / 1000 : 0);
-      if (activeSeconds >= 60) {
-        const endedAt = new Date();
-        const startedAt = ist ? new Date(ist) : new Date(endedAt.getTime() - activeSeconds * 1000);
-        SessionService.endSession({
-          durationSeconds: Math.floor(activeSeconds),
-          startedAt: startedAt.toISOString(),
-          endedAt: endedAt.toISOString(),
-        }).catch(() => {});
-      }
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, []);
 
   useKeyboardShortcuts({
     onTogglePlayPause: togglePlayPause,
@@ -318,7 +174,6 @@ export default function FocusPage() {
 
   const isFloatOpen = isPipOpen || showFallbackFloat;
   const timerAccumulated = timerMode === 'stopwatch' ? sessionAccumulated : phaseAccumulated;
-  const currentTotalTime = getTotalTime();
 
   const { isReducedMotion: shouldReduceMotion } = usePerformance();
 
@@ -529,7 +384,7 @@ export default function FocusPage() {
             mode={timerMode}
             accumulatedTime={timerMode === 'stopwatch' ? sessionAccumulated : phaseAccumulated}
             lastResumeTime={lastResumeTime}
-            totalTime={getTotalTime()}
+            totalTime={currentTotalTime}
             isActive={isActive}
             phase={timerMode === 'pomodoro' ? phase : undefined}
           />

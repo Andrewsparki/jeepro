@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { format, isSameDay, parseISO } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Plus, Calendar as CalendarIcon, Link as LinkIcon, 
+  Plus, Calendar as CalendarIcon,
   CheckCircle2, Circle, MoreVertical, Pencil, Trash2, Check 
 } from "lucide-react";
 import { 
@@ -32,89 +32,83 @@ export function PlannerWorkspace() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<PlannerEvent | null>(null);
   
-  const isGoogleConnected = true; // Synced status indicator
-
-  const fetchEvents = useCallback(async () => {
-    try {
-      const data = await getPlannerEvents();
-      setEvents(data);
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to load planner events");
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const pendingEvents = useRef(new Set<string>());
 
   useEffect(() => {
-    let isMounted = true;
-    getPlannerEvents().then((data) => {
-      if (isMounted) {
-        setEvents(data);
-        setIsLoading(false);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    let active = true;
+    getPlannerEvents()
+      .then((data) => { if (active) setEvents(data); })
+      .catch((error) => {
+        console.error(error);
+        if (active) setLoadFailed(true);
+      })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
+  }, [loadAttempt]);
 
-  // Handle Optimistic Status Toggle
+  useEffect(() => {
+    if (isLoading) return;
+    const id = window.location.hash.slice(1);
+    if (id.startsWith("planner-event-")) {
+      document.getElementById(id)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [isLoading]);
+
+  function applySavedEvent(event: PlannerEvent) {
+    setEvents((previous) => [...previous.filter(({ id }) => id !== event.id), event]
+      .sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time)));
+  }
+
+  function notifyDashboard(userId?: string) {
+    window.dispatchEvent(new CustomEvent("jee-pro:planner-updated", { detail: { userId } }));
+  }
+
   const handleToggleStatus = async (event: PlannerEvent) => {
-    if (!event.id) return;
-    const previousStatus = event.status;
-    const newStatus = previousStatus === "completed" ? "pending" : "completed";
-
-    // Optimistic state update
-    setEvents((prev) =>
-      prev.map((e) => (e.id === event.id ? { ...e, status: newStatus } : e))
-    );
+    const id = event.id;
+    if (!id || pendingEvents.current.has(id)) return;
+    pendingEvents.current.add(id);
+    const next = event.status === "completed" ? "pending" : "completed";
+    setEvents((previous) => previous.map((item) => item.id === id ? { ...item, status: next } : item));
 
     try {
-      await togglePlannerEventStatus(event.id, previousStatus);
-      if (newStatus === "completed") {
-        toast.success(`"${event.title}" marked as completed! +15 XP`);
-      } else {
-        toast.info(`"${event.title}" marked as pending`);
-      }
-    } catch (err) {
-      console.error(err);
-      // Revert optimistic update
-      setEvents((prev) =>
-        prev.map((e) => (e.id === event.id ? { ...e, status: previousStatus } : e))
-      );
+      const saved = await togglePlannerEventStatus(id, event.status);
+      if (!saved) throw new Error("Planner did not return the saved event.");
+      applySavedEvent(saved);
+      notifyDashboard(saved.user_id);
+      toast.success(next === "completed" ? "Study session marked complete" : "Study session marked pending");
+    } catch (error) {
+      console.error(error);
+      applySavedEvent(event);
       toast.error("Failed to update event status");
+    } finally {
+      pendingEvents.current.delete(id);
     }
   };
 
-  // Handle Delete Confirmation & Optimistic UI
   const handleDeleteEvent = async (event: PlannerEvent) => {
-    if (!event.id) return;
-
-    const confirmed = await confirm({
-      title: "Delete Study Session?",
-      message: `Are you sure you want to delete "${event.title}"?${
-        event.google_event_id ? " This will also remove the synced event from Google Calendar." : ""
-      }`,
-      variant: "destructive",
-      confirmLabel: "Delete Event",
-      cancelLabel: "Cancel",
-    });
-
-    if (!confirmed) return;
-
-    const eventId = event.id;
-    // Optimistic removal
-    setEvents((prev) => prev.filter((e) => e.id !== eventId));
-
+    const id = event.id;
+    if (!id || pendingEvents.current.has(id)) return;
+    pendingEvents.current.add(id);
     try {
-      await deletePlannerEvent(eventId, event.google_event_id);
-      toast.success(`"${event.title}" deleted`);
-    } catch (err) {
-      console.error(err);
-      // Revert on error & refresh
-      fetchEvents();
+      const confirmed = await confirm({
+        title: "Delete Study Session?",
+        message: `Delete "${event.title}" from your planner?`,
+        variant: "destructive",
+        confirmLabel: "Delete Event",
+        cancelLabel: "Cancel",
+      });
+      if (!confirmed) return;
+      await deletePlannerEvent(id, event.google_event_id);
+      setEvents((previous) => previous.filter((item) => item.id !== id));
+      notifyDashboard(event.user_id);
+      toast.success("Study session deleted");
+    } catch (error) {
+      console.error(error);
       toast.error("Failed to delete study event");
+    } finally {
+      pendingEvents.current.delete(id);
     }
   };
 
@@ -140,21 +134,11 @@ export function PlannerWorkspace() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Study Planner</h1>
           <p className="text-muted-foreground flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4" /> Schedule your prep, syncs automatically.
+            <CalendarIcon className="w-4 h-4" /> Schedule your prep and see today’s sessions on your dashboard.
           </p>
         </div>
         
         <div className="flex items-center gap-4">
-          {!isGoogleConnected ? (
-            <Button variant="outline" className="hidden sm:flex border-blue-500/30 text-blue-500 hover:bg-blue-500/10 hover:text-blue-600 bg-blue-500/5">
-              <LinkIcon className="w-4 h-4 mr-2" /> Connect Google Calendar
-            </Button>
-          ) : (
-            <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-emerald-500 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Calendar Synced
-            </div>
-          )}
-
           <Button 
             onClick={() => {
               setEditingEvent(null);
@@ -195,6 +179,15 @@ export function PlannerWorkspace() {
                 </div>
               </div>
             ))}
+          </div>
+        ) : loadFailed ? (
+          <div className="space-y-3">
+            <p role="alert">Couldn’t load your planner.</p>
+            <Button variant="outline" onClick={() => {
+              setIsLoading(true);
+              setLoadFailed(false);
+              setLoadAttempt((attempt) => attempt + 1);
+            }}>Try again</Button>
           </div>
         ) : events.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 text-center border border-dashed border-border/50 rounded-3xl bg-glass-surface">
@@ -260,8 +253,9 @@ export function PlannerWorkspace() {
                             }}
                             asChild
                           >
-                            <div 
-                              className={`group relative flex items-center gap-4 p-4 rounded-2xl border transition-all ${
+                            <div
+                              id={event.id ? "planner-event-" + event.id : undefined}
+                              className={`group relative flex items-center gap-4 p-4 rounded-2xl border transition-all target:ring-2 target:ring-accent ${
                                 isCompleted 
                                   ? "border-glass-border/40 bg-surface/40 opacity-75" 
                                   : "border-glass-border bg-surface hover:bg-surface-hover hover:border-border"
@@ -376,7 +370,7 @@ export function PlannerWorkspace() {
           setIsCreateOpen(false);
           setEditingEvent(null);
         }} 
-        onSuccess={fetchEvents}
+        onSuccess={applySavedEvent}
       />
     </div>
   );

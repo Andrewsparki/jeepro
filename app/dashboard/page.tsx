@@ -9,11 +9,11 @@ export default async function DashboardPage() {
   if (user) {
     try {
       const supabase = await createServerClient();
-      initialMetrics = await getDashboardMetrics(user.id, { client: supabase });
+      initialMetrics = await getDashboardMetrics(user.id, supabase);
     } catch (err) {
       console.error("Failed to load initial server metrics:", err);
     }
   }
 
-  return <DashboardPageBridge initialMetrics={initialMetrics} />;
+  return <DashboardPageBridge initialMetrics={initialMetrics} owner={user?.id} />;
 }

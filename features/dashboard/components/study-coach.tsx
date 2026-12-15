@@ -47,7 +47,7 @@ function recommend({ critical, secondary, userId }: Props): Step[] {
     .filter((event) => event.status === "pending" && event.user_id === userId)
     .sort((a, b) => a.start_time.localeCompare(b.start_time))[0];
   if (pending) {
-    steps.push({ title: pending.title, reason: "This is the next unfinished item on today’s planner.", href: "/dashboard/planner", action: "Open planner" });
+    steps.push({ title: pending.title, reason: "This is the next unfinished item on today’s planner.", href: pending.id ? "/dashboard/planner#planner-event-" + encodeURIComponent(pending.id) : "/dashboard/planner", action: "Open planner" });
   }
 
   const revision = chapters.find(({ chapter }) => chapter.topics.some((topic) => topic.status === "Needs Revision"));

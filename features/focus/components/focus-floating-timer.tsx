@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, Square, Maximize2, Coffee, Flame } from "lucide-react";
 import { useFocusStore } from "../store/focus-store";
+import { getFocusElapsed, getFocusPhaseTime, getRecordableFocusTime } from "../store/focus-timing";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { useStudySession } from "@/features/study/context/study-session-context";
 import { useSettings } from "@/providers/settings-provider";
 import { FixedPortal } from "@/components/ui/fixed-portal";
 import { SessionService } from "@/features/study-engine/services/session.service";
@@ -16,24 +19,18 @@ export function FocusFloatingTimer() {
   const router = useRouter();
   const pathname = usePathname();
   const { playSound } = useSettings();
+  const { user } = useAuth();
+  const { isActive: studyTimerActive, endSession } = useStudySession();
+  const userId = user?.id;
 
   const {
     timerMode,
-    defaultStudyTime,
-    defaultBreakTime,
     isActive,
     phase,
     sessionAccumulated,
     phaseAccumulated,
-    lastResumeTime,
-    initialStartTime,
-    setInitialStartTime,
-    setIsActive,
-    setPhaseAccumulated,
-    setSessionAccumulated,
-    setLastResumeTime,
     restartTimer,
-    handleTimerComplete,
+    togglePlayPause,
     totalCompletedSittingSeconds,
     setTotalCompletedSittingSeconds,
     isCompletionModalOpen,
@@ -43,99 +40,55 @@ export function FocusFloatingTimer() {
   const [displaySeconds, setDisplaySeconds] = useState(0);
   const [progressPercent, setProgressPercent] = useState(0);
 
-  // Exact time calculation helpers
-  const getPhaseElapsed = () =>
-    phaseAccumulated + (isActive && lastResumeTime ? (Date.now() - lastResumeTime) / 1000 : 0);
+  useEffect(() => {
+    function saveOnPageExit(event: PageTransitionEvent) {
+      if (event.persisted || !userId) return;
+      const state = useFocusStore.getState();
+      const { durationSeconds, endedAt } = getRecordableFocusTime(state, Date.now());
+      if (durationSeconds < 60) return;
+      SessionService.queueSessionForSync(userId, {
+        durationSeconds,
+        startedAt: state.initialStartTime ?? new Date(endedAt.getTime() - durationSeconds * 1000).toISOString(),
+        endedAt: endedAt.toISOString(),
+      });
+    }
 
-  const getSessionElapsed = () =>
-    sessionAccumulated + (isActive && phase === "study" && lastResumeTime ? (Date.now() - lastResumeTime) / 1000 : 0);
-
-  const getTotalPhaseTime = () => {
-    if (timerMode === "stopwatch") return 0;
-    if (phase === "study") return defaultStudyTime;
-    if (phase === "shortBreak") return defaultBreakTime;
-    return defaultBreakTime * 4;
-  };
-
-  // Keep a ref to store state for beforeunload handler
-  const stateRef = useRef({
-    isActive,
-    phase,
-    sessionAccumulated,
-    lastResumeTime,
-    initialStartTime,
-  });
+    window.addEventListener("pagehide", saveOnPageExit);
+    return () => window.removeEventListener("pagehide", saveOnPageExit);
+  }, [userId]);
 
   useEffect(() => {
-    stateRef.current = {
-      isActive,
-      phase,
-      sessionAccumulated,
-      lastResumeTime,
-      initialStartTime,
-    };
-  }, [isActive, phase, sessionAccumulated, lastResumeTime, initialStartTime]);
-
-  // Window beforeunload session flush (if user closes browser tab while focus timer is active)
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      const { isActive: wasActive, phase: curPhase, sessionAccumulated: acc, lastResumeTime: lrt, initialStartTime: ist } = stateRef.current;
-      const activeSeconds = acc + (wasActive && curPhase === "study" && lrt ? (Date.now() - lrt) / 1000 : 0);
-      if (activeSeconds >= 60) {
-        const endedAt = new Date();
-        const startedAt = ist ? new Date(ist) : new Date(endedAt.getTime() - activeSeconds * 1000);
-        SessionService.endSession({
-          durationSeconds: Math.floor(activeSeconds),
-          startedAt: startedAt.toISOString(),
-          endedAt: endedAt.toISOString(),
-        }).catch(() => {});
-      }
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, []);
-
-  // Continuous background auto-completion ticker & UI frame loop
-  useEffect(() => {
-    let animFrame: number;
-
-    const tick = () => {
-      const elapsed = getPhaseElapsed();
-      const total = getTotalPhaseTime();
-
-      // Check auto-completion for countdown/pomodoro
-      if (isActive && timerMode !== "stopwatch" && total > 0 && total - elapsed <= 0) {
+    if (!isActive || timerMode === "stopwatch") return;
+    const timer = window.setInterval(() => {
+      const state = useFocusStore.getState();
+      const total = getFocusPhaseTime(state);
+      if (state.isActive && total > 0 && getFocusElapsed(state, Date.now()).phaseSeconds >= total) {
+        state.handleTimerComplete();
         playSound("chime");
-        handleTimerComplete();
-        return;
       }
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [isActive, timerMode, playSound]);
 
-      // Calculate display time
-      if (timerMode === "stopwatch") {
-        setDisplaySeconds(Math.floor(elapsed));
-        setProgressPercent(0);
-      } else {
-        const remaining = Math.max(0, Math.ceil(total - elapsed));
-        setDisplaySeconds(remaining);
-        const fraction = total > 0 ? Math.min(1, Math.max(0, (total - remaining) / total)) : 0;
-        setProgressPercent(fraction * 100);
-      }
-
-      animFrame = requestAnimationFrame(tick);
-    };
-
-    animFrame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animFrame);
-  }, [isActive, phase, timerMode, sessionAccumulated, phaseAccumulated, lastResumeTime, defaultStudyTime, defaultBreakTime]);
-
-  // Determine visibility:
-  // Must NOT show on /dashboard/focus
-  // Must show whenever timer is active OR has accumulated session/phase time
   const hasStarted = isActive || sessionAccumulated > 0 || phaseAccumulated > 0;
   const isVisible = pathname !== "/dashboard/focus" && hasStarted;
+  useEffect(() => {
+    if (!isVisible) return;
+    const tick = () => {
+      const state = useFocusStore.getState();
+      const elapsed = getFocusElapsed(state, Date.now());
+      const total = getFocusPhaseTime(state);
+      const left = Math.max(0, Math.ceil(total - elapsed.phaseSeconds));
+      setDisplaySeconds(total > 0 ? left : Math.floor(elapsed.studySeconds));
+      setProgressPercent(total > 0 ? Math.min(1, elapsed.phaseSeconds / total) : 0);
+    };
+    const timer = window.setInterval(tick, 250);
+    const initial = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(initial);
+      window.clearInterval(timer);
+    };
+  }, [isVisible, isActive, phase, timerMode, phaseAccumulated, sessionAccumulated]);
 
   const formatTime = (totalSeconds: number) => {
     const clamped = Math.max(0, totalSeconds);
@@ -150,47 +103,29 @@ export function FocusFloatingTimer() {
   };
 
   const handleTogglePlay = () => {
-    const now = Date.now();
-    if (!isActive) {
-      playSound("pop-up");
-      setLastResumeTime(now);
-      setIsActive(true);
-    } else {
-      playSound("pop-down");
-      const delta = (now - (lastResumeTime || now)) / 1000;
-      if (phase === "study") {
-        setSessionAccumulated(sessionAccumulated + delta);
-      }
-      setPhaseAccumulated(phaseAccumulated + delta);
-      setLastResumeTime(null);
-      setIsActive(false);
-    }
+    if (!isActive && studyTimerActive) void endSession();
+    playSound(isActive ? "pop-down" : "pop-up");
+    togglePlayPause();
   };
 
   const handleStopAndSave = async () => {
     playSound("pop-down");
-    const finalElapsed = getSessionElapsed();
-    const exactDuration = Math.floor(finalElapsed);
-
-    setIsActive(false);
-    setLastResumeTime(null);
-    setSessionAccumulated(0);
-    setPhaseAccumulated(0);
-    setInitialStartTime(null);
+    const { durationSeconds: exactDuration, startedAt, endedAt, sittingSeconds } = useFocusStore.getState().stopTimer();
 
     if (exactDuration >= 60) {
-      const endedAt = new Date();
-      const startedAt = initialStartTime ? new Date(initialStartTime) : new Date(endedAt.getTime() - exactDuration * 1000);
+      const sessionStart = startedAt ?? new Date(endedAt.getTime() - exactDuration * 1000).toISOString();
       try {
         await SessionService.endSession({
           durationSeconds: exactDuration,
-          startedAt: startedAt.toISOString(),
+          startedAt: sessionStart,
           endedAt: endedAt.toISOString(),
         });
       } catch (e) {
         console.error("Focus floating timer save failed:", e);
       }
-      setTotalCompletedSittingSeconds(exactDuration);
+    }
+    if (sittingSeconds >= 60) {
+      setTotalCompletedSittingSeconds(sittingSeconds);
       setIsCompletionModalOpen(true);
     } else {
       restartTimer();

@@ -3,6 +3,7 @@
 import React from "react";
 import { PlannerEvent } from "@/features/planner/services/planner.service";
 import { Calendar, Play, CheckCircle2, CircleDashed, FileText, Beaker, Library, AlertCircle } from "lucide-react";
+import { DEFAULT_TIMEZONE } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,8 @@ export const TodaysTimeline = React.memo(function TodaysTimeline({ events }: Tod
     }
   };
 
+  const nextId = sortedEvents.find((event) => event.status === 'pending' && Date.parse(event.end_time) > Date.now())?.id;
+
   const mapToActivityType = (eventType: string): ActivityType | undefined => {
     if (eventType.includes("Revision")) return "Revision";
     if (eventType.includes("Mock")) return "Mock Test";
@@ -53,6 +56,10 @@ export const TodaysTimeline = React.memo(function TodaysTimeline({ events }: Tod
   };
 
   const handleStartSession = (event: PlannerEvent) => {
+    if (event.event_type === "Mock Test") {
+      router.push("/dashboard/tests");
+      return;
+    }
     const activity = mapToActivityType(event.event_type);
     startSession(event.subject_id || undefined, event.chapter_id || undefined, undefined, activity);
   };
@@ -61,15 +68,15 @@ export const TodaysTimeline = React.memo(function TodaysTimeline({ events }: Tod
     <div className="flex flex-col gap-0 relative">
       <div className="absolute left-6 top-4 bottom-4 w-px bg-border/50" />
       
-      {sortedEvents.map((event, idx) => {
+      {sortedEvents.map((event) => {
         const startDate = new Date(event.start_time);
         const endDate = new Date(event.end_time);
         
-        const timeFormatted = `${startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${endDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        const timeFormatted = `${startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: DEFAULT_TIMEZONE })} - ${endDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: DEFAULT_TIMEZONE })}`;
         
         const isCompleted = event.status === "completed";
-        const isMissed = !isCompleted && new Date() > endDate;
-        const isNext = !isCompleted && !isMissed && (idx === 0 || sortedEvents[idx-1]?.status === "completed");
+        const isMissed = !isCompleted && (event.status === "missed" || new Date() > endDate);
+        const isNext = Boolean(nextId && event.id === nextId);
 
         return (
           <div key={event.id} className={cn("relative flex items-start gap-6 p-4 rounded-xl transition-colors group", isNext && "bg-accent/5")}>
@@ -104,7 +111,7 @@ export const TodaysTimeline = React.memo(function TodaysTimeline({ events }: Tod
                   <Button 
                     variant="ghost" 
                     size="sm" 
-                    className="h-7 px-3 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="min-h-8 px-3 text-xs"
                     onClick={() => handleStartSession(event)}
                   >
                     <Play className="w-3 h-3 mr-1" />

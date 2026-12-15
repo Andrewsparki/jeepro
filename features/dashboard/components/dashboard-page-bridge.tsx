@@ -1,41 +1,21 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { CompleteDashboardMetrics } from "@/features/study/services/progress";
-import { useOptionalDashboardData, DashboardDataProvider } from "@/features/dashboard/context/dashboard-data-context";
+import { useEffect } from "react";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { useDashboardData, type CompleteDashboardMetrics } from "@/features/dashboard/context/dashboard-data-context";
 import { DashboardContent } from "./dashboard-content";
 
-interface DashboardPageBridgeProps {
+export function DashboardPageBridge({ initialMetrics, owner }: {
   initialMetrics: CompleteDashboardMetrics | null;
-}
+  owner?: string;
+}) {
+  const { user, isLoading } = useAuth();
+  const { seedMetrics } = useDashboardData();
+  const sameAccount = Boolean(owner && user?.id === owner);
 
-export function DashboardPageBridge({ initialMetrics }: DashboardPageBridgeProps) {
-  const context = useOptionalDashboardData();
-
-  // If already mounted inside the persistent layout provider, use it and sync initial metrics seamlessly
-  if (context) {
-    return <DashboardPageSync initialMetrics={initialMetrics} />;
-  }
-
-  // Fallback for standalone/isolated renders
-  return (
-    <DashboardDataProvider initialMetrics={initialMetrics}>
-      <DashboardContent initialMetrics={initialMetrics} />
-    </DashboardDataProvider>
-  );
-}
-
-function DashboardPageSync({ initialMetrics }: { initialMetrics: CompleteDashboardMetrics | null }) {
-  const { criticalMetrics, seedMetrics } = useOptionalDashboardData()!;
-  const hasSeededRef = useRef(false);
-
-  // Seed metrics immediately when received from server without causing duplicate fetches or skeletons
   useEffect(() => {
-    if (initialMetrics && (!criticalMetrics || !hasSeededRef.current)) {
-      hasSeededRef.current = true;
-      seedMetrics(initialMetrics);
-    }
-  }, [initialMetrics, criticalMetrics, seedMetrics]);
+    if (sameAccount && initialMetrics) seedMetrics(initialMetrics);
+  }, [sameAccount, initialMetrics, seedMetrics]);
 
-  return <DashboardContent initialMetrics={initialMetrics} />;
+  return <DashboardContent initialMetrics={sameAccount || (isLoading && !user) ? initialMetrics : null} />;
 }

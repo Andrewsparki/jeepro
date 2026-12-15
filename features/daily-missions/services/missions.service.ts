@@ -3,15 +3,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { XP_CONFIG } from "@/features/progress/config/xp-config";
 import { NotificationService } from "@/features/notifications/services/notification.service";
-import { getLocalISTDateString } from "@/lib/date-utils";
+import { getISTDayBounds, getLocalISTDateString } from "@/lib/date-utils";
 import type { DailyMission, MissionType } from "../types/mission.types";
-
-function getLocalDateString(userDateOverride?: string): string {
-  if (userDateOverride && /^\d{4}-\d{2}-\d{2}$/.test(userDateOverride)) {
-    return userDateOverride;
-  }
-  return getLocalISTDateString();
-}
 
 /**
  * Reconciles mission progress against actual recorded study_sessions from today.
@@ -22,29 +15,18 @@ async function reconcileMissionsWithSessions(
   userId: string,
   todayStr: string,
   missions: DailyMission[],
-  existingRecentSessions?: { duration_seconds: number; started_at: string }[],
-  supabase?: Awaited<ReturnType<typeof createClient>>
+  client: Awaited<ReturnType<typeof createClient>>
 ): Promise<DailyMission[]> {
   try {
-    const client = supabase || (await createClient());
+    const { start, end } = getISTDayBounds(todayStr);
+    const { data: todaySessions, error } = await client
+      .from("study_sessions")
+      .select("duration_seconds")
+      .eq("user_id", userId)
+      .gte("started_at", start)
+      .lt("started_at", end);
+    if (error) throw error;
 
-    let recentSessions: { duration_seconds: number; started_at: string }[] = [];
-    if (existingRecentSessions && existingRecentSessions.length > 0) {
-      recentSessions = existingRecentSessions;
-    } else {
-      // Bounded query for today's sessions in ISO range
-      const sevenDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
-      const { data } = await client
-        .from("study_sessions")
-        .select("duration_seconds, started_at")
-        .eq("user_id", userId)
-        .gte("started_at", sevenDaysAgo);
-      recentSessions = data || [];
-    }
-
-    const todaySessions = recentSessions.filter(
-      (s) => getLocalISTDateString(s.started_at) === todayStr
-    );
     const todayStudyMins = Math.floor(
       todaySessions.reduce((acc, s) => acc + s.duration_seconds, 0) / 60
     );
@@ -114,18 +96,13 @@ async function reconcileMissionsWithSessions(
   }
 }
 
-export async function getTodayMissions(
-  existingRecentSessions?: { duration_seconds: number; started_at: string }[],
-  userId?: string,
-  dateOverride?: string
-): Promise<DailyMission[]> {
+export async function getTodayMissions(expectedUserId?: string): Promise<DailyMission[]> {
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    const resolvedUserId = user?.id || userId;
-    if (!resolvedUserId) return [];
-
-    const todayStr = getLocalDateString(dateOverride);
+    if (!user || (expectedUserId && expectedUserId !== user.id)) return [];
+    const resolvedUserId = user.id;
+    const todayStr = getLocalISTDateString();
 
     const { data, error } = await supabase
       .from("daily_missions")
@@ -144,13 +121,12 @@ export async function getTodayMissions(
         resolvedUserId,
         todayStr,
         data as DailyMission[],
-        existingRecentSessions,
         supabase
       );
     }
 
     // Automatically generate if no missions exist yet for today
-    return await generateDailyMissions(resolvedUserId, todayStr, existingRecentSessions, supabase);
+    return await generateDailyMissions(resolvedUserId, todayStr, supabase);
   } catch (err) {
     console.error("[DailyMissions] Exception in getTodayMissions:", err);
     return [];
@@ -161,8 +137,8 @@ export async function getAllCompletedMissions(userId?: string): Promise<DailyMis
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    const resolvedUserId = user?.id || userId;
-    if (!resolvedUserId) return [];
+    if (!user || (userId && userId !== user.id)) return [];
+    const resolvedUserId = user.id;
 
     const { data, error } = await supabase
       .from("daily_missions")
@@ -182,13 +158,13 @@ export async function getAllCompletedMissions(userId?: string): Promise<DailyMis
   }
 }
 
-export async function generateMissionsForToday(dateOverride?: string): Promise<DailyMission[]> {
+export async function generateMissionsForToday(): Promise<DailyMission[]> {
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return [];
-    const todayStr = getLocalDateString(dateOverride);
-    return await generateDailyMissions(user.id, todayStr, undefined, supabase);
+    const todayStr = getLocalISTDateString();
+    return await generateDailyMissions(user.id, todayStr, supabase);
   } catch (err) {
     console.error("[DailyMissions] Exception in generateMissionsForToday:", err);
     return [];
@@ -198,29 +174,15 @@ export async function generateMissionsForToday(dateOverride?: string): Promise<D
 async function generateDailyMissions(
   userId: string,
   todayStr: string,
-  existingRecentSessions?: { duration_seconds: number; started_at: string }[],
-  passedSupabase?: Awaited<ReturnType<typeof createClient>>
+  supabase: Awaited<ReturnType<typeof createClient>>
 ): Promise<DailyMission[]> {
-  const supabase = passedSupabase || (await createClient());
-
-  let recentSessions: { duration_seconds: number; started_at: string }[] = [];
-
-  if (existingRecentSessions && existingRecentSessions.length > 0) {
-    const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    recentSessions = existingRecentSessions.filter(
-      (s) => new Date(s.started_at).getTime() >= sevenDaysAgoMs
-    );
-  } else {
-    // Bounded query for past 7 days
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const { data: recentSessionsData } = await supabase
-      .from("study_sessions")
-      .select("duration_seconds, started_at")
-      .eq("user_id", userId)
-      .gte("started_at", sevenDaysAgo);
-
-    recentSessions = recentSessionsData || [];
-  }
+  const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const { data: recentSessions, error: sessionError } = await supabase
+    .from("study_sessions")
+    .select("duration_seconds, started_at")
+    .eq("user_id", userId)
+    .gte("started_at", sevenDaysAgo);
+  if (sessionError) throw sessionError;
 
   const totalDurationSeconds = recentSessions.reduce((acc, s) => acc + s.duration_seconds, 0);
   const avgDurationMinutes = recentSessions.length > 0 ? Math.round((totalDurationSeconds / 60) / 7) : 0;
@@ -304,10 +266,10 @@ export async function updateMissionProgress(
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    const resolvedUserId = user?.id || userId;
-    if (!resolvedUserId) return;
+    if (!user || (userId && user.id !== userId)) return;
+    const resolvedUserId = user.id;
 
-    const todayStr = getLocalDateString();
+    const todayStr = getLocalISTDateString();
 
     // Fetch the specific mission
     const { data: initialMission, error: fetchError } = await supabase
@@ -322,7 +284,7 @@ export async function updateMissionProgress(
 
     // If no mission exists yet for today, generate today's missions first!
     if (!mission) {
-      const generated = await generateDailyMissions(resolvedUserId, todayStr, undefined, supabase);
+      const generated = await generateDailyMissions(resolvedUserId, todayStr, supabase);
       mission = generated.find((m) => m.mission_type === missionType) || null;
       if (!mission) {
         if (fetchError) {

@@ -3,12 +3,10 @@
 import { getLocalISTDateString } from "@/lib/date-utils";
 import { notesKey, updateRecord } from "@/features/boards/study-storage";
 import { toast } from "sonner";
-import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Clock, Activity, Flame, X, Trophy } from "lucide-react";
-import { getDashboardMetrics } from "@/features/study/services/progress";
 import { useOptionalDashboardData } from "@/features/dashboard/context/dashboard-data-context";
 
 interface FocusCompletionModalProps {
@@ -24,19 +22,8 @@ export function FocusCompletionModal({
   durationSeconds,
   xpEarned,
 }: FocusCompletionModalProps) {
-  const dashboardData = useOptionalDashboardData();
-  const [fallbackMetrics, setFallbackMetrics] = useState<Awaited<ReturnType<typeof getDashboardMetrics>> | null>(null);
-  const dashboardMetrics = dashboardData?.metrics;
-  const metrics = dashboardMetrics ?? fallbackMetrics;
-
-  useEffect(() => {
-    if (!isOpen || dashboardMetrics) return;
-    let active = true;
-    getDashboardMetrics().then((value) => {
-      if (active) setFallbackMetrics(value);
-    }).catch(console.error);
-    return () => { active = false; };
-  }, [isOpen, dashboardMetrics]);
+  const dashboard = useOptionalDashboardData();
+  const metrics = dashboard?.secondaryMetrics;
 
   const formatTime = (secs: number) => {
     const mins = Math.floor(secs / 60);
@@ -136,7 +123,7 @@ export function FocusCompletionModal({
                     <span className="text-[11px] uppercase tracking-wider font-medium">Streak</span>
                   </div>
                   <span className="text-3xl font-light tabular-nums tracking-tighter text-foreground">
-                    {metrics ? metrics.currentStreak : '-'}
+                    {dashboard?.criticalMetrics?.currentStreak ?? "-"}
                     <span className="text-xl text-muted-foreground ml-1">Days</span>
                   </span>
                 </motion.div>

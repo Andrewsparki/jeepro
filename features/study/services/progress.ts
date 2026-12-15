@@ -1,8 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { getTopicUuid } from "@/features/syllabus/services/mapping.service";
+import { getChapterUuidSync, getSubjectUuidSync, getTopicUuid } from "@/features/syllabus/services/mapping.service";
 import { NotificationService } from "@/features/notifications/services/notification.service";
-import { getLocalISTDateString, calculateStreakFromSessions } from "@/lib/date-utils";
+import { getISTDayBounds, getLocalISTDateString, calculateStreakFromSessions } from "@/lib/date-utils";
 import { updateMissionProgress } from "@/features/daily-missions/services/missions.service";
 
 const isUuid = (str: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
@@ -49,7 +49,7 @@ export async function deleteStudySessions(sessionIds: string[]): Promise<boolean
     console.error("Error deleting study sessions:", error.message);
     return false;
   }
-  invalidateDashboardMetricsCache(user.id);
+  notifyProgressUpdated(user.id);
   return true;
 }
 
@@ -67,7 +67,7 @@ export async function clearAllStudySessions(): Promise<boolean> {
     console.error("Error clearing study sessions:", error.message);
     return false;
   }
-  invalidateDashboardMetricsCache(user.id);
+  notifyProgressUpdated(user.id);
   return true;
 }
 
@@ -97,7 +97,7 @@ export async function resetAccountProgress(): Promise<boolean> {
       ]);
     }
 
-    invalidateDashboardMetricsCache(user.id);
+    notifyProgressUpdated(user.id);
     return true;
   } catch (err) {
     console.error("resetAccountProgress error:", err);
@@ -105,7 +105,7 @@ export async function resetAccountProgress(): Promise<boolean> {
   }
 }
 
-export async function getUserProgress(userId?: string, client?: SupabaseClient): Promise<UserTopicProgress[]> {
+export async function getUserProgress(userId?: string, client?: SupabaseClient, strict = false): Promise<UserTopicProgress[]> {
   try {
     const supabase = client || createClient();
     
@@ -118,12 +118,14 @@ export async function getUserProgress(userId?: string, client?: SupabaseClient):
       .eq("user_id", resolvedUserId);
       
     if (error) {
+      if (strict) throw error;
       console.error("Error fetching user progress:", error.message, error.details, error.hint);
       return [];
     }
     
     return (progress || []) as UserTopicProgress[];
   } catch (err) {
+    if (strict) throw err;
     console.error("getUserProgress error:", err);
     return [];
   }
@@ -163,14 +165,13 @@ export async function updateTopicProgress(topicId: string, status: ProgressStatu
     return null;
   }
   
-  invalidateDashboardMetricsCache(user.id);
-
   if (status === "Mastered") {
     import("@/features/achievements/services/achievements.service")
       .then(({ AchievementsService }) => AchievementsService.evaluateAchievements(user.id))
       .catch((err) => console.error("Error evaluating achievements after topic update:", err));
   }
 
+  notifyProgressUpdated(user.id);
   return data as UserTopicProgress;
 }
 
@@ -226,8 +227,6 @@ export async function updateChapterProgress(subjectSlug: string, chapterSlug: st
     return null;
   }
 
-  invalidateDashboardMetricsCache(user.id);
-
   if (isNewlyMastered) {
     try {
       await updateMissionProgress("chapter_completion", 1);
@@ -249,6 +248,7 @@ export async function updateChapterProgress(subjectSlug: string, chapterSlug: st
       .catch((err) => console.error("Error evaluating achievements after chapter update:", err));
   }
 
+  notifyProgressUpdated(user.id);
   return (data || []) as UserTopicProgress[];
 }
 
@@ -309,8 +309,6 @@ export async function updateSubjectProgress(subjectSlug: string, status: Progres
     return null;
   }
 
-  invalidateDashboardMetricsCache(user.id);
-
   if (status === "Mastered" && newlyMasteredChaptersCount > 0) {
     try {
       await updateMissionProgress("chapter_completion", newlyMasteredChaptersCount);
@@ -325,6 +323,7 @@ export async function updateSubjectProgress(subjectSlug: string, status: Progres
       .catch((err) => console.error("Error evaluating achievements after subject update:", err));
   }
 
+  notifyProgressUpdated(user.id);
   return (data || []) as UserTopicProgress[];
 }
 
@@ -332,7 +331,8 @@ export async function getStudySessions(
   limit?: number,
   userId?: string,
   offset?: number,
-  client?: SupabaseClient
+  client?: SupabaseClient,
+  strict = false,
 ): Promise<StudySession[]> {
   const supabase = client || createClient();
   const resolvedUserId = userId || (await supabase.auth.getUser()).data.user?.id;
@@ -342,7 +342,8 @@ export async function getStudySessions(
     .from("study_sessions")
     .select("*")
     .eq("user_id", resolvedUserId)
-    .order("started_at", { ascending: false });
+    .order("started_at", { ascending: false })
+    .order("id", { ascending: false });
 
   if (typeof limit === "number" && limit > 0) {
     if (typeof offset === "number" && offset > 0) {
@@ -355,6 +356,7 @@ export async function getStudySessions(
   const { data, error } = await query;
 
   if (error) {
+    if (strict) throw error;
     console.error("Error fetching study sessions:", error.message, error.details, error.hint);
     return [];
   }
@@ -362,10 +364,38 @@ export async function getStudySessions(
   return (data as StudySession[]) || [];
 }
 
+/** Resolve stored database IDs to the same IDs used by syllabus and analytics views. */
+export function resolveSessionSubjects(sessions: StudySession[], syllabus: Subject[]): StudySession[] {
+  const chapters = new Map<string, { chapterId: string; subjectId: string }>();
+  const subjects = new Map<string, string>();
+  for (const subject of syllabus) {
+    subjects.set(subject.id, subject.slug);
+    const subjectUuid = getSubjectUuidSync(subject.slug);
+    if (subjectUuid) subjects.set(subjectUuid, subject.slug);
+    for (const chapter of subject.chapters) {
+      const entry = { chapterId: chapter.id, subjectId: subject.slug };
+      chapters.set(chapter.id, entry);
+      chapters.set(chapter.slug, entry);
+      const chapterUuid = getChapterUuidSync(chapter.id);
+      if (chapterUuid) chapters.set(chapterUuid, entry);
+    }
+  }
+
+  return sessions.map((session) => {
+    const chapter = session.chapter_id ? chapters.get(session.chapter_id) : undefined;
+    const subject = session.subject_id ? subjects.get(session.subject_id) : undefined;
+    return {
+      ...session,
+      chapter_id: chapter?.chapterId ?? session.chapter_id,
+      subject_id: chapter?.subjectId ?? subject ?? session.subject_id,
+    };
+  });
+}
+
 import { getSyllabus, getChapterBySlug, getSubjectBySlug, type Subject } from "@/features/syllabus/services/syllabus";
 import { calculateXPAndLevel, getAchievements, generateXPEvents } from "@/features/gamification/services/gamification";
 import { AchievementsService } from "@/features/achievements/services/achievements.service";
-import { getPlannerEvents } from "@/features/planner/services/planner.service";
+import type { PlannerEvent } from "@/features/planner/services/planner.service";
 import { getTodayMissions, getAllCompletedMissions } from "@/features/daily-missions/services/missions.service";
 
 export interface CriticalDashboardMetrics {
@@ -394,7 +424,7 @@ export interface CriticalDashboardMetrics {
 export interface SecondaryDashboardMetrics {
   xpDetails: ReturnType<typeof calculateXPAndLevel>;
   achievements: ReturnType<typeof getAchievements>;
-  todaysEvents: Awaited<ReturnType<typeof getPlannerEvents>>;
+  todaysEvents: PlannerEvent[];
   dailyMissions: Awaited<ReturnType<typeof getTodayMissions>>;
   xpEvents: ReturnType<typeof generateXPEvents>;
 }
@@ -409,12 +439,13 @@ export async function getCriticalDashboardMetrics(userId?: string, client?: Supa
   const supabase = client || createClient();
   const resolvedUserId = userId || (await supabase.auth.getUser()).data.user?.id;
 
-  const [progress, sessions] = await Promise.all([
-    getUserProgress(resolvedUserId, supabase),
-    getStudySessions(undefined, resolvedUserId, undefined, supabase),
+  const [progress, storedSessions] = await Promise.all([
+    getUserProgress(resolvedUserId, supabase, true),
+    getStudySessions(undefined, resolvedUserId, undefined, supabase, true),
   ]);
 
   const syllabus = await getSyllabus(progress, supabase);
+  const sessions = resolveSessionSubjects(storedSessions, syllabus);
 
   const masteredTopicsSet = new Set(
     progress
@@ -514,13 +545,29 @@ export async function getSecondaryDashboardMetrics(
   const progress = preloadedProgress ?? (await getUserProgress(resolvedUserId, supabase));
   const syllabus = preloadedSyllabus ?? (await getSyllabus(progress, supabase));
 
-  const [allEvents, allCompletedMissions, realAchievements, dailyMissions, rpcTotalXPRes] = await Promise.all([
-    getPlannerEvents(),
-    getAllCompletedMissions(resolvedUserId),
-    AchievementsService.getUserAchievements(resolvedUserId).catch(() => []),
-    getTodayMissions(sessions, resolvedUserId),
-    resolvedUserId ? supabase.rpc("calculate_user_total_xp", { p_user_id: resolvedUserId }) : Promise.resolve({ data: null, error: null }),
+  const day = getISTDayBounds();
+  const plannerRequest = resolvedUserId
+    ? supabase.from("planner_events").select("*").eq("user_id", resolvedUserId)
+      .gte("start_time", day.start)
+      .lt("start_time", day.end)
+      .order("start_time")
+    : Promise.resolve({ data: [], error: null });
+  const [planner, realAchievements, missionMetrics] = await Promise.all([
+    plannerRequest,
+    AchievementsService.getUserAchievements(resolvedUserId, { client: supabase }).catch(() => []),
+    (async () => {
+      // Reconciliation can award XP; read the totals after it finishes.
+      const dailyMissions = await getTodayMissions(resolvedUserId);
+      const [allCompletedMissions, totalXP] = await Promise.all([
+        getAllCompletedMissions(resolvedUserId),
+        resolvedUserId ? supabase.rpc("calculate_user_total_xp", { p_user_id: resolvedUserId }) : Promise.resolve({ data: null }),
+      ]);
+      return { dailyMissions, allCompletedMissions, totalXP };
+    })(),
   ]);
+  if (planner.error) console.error("Failed to load today’s planner events:", planner.error);
+  const todaysEvents = (planner.data ?? []) as PlannerEvent[];
+  const { dailyMissions, allCompletedMissions, totalXP: rpcTotalXPRes } = missionMetrics;
 
   const canonicalTotalXP = typeof rpcTotalXPRes?.data === "number" ? Number(rpcTotalXPRes.data) : null;
 
@@ -555,17 +602,6 @@ export async function getSecondaryDashboardMetrics(
       : getAchievements(sessions, progress, syllabus, currentStreak);
   const xpEvents = generateXPEvents(sessions, progress, syllabus, allCompletedMissions, unlockedAchievementsList);
 
-  // Today's events
-  const todayStart = new Date();
-  todayStart.setHours(0, 0, 0, 0);
-  const todayEnd = new Date();
-  todayEnd.setHours(23, 59, 59, 999);
-
-  const todaysEvents = allEvents.filter((e) => {
-    const eventTime = new Date(e.start_time);
-    return eventTime >= todayStart && eventTime <= todayEnd;
-  });
-
   return {
     xpDetails,
     achievements,
@@ -575,85 +611,20 @@ export async function getSecondaryDashboardMetrics(
   };
 }
 
-// ── Dashboard Metrics Caching Layer (Fast Re-Entry & SWR) ───────────
-interface CachedMetricsEntry {
-  data: CompleteDashboardMetrics;
-  critical: CriticalDashboardMetrics;
-  secondary: SecondaryDashboardMetrics;
-  timestamp: number;
-}
-
-const metricsMemoryCache = new Map<string, CachedMetricsEntry>();
-const CACHE_TTL_MS = 60 * 1000; // 60s freshness before background revalidation
-
-export function invalidateDashboardMetricsCache(userId?: string): void {
-  if (userId) {
-    metricsMemoryCache.delete(userId);
-  } else {
-    metricsMemoryCache.clear();
-  }
+// Only successful writes publish this event. Refresh readers never emit it.
+export function notifyProgressUpdated(userId: string): void {
   if (typeof window !== "undefined") {
-    try {
-      window.dispatchEvent(new CustomEvent("jee-pro:progress-updated", { detail: { userId } }));
-    } catch {
-      // ignore
-    }
+    window.dispatchEvent(new CustomEvent("jee-pro:progress-updated", { detail: { userId } }));
   }
-}
-
-export function getCachedDashboardMetrics(userId?: string): CompleteDashboardMetrics | null {
-  if (!userId) return null;
-  const entry = metricsMemoryCache.get(userId);
-  if (!entry) return null;
-  return entry.data;
-}
-
-export function getCachedCriticalMetrics(userId?: string): CriticalDashboardMetrics | null {
-  if (!userId) return null;
-  const entry = metricsMemoryCache.get(userId);
-  if (!entry) return null;
-  return entry.critical;
 }
 
 export async function getDashboardMetrics(
-  userId?: string,
-  options?: { forceFresh?: boolean; client?: SupabaseClient }
+  userId: string,
+  client: SupabaseClient,
 ): Promise<CompleteDashboardMetrics> {
-  const supabase = options?.client || createClient();
-  const resolvedUserId = userId || (await supabase.auth.getUser()).data.user?.id;
-  const now = Date.now();
-
-  if (resolvedUserId && !options?.forceFresh && !options?.client && typeof window !== "undefined") {
-    const cached = metricsMemoryCache.get(resolvedUserId);
-    if (cached && now - cached.timestamp < CACHE_TTL_MS) {
-      return cached.data;
-    }
-  }
-
-  const critical = await getCriticalDashboardMetrics(resolvedUserId, supabase);
+  const critical = await getCriticalDashboardMetrics(userId, client);
   const secondary = await getSecondaryDashboardMetrics(
-    resolvedUserId,
-    critical.study_sessions,
-    critical.progress,
-    critical.syllabus,
-    critical.currentStreak,
-    supabase
+    userId, critical.study_sessions, critical.progress, critical.syllabus, critical.currentStreak, client,
   );
-
-  const completeData: CompleteDashboardMetrics = {
-    ...critical,
-    ...secondary,
-  };
-
-  if (resolvedUserId && typeof window !== "undefined") {
-    metricsMemoryCache.set(resolvedUserId, {
-      data: completeData,
-      critical,
-      secondary,
-      timestamp: now,
-    });
-  }
-
-  return completeData;
+  return { ...critical, ...secondary };
 }
-

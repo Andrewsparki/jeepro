@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { AchievementItem } from "../types/achievement.types";
 import { toast } from "sonner";
@@ -23,14 +24,15 @@ export class AchievementsService {
    * Utilizes client-side TTL caching and server-side RPC get_user_achievements with
    * an authoritative live-calculation fallback.
    */
-  static async getUserAchievements(userId?: string, options?: { forceRefresh?: boolean }): Promise<AchievementItem[]> {
+  static async getUserAchievements(userId?: string, options?: { forceRefresh?: boolean; client?: SupabaseClient }): Promise<AchievementItem[]> {
     try {
-      const supabase = createClient();
+      const supabase = options?.client ?? createClient();
       const resolvedUserId = userId || (await supabase.auth.getUser()).data.user?.id;
       if (!resolvedUserId) return [];
 
       // Serve from memory cache if fresh and not force-refreshing
       if (
+        typeof window !== "undefined" &&
         !options?.forceRefresh &&
         AchievementsService.cache &&
         AchievementsService.cache.userId === resolvedUserId &&
@@ -45,7 +47,7 @@ export class AchievementsService {
 
       if (error) {
         console.warn("[AchievementsService] get_user_achievements RPC error, using authoritative live fallback:", error.message);
-        return await this.fallbackGetUserAchievements(resolvedUserId);
+        return await this.fallbackGetUserAchievements(resolvedUserId, supabase);
       }
 
       const items: AchievementItem[] = (data || []).map((item: Record<string, unknown>) => ({
@@ -66,19 +68,17 @@ export class AchievementsService {
       }));
 
       // Store in memory cache
-      AchievementsService.cache = {
-        userId: resolvedUserId,
-        items,
-        timestamp: Date.now(),
-      };
+      if (typeof window !== "undefined") {
+        AchievementsService.cache = { userId: resolvedUserId, items, timestamp: Date.now() };
+      }
 
       return items;
     } catch (err) {
       console.error("[AchievementsService] getUserAchievements exception:", err);
-      const supabase = createClient();
+      const supabase = options?.client ?? createClient();
       const resolvedUserId = userId || (await supabase.auth.getUser()).data.user?.id;
       if (resolvedUserId) {
-        return await this.fallbackGetUserAchievements(resolvedUserId);
+        return await this.fallbackGetUserAchievements(resolvedUserId, supabase);
       }
       return [];
     }
@@ -156,9 +156,8 @@ export class AchievementsService {
    * study_sessions, user_topic_progress, topics, streak, and XP.
    * Guarantees the UI never silently shows 0% when the user has real progress.
    */
-  private static async fallbackGetUserAchievements(userId: string): Promise<AchievementItem[]> {
+  private static async fallbackGetUserAchievements(userId: string, supabase: SupabaseClient): Promise<AchievementItem[]> {
     try {
-      const supabase = createClient();
 
       // Query definitions, user unlocks, and live user metrics in parallel
       const [achRes, userAchRes, sessRes, progRes, topicsRes, streakRes, xpRes] = await Promise.all([

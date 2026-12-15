@@ -117,7 +117,7 @@ export class SessionService {
       }
 
       try {
-        await getTodayMissions(undefined, user.id);
+        await getTodayMissions(user.id);
         const durationMins = Math.floor(sessionData.durationSeconds / 60);
 
         // Notify user of completed study session if >= 5 minutes
@@ -136,10 +136,6 @@ export class SessionService {
 
       // Hook into Achievements evaluation and notify clients of session completion
       if (typeof window !== "undefined") {
-        import("@/features/study/services/progress").then(({ invalidateDashboardMetricsCache }) => {
-          invalidateDashboardMetricsCache(user.id);
-        }).catch(() => {});
-
         window.dispatchEvent(
           new CustomEvent("jee-pro:study-session-completed", {
             detail: { userId: user.id, durationSeconds: sessionData.durationSeconds, xpEarned },
@@ -159,7 +155,7 @@ export class SessionService {
     }
   }
 
-  private static queueSessionForSync(userId: string, session: Parameters<typeof SessionService.endSession>[0]) {
+  static queueSessionForSync(userId: string, session: Parameters<typeof SessionService.endSession>[0]) {
     const key = `${this.OFFLINE_QUEUE_KEY}:${userId}`;
     try {
       const queue = this.readSessionQueue(key);

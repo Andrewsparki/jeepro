@@ -52,6 +52,9 @@ export async function prefetchMapping(client?: SupabaseClient): Promise<void> {
           supabase.from("topics").select("id, title, chapter_id"),
         ]);
 
+        const queryError = subjectsRes.error ?? chaptersRes.error ?? topicsRes.error;
+        if (queryError) throw queryError;
+
         cachedSubjectMap = {};
         if (subjectsRes.data) {
           subjectsRes.data.forEach((s: { id: string; slug: string }) => {
@@ -115,10 +118,11 @@ export async function prefetchMapping(client?: SupabaseClient): Promise<void> {
         }
       } catch (err) {
         console.warn("prefetchMapping warning:", err);
-        cachedSubjectMap = cachedSubjectMap || {};
-        cachedChapterMap = cachedChapterMap || {};
-        cachedTopicMap = cachedTopicMap || {};
-        cachedReverseTopicMap = cachedReverseTopicMap || {};
+        // A failed fetch must not be cached as an empty syllabus.
+        cachedSubjectMap = null;
+        cachedChapterMap = null;
+        cachedTopicMap = null;
+        cachedReverseTopicMap = null;
       }
     })().finally(() => {
       prefetchPromise = null;
