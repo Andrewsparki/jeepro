@@ -11,7 +11,7 @@ type Outcome = { correct: boolean; at: number };
 type MockRecord = { score: number; maximum: number; outcomes: Record<string, Outcome> };
 
 const notebookKey = "jeepro:jee-mistakes:v1";
-const panel = "space-y-4 rounded-xl border border-border bg-surface p-5";
+const panel = "app-panel app-panel-padding space-y-4";
 const button = "rounded-lg border border-border px-4 py-2 hover:border-accent disabled:opacity-50";
 type Review = { day: string; reason: string };
 
@@ -48,13 +48,13 @@ export function JeePractice() {
 
   return <div className="mx-auto w-full max-w-4xl space-y-6 pb-12">
     <header className="space-y-2">
-      <h1 className="text-3xl font-bold">JEE Practice</h1>
+      <h1 className="app-page-title">JEE Practice</h1>
       <p className="text-muted-foreground">Original PCM practice questions and a timed mini mock.</p>
       <a className="text-accent underline" href="https://jeeadv.ac.in/archive.html">Official JEE Advanced question paper archive</a>
     </header>
     {paper ? <MiniMock paper={paper.questions} start={paper.start} onExit={() => setPaper(null)} /> : <>
       <section className={panel}>
-        <h2 className="text-xl font-semibold">Daily practice</h2>
+        <h2 className="app-section-title">Daily practice</h2>
         <p className="text-muted-foreground">Prioritizes due retries, missed questions, and questions you haven’t tried.</p>
         <ul className="list-disc space-y-1 pl-5">
           {daily.map(({ id, subject, topic }) => <li key={id}>{subject} · {topic}</li>)}
@@ -71,7 +71,7 @@ export function JeePractice() {
         </details>}
       </section>
       <section className={panel}>
-        <h2 className="text-xl font-semibold">Question bank</h2>
+        <h2 className="app-section-title">Question bank</h2>
         <div className="flex flex-wrap gap-3">
           <label className="grid gap-1">Subject
             <select className={button + " bg-background"} value={subject} onChange={(event) => setSubject(event.target.value)}>
@@ -182,7 +182,7 @@ function MiniMock({ paper, start, onExit }: { paper: Question[]; start: number; 
     const correct = results.filter(({ points }) => points === 4).length;
     const attempted = results.filter(({ answer }) => answer).length;
     return <section className={panel}>
-      <h2 className="text-xl font-semibold">Mock results · {score}/{paper.length * 4}</h2>
+      <h2 className="app-section-title">Mock results · {score}/{paper.length * 4}</h2>
       <p>{correct} correct · {attempted - correct} incorrect · {paper.length - attempted} skipped · {attempted ? Math.round(correct / attempted * 100) + "% accuracy" : "No attempts"}</p>
       {results.map(({ item, points }) => <details className="border-t border-border pt-3" key={item.id}>
         <summary className="cursor-pointer">{item.topic} · {points === 4 ? "Correct" : points === -1 ? "Incorrect" : "Skipped"} · {Math.round((seconds[item.id] ?? 0) + (!submitted && item.id === question.id ? (deadline - entered) / 1000 : 0))} s</summary>
@@ -195,7 +195,7 @@ function MiniMock({ paper, start, onExit }: { paper: Question[]; start: number; 
   }
 
   return <section className={panel}>
-    <h2 className="text-xl font-semibold">Timed mini mock</h2>
+    <h2 className="app-section-title">Timed mini mock</h2>
     <p>Correct +4 · incorrect −1 · skipped 0</p>
     <p role="timer" className="font-mono">Time left {Math.floor(availableSeconds / 60)}:{String(availableSeconds % 60).padStart(2, "0")}</p>
     <nav aria-label="Question palette" className="flex flex-wrap gap-2">
@@ -225,7 +225,7 @@ function ProjectileLab() {
   const height = (speed * Math.sin(radians)) ** 2 / (2 * gravity);
   const duration = 2 * speed * Math.sin(radians) / gravity;
   return <section className={panel}>
-    <h2 className="text-xl font-semibold">Projectile lab</h2>
+    <h2 className="app-section-title">Projectile lab</h2>
     <p className="text-muted-foreground">Launch and landing are at the same height. Air resistance is ignored.</p>
     <label className="grid gap-1">Launch angle · {angle}°
       <input type="range" min={5} max={85} value={angle} onChange={(event) => setAngle(Number(event.target.value))} />
@@ -242,7 +242,7 @@ function DerivativeLab() {
   const y = x ** 2;
   const slope = 2 * x;
   return <section className={panel}>
-    <h2 className="text-xl font-semibold">Derivative lab</h2>
+    <h2 className="app-section-title">Derivative lab</h2>
     <p>Move along the curve y = x² to see how the tangent slope changes.</p>
     <label className="grid gap-1">x = {x}
       <input type="range" min={-3} max={3} step={0.1} value={x} onChange={(event) => setX(Number(event.target.value))} />

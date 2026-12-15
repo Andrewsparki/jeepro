@@ -80,7 +80,7 @@ export function DailyMissionsCard({ missions: initialMissions, delay = 0, isLoad
       <div className="flex items-center justify-between mb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-semibold text-foreground">
+            <h3 className="app-section-title">
               {allCompleted ? "Daily Missions Complete" : "Daily Missions"}
             </h3>
             {allCompleted && (
@@ -97,7 +97,7 @@ export function DailyMissionsCard({ missions: initialMissions, delay = 0, isLoad
               </span>
             )}
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="app-caption mt-0.5">
             {missions.length > 0 ? `${completedCount} of ${missions.length} completed` : "Personalized daily goals"}
           </p>
         </div>

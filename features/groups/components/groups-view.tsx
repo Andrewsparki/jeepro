@@ -46,13 +46,13 @@ export function GroupsView() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/40 pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+          <h1 className="app-page-title flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
               <Users className="h-5 w-5" />
             </div>
             Study Groups
           </h1>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="app-copy mt-1">
             Collaborative study pods for JEE problem solving, doubt clearing, and mutual accountability.
           </p>
         </div>

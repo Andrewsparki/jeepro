@@ -199,7 +199,7 @@ export default function AnalyticsPage() {
                 JEE PRO PERFORMANCE RADAR
               </span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            <h1 className="app-page-title">
               Study Performance Intelligence
             </h1>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">

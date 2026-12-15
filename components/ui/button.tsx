@@ -5,20 +5,20 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none hover:brightness-[1.05] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--app-control-radius)] text-sm font-medium whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none hover:brightness-[1.05] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-accent text-accent-foreground font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.4)] hover:bg-accent/95 hover:shadow-[0_6px_20px_var(--accent-glow)]",
+        default: "bg-accent text-accent-foreground font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.4)] hover:bg-accent-hover",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 shadow-sm focus-visible:ring-destructive/50 hover:shadow-[0_6px_16px_rgba(239,68,68,0.3)]",
         outline:
-          "border border-border bg-transparent shadow-xs hover:bg-muted/50 hover:border-border/80 hover:text-foreground active:scale-[0.99] dark:border-white/10 dark:hover:bg-white/5 dark:hover:border-white/20",
+          "border border-border bg-transparent shadow-xs hover:bg-muted/50 hover:border-border/80 hover:text-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80 border border-border/40 active:scale-[0.99] dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/15",
+          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80 border border-border/40",
         ghost:
-          "hover:bg-muted/50 hover:text-foreground hover:translate-y-0 dark:hover:bg-white/5",
-        link: "text-primary underline-offset-4 hover:underline hover:shadow-none hover:translate-y-0",
+          "hover:bg-muted hover:text-foreground",
+        link: "text-accent underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

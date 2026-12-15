@@ -20,7 +20,7 @@ export const DashboardHero = memo(function DashboardHero({ lastActiveChapter, co
     : "/dashboard/study";
 
   return (
-    <section aria-labelledby="dashboard-resume" className="relative isolate overflow-hidden rounded-3xl border border-accent/25 bg-secondary p-5 sm:p-8">
+    <section aria-labelledby="dashboard-resume" className="relative isolate app-panel app-panel-padding overflow-hidden border-accent/25">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(var(--accent-rgb),0.26),transparent_72%)]" />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm font-medium text-accent">
@@ -28,7 +28,7 @@ export const DashboardHero = memo(function DashboardHero({ lastActiveChapter, co
         </p>
         {lastActiveChapter && <span className="text-xs text-muted-foreground">{lastActiveChapter.subjectName}</span>}
       </div>
-      <h2 id="dashboard-resume" className="max-w-xl break-words text-2xl font-bold leading-tight tracking-tight sm:text-4xl">
+      <h2 id="dashboard-resume" className="max-w-xl break-words app-page-title">
         {lastActiveChapter?.chapterTitle ?? "Pick a subject to get started"}
       </h2>
       {completion !== undefined && (

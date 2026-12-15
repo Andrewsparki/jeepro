@@ -3,7 +3,8 @@
 
 @custom-variant dark (&:where(.dark, .obsidian, .cyberpunk, .midnight, .neon-arena, .minimal-wave, .amoled, .titanium, :is(.dark, .obsidian, .cyberpunk, .midnight, .neon-arena, .minimal-wave, .amoled, .titanium) *));
 
-:root {
+:root,
+.obsidian {
   /* Base Variables - Structure, Animation, Motion */
   /* Unified Radii */
   --radius-sm: 0.375rem;
@@ -24,6 +25,15 @@
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
 
   --radius: var(--radius-lg);
+
+  /* Shared application scale. Feature pages use these sizes across themes. */
+  --app-panel-radius: 1rem;
+  --app-control-radius: 0.625rem;
+  --app-panel-padding: clamp(1rem, 0.8rem + 0.7vw, 1.5rem);
+  --app-page-title-size: clamp(1.625rem, 1.4rem + 0.7vw, 2rem);
+  --app-section-title-size: 1.125rem;
+  --app-body-size: 0.875rem;
+  --app-caption-size: 0.75rem;
 
   /* Shared standard semantic properties */
   --background: var(--bg-primary);
@@ -603,17 +613,51 @@
   backface-visibility: hidden;
 }
 
-/* Clean, crisp gradient for cards */
+/* Shared card surface for both static and interactive cards. */
 .premium-card {
-  background: linear-gradient(180deg, var(--card-highlight-start) 0%, var(--card-highlight-end) 100%), var(--glass-strong);
-  box-shadow: var(--shadow-soft);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-xl);
-  transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--app-panel-radius);
 }
 
-.premium-card:hover {
-  box-shadow: var(--shadow-hover);
+@utility app-panel {
+  color: var(--foreground);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--app-panel-radius);
+}
+
+@utility app-panel-padding {
+  padding: var(--app-panel-padding);
+}
+
+@utility app-page-title {
+  color: var(--foreground);
+  font-size: var(--app-page-title-size);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+@utility app-section-title {
+  color: var(--foreground);
+  font-size: var(--app-section-title-size);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+@utility app-copy {
+  color: var(--muted-foreground);
+  font-size: var(--app-body-size);
+  line-height: 1.5;
+}
+
+@utility app-caption {
+  color: var(--muted-foreground);
+  font-size: var(--app-caption-size);
+  line-height: 1.4;
 }
 
 @theme inline {
@@ -676,22 +720,10 @@
 }
 
 html {
-  font-size: 14.5px;
+  font-size: 100%;
   scroll-behavior: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-}
-
-@media (min-width: 1440px) {
-  html {
-    font-size: 15px;
-  }
-}
-
-@media (min-width: 1920px) {
-  html {
-    font-size: 16px;
-  }
 }
 
 /* Typography Base - Google Sans Global System */

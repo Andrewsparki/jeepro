@@ -15,12 +15,12 @@ export function Diagnostic({ items }: { items: Item[] }) {
   return (
     <main className="mx-auto max-w-3xl space-y-5 pb-12">
       <Link href="/dashboard/boards" className="text-accent hover:underline">Back to Boards Practice</Link>
-      <h1 className="text-3xl font-bold">Mathematics diagnostic</h1>
+      <h1 className="app-page-title">Mathematics diagnostic</h1>
       <p>Try one short question per included chapter. Check your answers and get chapters to revisit.</p>
       {current ? (
-        <section key={current.chapter} aria-label={current.title} className="space-y-4 rounded-xl border border-border bg-surface p-5">
+        <section key={current.chapter} aria-label={current.title} className="app-panel app-panel-padding space-y-4">
           <p aria-live="polite" className="text-sm text-muted-foreground">Question {results.length + 1} of {items.length}</p>
-          <h2 className="text-xl font-semibold">{current.title}</h2>
+          <h2 className="app-section-title">{current.title}</h2>
           <p className="whitespace-pre-line">{current.prompt}</p>
           <div className="grid gap-2">
             {current.options.map((option) => <button type="button" key={option} className={action + " text-left"} disabled={Boolean(choice)} onClick={() => setChoice(option.charAt(1))}>{option}</button>)}
@@ -35,8 +35,8 @@ export function Diagnostic({ items }: { items: Item[] }) {
           </div>}
         </section>
       ) : (
-        <section aria-live="polite" className="space-y-4 rounded-xl border border-border bg-surface p-5">
-          <h2 className="text-xl font-semibold">Chapters to revisit</h2>
+        <section aria-live="polite" className="app-panel app-panel-padding space-y-4">
+          <h2 className="app-section-title">Chapters to revisit</h2>
           <p>You answered {results.filter(Boolean).length} of {items.length} questions correctly.</p>
           {results.every(Boolean) ? <p>Try the timed Mathematics paper for a longer check.</p> : (
             <ul className="space-y-2">

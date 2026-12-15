@@ -44,7 +44,7 @@ export default async function BoardChapterPage({ params }: ChapterParams) {
 
       <header>
         <p className="mb-2 text-sm font-medium text-accent">CBSE Class XII · {subjectEntry.title}</p>
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
+        <h1 className="app-page-title">{title}</h1>
       </header>
 
       {boardPrerequisites[chapter]?.length > 0 && <section aria-labelledby="prerequisites" className="rounded-lg border border-border p-4">
@@ -56,7 +56,7 @@ export default async function BoardChapterPage({ params }: ChapterParams) {
         </ul>
       </section>}
       {timedPaper && <PaperPacing />}
-      <section aria-labelledby="practice-heading" className="space-y-3 rounded-xl border border-border bg-surface p-5">
+      <section aria-labelledby="practice-heading" className="app-panel app-panel-padding space-y-3">
         <h2 id="practice-heading" className="flex items-center gap-2 text-lg font-semibold">
           <BookOpen size={19} aria-hidden className="text-accent" /> Practice questions
         </h2>
@@ -67,7 +67,7 @@ export default async function BoardChapterPage({ params }: ChapterParams) {
       </section>
 
       {entry && <section aria-labelledby="formulas-heading">
-        <h2 id="formulas-heading" className="mb-4 text-2xl font-semibold">Formulas and results</h2>
+        <h2 id="formulas-heading" className="app-section-title mb-4">Formulas and results</h2>
         <a
           className="mb-4 inline-block text-accent underline"
           download={chapter + "-formulas.txt"}

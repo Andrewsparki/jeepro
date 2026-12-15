@@ -61,7 +61,7 @@ export default function StudyHomePage() {
                   transition={{ delay: index * 0.08, duration: 0.3 }}
                 >
                   <Link href={`/dashboard/syllabus?subject=${encodeURIComponent(subject.slug)}`}>
-                    <div className="group relative overflow-hidden rounded-xl border border-border bg-card hover:border-accent/40 p-6 transition-all h-full flex flex-col shadow-sm">
+                    <div className="app-panel app-panel-padding group relative overflow-hidden hover:border-accent/40 transition-all h-full flex flex-col shadow-sm">
                       <div className="flex items-center justify-between mb-5">
                         <div className="p-3 rounded-lg bg-accent/10 border border-accent/20 text-accent">
                           <BookOpen className="w-5 h-5 text-accent" />
@@ -70,7 +70,7 @@ export default function StudyHomePage() {
                       </div>
                       
                       <div className="mb-6">
-                        <h3 className="text-xl font-bold tracking-tight text-foreground mb-2 group-hover:text-accent transition-colors">
+                        <h3 className="app-section-title mb-2 group-hover:text-accent transition-colors">
                           {subject.name}
                         </h3>
                         <p className="text-xs text-muted-foreground flex items-center justify-between">
@@ -80,7 +80,7 @@ export default function StudyHomePage() {
                       </div>
                       
                       <div className="mt-auto">
-                        <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
+                        <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                           <motion.div 
                             initial={{ width: 0 }}
                             animate={{ width: `${progress}%` }}

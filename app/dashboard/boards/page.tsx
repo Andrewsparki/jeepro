@@ -10,9 +10,9 @@ const subjectIcons = { physics: Atom, chemistry: FlaskConical, mathematics: Bina
 export default function BoardsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 pb-12">
-      <header className="rounded-2xl border border-border bg-surface p-6 md:p-9">
+      <header className="app-panel app-panel-padding">
         <p className="mb-2 text-sm font-medium text-accent">CBSE Class XII · 2026–27</p>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">Boards Practice</h1>
+        <h1 className="app-page-title">Boards Practice</h1>
         <p className="mt-3 max-w-2xl text-base text-muted-foreground">
           Revise chapter formulas, then work through available question banks by mark value.
         </p>
@@ -35,7 +35,7 @@ export default function BoardsPage() {
           <section key={subject.id} id={subject.id} aria-labelledby={subject.id + "-heading"} className="scroll-mt-28 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 id={subject.id + "-heading"} className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+                <h2 id={subject.id + "-heading"} className="app-section-title flex items-center gap-2">
                   <Icon size={21} aria-hidden className="text-accent" />
                   {subject.title}
                 </h2>
@@ -52,7 +52,7 @@ export default function BoardsPage() {
               {subject.chapters.map((chapter) => (
                 <li key={chapter.id}>
                   <Link href={"/dashboard/boards/" + subject.id + "/" + chapter.id} prefetch={false}
-                    className="block h-full rounded-xl border border-border bg-surface p-4 outline-none transition-colors hover:border-accent focus-visible:ring-2 focus-visible:ring-ring">
+                    className="app-panel block h-full p-4 outline-none transition-colors hover:border-accent focus-visible:ring-2 focus-visible:ring-ring">
                     <span className="block font-medium text-foreground">{chapter.title}</span>
                     <span className="mt-2 block text-sm text-muted-foreground">
                       {chapter.formulas.length} formula references{chapter.questions && " · Practice questions"}

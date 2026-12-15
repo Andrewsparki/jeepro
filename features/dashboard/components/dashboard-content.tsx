@@ -23,8 +23,8 @@ const JourneyTracker = dynamic(() => import("./journey-tracker").then((module) =
   loading: () => <Skeleton className="h-48 w-full rounded-xl" />,
 });
 
-const panel = "min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6";
-const columns = "grid min-w-0 items-start gap-5 @min-[58rem]:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]";
+const panel = "app-panel app-panel-padding min-w-0";
+const columns = "grid min-w-0 items-start gap-5 @min-[53rem]:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]";
 const subjectIcons = {
   physics: Atom,
   chemistry: FlaskConical,
@@ -83,8 +83,8 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
       </>}
       <div className="@container mx-auto max-w-7xl space-y-5 pb-8">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl">Welcome, {firstName}.</h1>
-          <Link href="/dashboard/settings?tab=performance#settings-panel" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-muted-foreground hover:border-accent/50 hover:text-foreground">
+          <h1 className="app-page-title break-words">Welcome, {firstName}.</h1>
+          <Link href="/dashboard/settings?tab=performance#settings-panel" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 app-copy hover:border-accent/50 hover:text-foreground">
             <SlidersHorizontal aria-hidden className="size-4" /> Motion settings
           </Link>
         </header>
@@ -93,10 +93,10 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
           <div className="min-w-0 space-y-5">
             <DashboardHero lastActiveChapter={activeChapter} completion={completion} />
 
-            <dl className="grid grid-cols-2 gap-2 @min-[42rem]:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-2 @min-[38rem]:grid-cols-4">
               {stats.map(({ title, value, icon: Icon }) => (
-                <div key={title} className="min-w-0 rounded-xl border border-border bg-surface px-3 py-3">
-                  <dt className="flex items-start gap-2 text-xs text-muted-foreground">
+                <div key={title} className="app-panel min-w-0 px-3 py-3">
+                  <dt className="flex items-start gap-2 app-caption">
                     <Icon aria-hidden className="size-4 shrink-0 text-accent" />
                     {title}
                   </dt>
@@ -116,7 +116,7 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
 
             <section aria-labelledby="subjects-heading" className={panel}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 id="subjects-heading" className="text-lg font-semibold sm:text-xl">Subject progress</h2>
+                <h2 id="subjects-heading" className="app-section-title">Subject progress</h2>
                 <Link href="/dashboard/study" className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">All subjects <ArrowRight aria-hidden className="size-4" /></Link>
               </div>
               {critical.syllabus.map((subject) => {
@@ -138,7 +138,7 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
                   </Link>
                 );
               })}
-              {critical.syllabus.length === 0 && <p className="text-sm text-muted-foreground">Subject progress is temporarily unavailable.</p>}
+              {critical.syllabus.length === 0 && <p className="app-copy">Subject progress is temporarily unavailable.</p>}
             </section>
 
             <section aria-label="Weekly progress" className={panel} data-context-target="dashboard-widget" data-context-id="weekly-progress">
@@ -147,7 +147,7 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
 
             <section aria-labelledby="recent-heading" className={panel}>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 id="recent-heading" className="text-lg font-semibold sm:text-xl">Recent sessions</h2>
+                <h2 id="recent-heading" className="app-section-title">Recent sessions</h2>
                 <Link href="/dashboard/history" className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">Study history <ArrowRight aria-hidden className="size-4" /></Link>
               </div>
               {recent.length ? (
@@ -160,20 +160,20 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
                     return <li key={session.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                       <div className="min-w-0">
                         <span className="block break-words font-medium">{chapter?.title ?? label}</span>
-                        {chapter && <span className="text-xs text-muted-foreground">{label}</span>}
+                        {chapter && <span className="app-caption">{label}</span>}
                       </div>
                       <span className="shrink-0 tabular-nums text-muted-foreground">{Math.floor(seconds / 60)}m {seconds % 60}s</span>
                     </li>;
                   })}
                 </ul>
-              ) : <p className="text-sm text-muted-foreground">Your saved study sessions will appear here.</p>}
+              ) : <p className="app-copy">Your saved study sessions will appear here.</p>}
             </section>
           </div>
 
           <div className="min-w-0 space-y-5">
             <section aria-labelledby="today-heading" className={panel} data-context-target="dashboard-widget" data-context-id="timeline">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h2 id="today-heading" className="inline-flex items-center gap-2 text-lg font-semibold sm:text-xl"><CalendarDays aria-hidden className="size-4 text-accent" /> Today’s plan</h2>
+                <h2 id="today-heading" className="inline-flex items-center gap-2 app-section-title"><CalendarDays aria-hidden className="size-4 text-accent" /> Today’s plan</h2>
                 <Link href="/dashboard/planner" className="text-sm font-medium text-accent hover:underline">Planner</Link>
               </div>
               {secondary ? <TodaysTimeline events={secondary.todaysEvents} /> : dashboard.loadError
@@ -183,7 +183,7 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
             <DailyMissionsCard missions={secondary?.dailyMissions} isLoading={!secondary && !dashboard.loadError} />
             {user && <StudyCoach key={user.id} userId={user.id} critical={critical} secondary={secondary ?? null} />}
             {secondary && <section aria-labelledby="milestones-heading" className={panel}>
-              <h2 id="milestones-heading" className="mb-4 text-lg font-semibold sm:text-xl">Milestones</h2>
+              <h2 id="milestones-heading" className="mb-4 app-section-title">Milestones</h2>
               <JourneyTracker xpDetails={secondary.xpDetails} achievements={secondary.achievements} />
             </section>}
           </div>

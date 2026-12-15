@@ -132,7 +132,7 @@ export function PlannerWorkspace() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-2">Study Planner</h1>
+          <h1 className="app-page-title mb-2">Study Planner</h1>
           <p className="text-muted-foreground flex items-center gap-2">
             <CalendarIcon className="w-4 h-4" /> Schedule your prep and see today’s sessions on your dashboard.
           </p>
@@ -225,7 +225,7 @@ export function PlannerWorkspace() {
                     transition={{ delay: idx * 0.05 }}
                   >
                     <div className="flex items-center gap-4 mb-4">
-                      <h2 className={`text-lg font-semibold ${isToday ? 'text-primary' : ''}`}>
+                      <h2 className={`app-section-title ${isToday ? 'text-primary' : ''}`}>
                         {isToday ? "Today" : format(dateObj, "EEEE, MMMM d")}
                       </h2>
                       <div className="flex-1 h-px bg-border/50" />
@@ -255,7 +255,7 @@ export function PlannerWorkspace() {
                           >
                             <div
                               id={event.id ? "planner-event-" + event.id : undefined}
-                              className={`group relative flex items-center gap-4 p-4 rounded-2xl border transition-all target:ring-2 target:ring-accent ${
+                              className={`group relative flex items-center gap-4 app-panel p-4 transition-colors target:ring-2 target:ring-accent ${
                                 isCompleted 
                                   ? "border-glass-border/40 bg-surface/40 opacity-75" 
                                   : "border-glass-border bg-surface hover:bg-surface-hover hover:border-border"

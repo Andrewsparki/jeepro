@@ -49,13 +49,13 @@ export function SettingsLayout() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 pb-16">
-      <header className="relative isolate overflow-hidden rounded-3xl border border-border bg-surface px-5 py-7 sm:px-9 sm:py-10">
+      <header className="relative isolate overflow-hidden app-panel px-5 py-7 sm:px-9 sm:py-10">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-32 -z-10 h-72 w-72 rounded-full bg-accent/20 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 right-16 -z-10 h-48 w-48 rounded-full bg-violet-500/15 blur-3xl" />
         <div className="mb-5 inline-grid size-11 place-items-center rounded-2xl border border-accent/25 bg-accent/10 text-accent">
           <SlidersHorizontal aria-hidden className="size-5" />
         </div>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Settings</h1>
+        <h1 className="app-page-title">Settings</h1>
         <p className="mt-2 max-w-md text-sm text-muted-foreground sm:text-base">Make JeePro work the way you study.</p>
         <label className="mt-6 flex max-w-md items-center gap-3 rounded-xl border border-border bg-background/80 px-4 focus-within:border-accent">
           <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -79,7 +79,7 @@ export function SettingsLayout() {
             aria-current={active ? "page" : undefined}
             onClick={() => { dispatchInteractionSound("ui.tab"); setQuery(""); }}
             className={cn(
-              "group relative min-w-0 rounded-2xl border p-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent sm:p-4",
+              "app-panel group relative min-w-0 p-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent sm:p-4",
               active ? "border-accent/60 bg-accent/10" : "border-border bg-surface hover:border-accent/40 hover:bg-surface-hover",
             )}
           >
@@ -96,7 +96,7 @@ export function SettingsLayout() {
         <header className="flex items-center gap-3 border-b border-border pb-4">
           <span className={cn("inline-grid size-10 shrink-0 place-items-center rounded-xl", current.tone)}><Icon aria-hidden className="size-5" /></span>
           <div>
-            <h2 id="settings-section-title" className="text-2xl font-bold tracking-tight">{current.label}</h2>
+            <h2 id="settings-section-title" className="app-section-title">{current.label}</h2>
             <p className="text-sm text-muted-foreground">{current.description}</p>
           </div>
         </header>

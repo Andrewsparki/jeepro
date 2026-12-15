@@ -117,10 +117,10 @@ export function PricingPlans() {
               <div
                 key={plan.id}
                 className={cn(
-                  "group relative rounded-2xl sm:rounded-3xl p-8 sm:p-9 flex flex-col justify-between overflow-hidden transition-all duration-200",
+                  "app-panel group relative p-6 sm:p-8 flex flex-col justify-between overflow-hidden transition-all duration-200",
                   plan.isPrimary
-                    ? "bg-[#0B0F19] border-2 border-white/[0.22] shadow-[0_24px_70px_rgba(0,0,0,0.8)] lg:-translate-y-2"
-                    : "bg-[#090C15] border border-white/[0.08] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+                    ? "border-accent/50 lg:-translate-y-2"
+                    : "border-border"
                 )}
               >
                 <div>
@@ -138,12 +138,12 @@ export function PricingPlans() {
                   </div>
 
                   {/* Plan Name & Price */}
-                  <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">
+                  <h3 className="app-section-title mb-1">
                     {plan.name}
                   </h3>
 
                   <div className="flex items-baseline gap-2 mb-3">
-                    <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-white">
+                    <span className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
                       {plan.price}
                     </span>
                     <span className="text-xs font-mono text-zinc-400">
@@ -151,14 +151,14 @@ export function PricingPlans() {
                     </span>
                   </div>
 
-                  <p className="text-xs text-zinc-400 leading-relaxed mb-6 font-normal">
+                  <p className="app-copy mb-6">
                     {plan.description}
                   </p>
 
                   {/* Features List */}
-                  <div className="space-y-2.5 pt-4 border-t border-white/[0.06] mb-8">
+                  <div className="space-y-2.5 pt-4 border-t border-border mb-8">
                     {plan.features.map((feat) => (
-                      <div key={feat} className="flex items-start gap-2.5 text-xs text-zinc-300">
+                      <div key={feat} className="flex items-start gap-2.5 text-sm text-muted-foreground">
                         <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </div>

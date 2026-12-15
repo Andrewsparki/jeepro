@@ -83,8 +83,8 @@ export function StudyCoach(props: Props) {
   const [first, ...others] = enabled ? recommend(props) : [starter];
 
   return (
-    <section aria-labelledby="study-coach-heading" className="space-y-4 rounded-2xl border border-glass-border bg-surface p-5 sm:p-6">
-      <h2 id="study-coach-heading" className="text-lg font-semibold">{enabled ? "Your next study step" : "Study suggestions"}</h2>
+    <section aria-labelledby="study-coach-heading" className="space-y-4 app-panel app-panel-padding">
+      <h2 id="study-coach-heading" className="app-section-title">{enabled ? "Your next study step" : "Study suggestions"}</h2>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <h3 className="break-words font-semibold">{first.title}</h3>

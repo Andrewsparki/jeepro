@@ -295,7 +295,7 @@ export default function SupportPage() {
               <LifeBuoy className="w-6 h-6 text-accent" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Support Center</h1>
+              <h1 className="app-page-title">Support Center</h1>
               <p className="text-muted-foreground mt-1 text-sm md:text-base">
                 Find answers, browse common questions, or contact our team.
               </p>
@@ -466,7 +466,7 @@ export default function SupportPage() {
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="rounded-xl border border-border/40 bg-background/60 p-5 md:p-6 space-y-5">
                   <div>
-                    <h2 className="text-lg font-semibold text-foreground">Submit a Request</h2>
+                    <h2 className="app-section-title">Submit a Request</h2>
                     <p className="text-xs text-muted-foreground mt-1">
                       Describe your issue or question and we&apos;ll get back to you as soon as possible.
                     </p>
@@ -568,7 +568,7 @@ export default function SupportPage() {
               className="space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-foreground">Your Support Requests</h2>
+                <h2 className="app-section-title">Your Support Requests</h2>
                 <Button
                   variant="ghost"
                   size="sm"

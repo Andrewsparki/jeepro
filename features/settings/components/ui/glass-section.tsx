@@ -25,7 +25,7 @@ export function GlassSection({
   return (
     <section
       className={cn(
-        "relative rounded-2xl bg-surface border border-border overflow-hidden",
+        "app-panel relative overflow-hidden",
         className
       )}
       {...props}
@@ -40,7 +40,7 @@ export function GlassSection({
           )}
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-semibold tracking-tight text-foreground">
+              <h3 className="app-section-title">
                 {title}
               </h3>
               {badge && (
@@ -50,7 +50,7 @@ export function GlassSection({
               )}
             </div>
             {description && (
-              <p className="text-sm text-muted-foreground font-normal leading-relaxed">
+              <p className="app-copy">
                 {description}
               </p>
             )}

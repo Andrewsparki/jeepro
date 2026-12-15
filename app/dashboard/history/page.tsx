@@ -38,7 +38,7 @@ function HistorySkeleton() {
         {/* Sessions List Skeleton */}
         <div className="flex flex-col gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="rounded-xl border border-white/[0.08] bg-[#090C15] p-6">
+            <div key={i} className="app-panel app-panel-padding">
               <div className="flex flex-col md:flex-row justify-between gap-4">
                 <div className="flex items-start gap-4">
                   <Skeleton className="h-12 w-12 rounded-xl shrink-0" />
@@ -292,8 +292,8 @@ export default function HistoryPage() {
     <DashboardShell>
       <div className="flex flex-col gap-6 md:gap-8 pb-10 max-w-5xl mx-auto w-full animate-stagger-container">
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold tracking-tight">Session Explorer</h1>
-          <p className="text-muted-foreground">Search, filter, and review your past study sessions in detail.</p>
+          <h1 className="app-page-title">Session Explorer</h1>
+          <p className="app-copy">Search, filter, and review your past study sessions in detail.</p>
         </div>
 
         <HistoryToolbar 

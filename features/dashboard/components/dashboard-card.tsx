@@ -16,7 +16,7 @@ interface DashboardCardProps extends HTMLMotionProps<"div"> {
 export const DashboardCard = React.memo(function DashboardCard({ children, className, contentClassName, hoverTint, ...props }: DashboardCardProps) {
   return (
     <GlassCard hoverTint={hoverTint} className={className} {...props}>
-      <div className={cn("min-h-full w-full p-6 flex flex-col relative z-10", contentClassName)}>
+      <div className={cn("min-h-full w-full app-panel-padding flex flex-col relative z-10", contentClassName)}>
         {children}
       </div>
     </GlassCard>

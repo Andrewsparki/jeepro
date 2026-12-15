@@ -72,7 +72,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-lenis-prevent
         className={cn(
-          "fixed inset-0 m-auto z-50 grid w-full max-w-[calc(100%-2rem)] h-fit gap-4 rounded-2xl border bg-background p-6 shadow-2xl outline-none modal-animated-content sm:max-w-lg max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain",
+          "fixed inset-0 m-auto z-50 grid w-full max-w-[calc(100%-2rem)] h-fit gap-4 rounded-[var(--app-panel-radius)] border border-border bg-popover app-panel-padding shadow-2xl outline-none modal-animated-content sm:max-w-lg max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain",
           className
         )}
         {...props}
@@ -136,7 +136,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold", className)}
+      className={cn("app-section-title", className)}
       {...props}
     />
   )

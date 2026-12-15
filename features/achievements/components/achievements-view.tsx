@@ -104,7 +104,7 @@ export function AchievementsView({ initialAchievements }: AchievementsViewProps 
                 <Trophy className="w-5 h-5 text-accent" />
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground flex items-center gap-2">
+                <h1 className="app-page-title flex items-center gap-2">
                   Achievements
                   {isRefreshing && (
                     <RefreshCw className="w-4 h-4 animate-spin text-muted-foreground" />

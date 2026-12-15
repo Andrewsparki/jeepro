@@ -12,9 +12,9 @@ export function SectionHeading({ title, description, children, className }: Sect
   return (
     <div className={cn("flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between", className)}>
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+        <h1 className="app-page-title">{title}</h1>
         {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="app-copy mt-1">{description}</p>
         )}
       </div>
       {children && (

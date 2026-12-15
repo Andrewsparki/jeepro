@@ -62,13 +62,13 @@ export function FriendsView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border/40">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+          <h1 className="app-page-title flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent border border-accent/20">
               <Users className="w-5 h-5" />
             </div>
             Friends & Community
           </h1>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="app-copy mt-1">
             Connect with fellow JEE aspirants, track study partners, and motivate each other.
           </p>
         </div>

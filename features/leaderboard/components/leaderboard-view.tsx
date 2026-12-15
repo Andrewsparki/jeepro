@@ -94,7 +94,7 @@ export function LeaderboardView() {
               <Trophy className="w-5 h-5 text-accent" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground flex items-center gap-2">
+              <h1 className="app-page-title flex items-center gap-2">
                 Leaderboard
                 {isRefreshing && (
                   <RefreshCw className="w-4 h-4 animate-spin text-muted-foreground" />

@@ -31,6 +31,7 @@ c:\jee-pro\
 - `page.tsx`: Public marketing home page (composed of marketing components).
 - `layout.tsx`: Root HTML shell, fonts (`fontSans`, `fontMono`), metadata, and `<Providers>`.
 - `globals.css`: Tailwind CSS v4 root stylesheet, Obsidian + Electric Blue design tokens (`--bg-primary: #0B0D12`, `--accent: #78A9FF`, `--accent-hover: #A8C5FF`, `--text-primary: #F5F7FB`, `--border: #2B3342`, `--success: #5DC98B`), and utility classes.
+  Use `app-panel` and `app-panel-padding` for shared surfaces, `app-page-title` and `app-section-title` for headings, and `app-copy` and `app-caption` for supporting text.
 - `(auth)/`: Unauthenticated authentication flow pages (`/login`, `/signup`, `/forgot-password`, `/reset-password`).
 - `(marketing)/`: Secondary public pages (`/about`, `/pricing`).
 - `dashboard/`: Primary student workspace layout (`layout.tsx`), home page (`page.tsx`), and sub-routes (`study`, `syllabus`, `focus`, `analytics`, `leaderboard`, `achievements`, `friends`, `groups`, `chat`, `planner`, `settings`, `support`, `history`, `tests`).

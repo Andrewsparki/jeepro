@@ -36,7 +36,7 @@ export function ChatHeader({
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="font-semibold text-base sm:text-lg tracking-tight truncate text-foreground">
+            <h1 className="app-section-title truncate">
               Global Chat
             </h1>
             {isAdmin ? (

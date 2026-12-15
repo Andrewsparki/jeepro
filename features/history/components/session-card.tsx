@@ -96,7 +96,7 @@ export function SessionCard({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
         className={cn(
-          "relative rounded-2xl border transition-all duration-300 overflow-hidden group",
+          "app-panel relative transition-colors duration-300 overflow-hidden group",
           isSelected ? "border-accent/50 bg-accent/5 shadow-[0_0_15px_rgba(var(--accent-rgb),0.1)]" : "border-border/50 bg-card hover:border-accent/30"
         )}
       >

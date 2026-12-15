@@ -7,7 +7,7 @@ import { getLocalISTDateString } from "@/lib/date-utils";
 import { QuestionCards, type PracticeQuestion } from "./question-cards";
 import { attemptKey, daysKey, notesKey, planKey, reviewKey, setsKey, updateRecord, useRecord, type Attempt } from "./study-storage";
 
-const panel = "space-y-4 rounded-xl border border-border bg-surface p-5";
+const panel = "app-panel app-panel-padding space-y-4";
 const field = "rounded-lg border border-border bg-background p-2";
 const action = "rounded-lg border border-border px-4 py-2 hover:border-accent";
 
@@ -20,9 +20,9 @@ export function StudyTools() {
   return (
     <main className="mx-auto max-w-4xl space-y-6 pb-12">
       <Link className="text-accent hover:underline" href="/dashboard/boards">Back to Boards Practice</Link>
-      <h1 className="text-3xl font-bold">Study tools</h1>
+      <h1 className="app-page-title">Study tools</h1>
       <section className={panel}>
-        <h2 className="text-xl font-semibold">Practice and review</h2>
+        <h2 className="app-section-title">Practice and review</h2>
         <Link className="text-accent underline" href="/dashboard/boards/practice-library">Open the review list and build question sets</Link>
         <p>Active practice days this month: {days.filter((day) => day.startsWith(today.slice(0, 7))).length}. Missed days do not reset this count.</p>
         <dl className="grid gap-2 sm:grid-cols-3">
@@ -38,7 +38,7 @@ export function StudyTools() {
       </section>
       <WeeklyPlan />
       <section className={panel}>
-        <h2 className="text-xl font-semibold">Study session notes</h2>
+        <h2 className="app-section-title">Study session notes</h2>
         <form className="grid gap-3" onSubmit={(event) => {
           event.preventDefault();
           const form = event.currentTarget;
@@ -97,7 +97,7 @@ export function PracticeLibrary({ questions, chapters }: { questions: PracticeQu
   return (
     <main className="mx-auto max-w-4xl space-y-6 pb-12">
       <Link className="text-accent hover:underline" href="/dashboard/boards/study-tools">Back to study tools</Link>
-      <h1 className="text-3xl font-bold">Mathematics practice library</h1>
+      <h1 className="app-page-title">Mathematics practice library</h1>
       {weakChapters.length > 0 && <section className={panel}>
         <h2 className="text-lg font-semibold">Chapters to revisit</h2>
         <ul className="space-y-2">{weakChapters.map(({ id, total, missed }) => <li key={id}>
@@ -199,7 +199,7 @@ function WeeklyPlan() {
     }
   }
   return <section className={panel}>
-    <h2 className="text-xl font-semibold">Weekly study plan</h2>
+    <h2 className="app-section-title">Weekly study plan</h2>
     <p className="text-sm text-muted-foreground">Pick chapters and study days. Unfinished chapters stay in the queue as the week moves forward.</p>
     <form key={JSON.stringify(plan)} className="grid gap-3" onSubmit={(event) => {
       event.preventDefault();
