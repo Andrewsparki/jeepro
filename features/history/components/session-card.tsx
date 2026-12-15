@@ -23,7 +23,6 @@ import {
   SheetTitle, 
   SheetDescription 
 } from "@/components/ui/sheet";
-import { useSubSmoothScroll } from "@/components/ui/sub-smooth-scroll";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { ContextMenuTarget } from "@/features/context-menu";
@@ -35,26 +34,6 @@ interface SessionCardProps {
   isSelected: boolean;
   onSelect: (id: string, selected: boolean) => void;
 }
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.06, delayChildren: 0.15 }
-  }
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.25,
-      ease: [0.16, 1, 0.3, 1] as const,
-    }
-  }
-};
 
 export function SessionCard({
   session,
@@ -192,19 +171,11 @@ function SessionDetailsSheet({
   activityType,
   completionPercent,
 }: SessionDetailsSheetProps) {
-  const { containerRef, contentRef } = useSubSmoothScroll<HTMLDivElement>({
-    enabled: isOpen,
-    overscroll: true,
-  });
-
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-[400px] sm:w-[540px] border-l border-border/50 bg-background/60 backdrop-blur-2xl shadow-[0_0_40px_rgba(0,0,0,0.5)] p-0">
+      <SheetContent side="right" className="w-full max-w-[540px] gap-0 border-l border-border bg-background p-0 will-change-auto sm:max-w-[540px]">
         <div className="flex flex-col h-full relative overflow-hidden">
-          {/* Background Glows */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-accent/20 rounded-full blur-[80px] -z-10 pointer-events-none" />
-          
-          <div className="p-6 border-b border-border/50">
+          <div className="border-b border-border px-4 py-5 pr-12 sm:px-6">
             <SheetHeader>
               <SheetTitle className="text-2xl font-bold tracking-tight">Session Details</SheetTitle>
               <SheetDescription>
@@ -213,65 +184,38 @@ function SessionDetailsSheet({
             </SheetHeader>
           </div>
 
-          <div
-            ref={containerRef}
-            data-lenis-prevent="true"
-            className="flex-1 overflow-y-auto p-6 custom-scrollbar overscroll-contain"
-          >
-            <motion.div
-              ref={contentRef}
-              variants={containerVariants}
-              initial="hidden"
-              animate="show"
-              className="space-y-8"
-            >
-              {/* Header Info */}
-              <motion.div variants={itemVariants} className="flex items-start gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-accent/10 shadow-[0_0_15px_rgba(var(--accent-rgb),0.15)] text-accent flex items-center justify-center shrink-0 border border-accent/20">
-                  <Library className="w-6 h-6" />
+          <div data-lenis-prevent="true" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6">
+            <div className="space-y-6">
+              <div className="flex items-start gap-3">
+                <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-accent/20 bg-accent/10 text-accent">
+                  <Library aria-hidden className="size-5" />
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-foreground">{chapterTitle}</h3>
-                  <p className="text-sm font-medium text-muted-foreground mt-1 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1"><BookOpen className="w-4 h-4" /> {subjectName}</span>
-                  </p>
+                <div className="min-w-0">
+                  <h3 className="app-section-title break-words">{chapterTitle}</h3>
+                  <p className="app-copy mt-1 flex items-center gap-2"><BookOpen aria-hidden className="size-4" /> {subjectName}</p>
                 </div>
-              </motion.div>
+              </div>
 
-              {/* Stats Grid */}
-              <motion.div variants={itemVariants} className="grid grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl glass border border-border/50 flex flex-col gap-1 relative overflow-hidden group">
-                  <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <Trophy className="w-5 h-5 text-yellow-500 mb-2" />
-                  <span className="text-2xl font-bold tracking-tight text-foreground">+{xpEarned}</span>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">XP Earned</span>
+              <dl className="grid grid-cols-2 gap-3">
+                <div className="app-panel min-w-0 space-y-2 p-3 sm:p-4">
+                  <dt className="app-caption flex items-center gap-2"><Trophy aria-hidden className="size-4 text-accent" /> XP earned</dt>
+                  <dd className="app-section-title tabular-nums">+{xpEarned}</dd>
                 </div>
-                
-                <div className="p-4 rounded-2xl glass border border-border/50 flex flex-col gap-1 relative overflow-hidden group">
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <Activity className="w-5 h-5 text-blue-500 mb-2" />
-                  <span className="text-2xl font-bold tracking-tight text-foreground">{activityType}</span>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Activity Type</span>
+                <div className="app-panel min-w-0 space-y-2 p-3 sm:p-4">
+                  <dt className="app-caption flex items-center gap-2"><Activity aria-hidden className="size-4 text-accent" /> Activity type</dt>
+                  <dd className="app-section-title break-words">{activityType}</dd>
                 </div>
-              </motion.div>
+              </dl>
 
-              {completionPercent !== null && <motion.div variants={itemVariants} className="p-5 rounded-2xl glass border border-border/50 flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-green-500">
-                    <CheckCircle2 className="w-5 h-5" />
-                    <span className="font-semibold">Completion</span>
+              {completionPercent !== null && (
+                <div className="app-panel space-y-3 p-4">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="flex items-center gap-2"><CheckCircle2 aria-hidden className="size-4 text-success" /> Completion</span>
+                    <span className="tabular-nums">{completionPercent}%</span>
                   </div>
-                  <span className="text-xl font-bold text-foreground">{completionPercent}%</span>
+                  <progress aria-label="Completion" max={100} value={completionPercent} className="dashboard-mastery block h-1.5 w-full appearance-none overflow-hidden rounded-full" />
                 </div>
-                <div className="h-2 w-full bg-muted/40 rounded-full overflow-hidden border border-border/20">
-                  <motion.div 
-                    initial={{ width: 0 }}
-                    animate={{ width: `${completionPercent}%` }}
-                    transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
-                    className="h-full bg-gradient-to-r from-emerald-500 to-green-400 rounded-full" 
-                  />
-                </div>
-              </motion.div>}
+              )}
 
               {/* Session Timeline Track */}
               <div className="relative pl-6 border-l-2 border-border/60 ml-3 space-y-6 pt-2">
@@ -290,7 +234,7 @@ function SessionDetailsSheet({
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </SheetContent>
