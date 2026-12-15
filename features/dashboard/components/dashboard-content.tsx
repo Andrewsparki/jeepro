@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Atom, BookOpen, CalendarDays, Clock, Flame, FlaskConical, FunctionSquare, SlidersHorizontal, Target, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Atom, BookOpen, CalendarDays, Clock, Flame, FlaskConical, FunctionSquare, Target, Trophy } from "lucide-react";
 import { DashboardShell } from "./dashboard-shell";
 import { DashboardHero } from "./dashboard-hero";
 import { TodaysTimeline } from "./todays-timeline";
@@ -84,9 +84,6 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
       <div className="@container mx-auto max-w-7xl space-y-5 pb-8">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="app-page-title break-words">Welcome, {firstName}.</h1>
-          <Link href="/dashboard/settings?tab=performance#settings-panel" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 app-copy hover:border-accent/50 hover:text-foreground">
-            <SlidersHorizontal aria-hidden className="size-4" /> Motion settings
-          </Link>
         </header>
 
         <div className={columns}>

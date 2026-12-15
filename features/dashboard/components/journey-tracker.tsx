@@ -1,118 +1,75 @@
-"use client";
-
-import React from "react";
 import Link from "next/link";
-import { Achievement, XPDetails } from "@/features/gamification/services/gamification";
-import { Trophy, Star, CheckCircle2, Lock } from "lucide-react";
-import { AnimatedNumber } from "@/components/ui/animated-number";
-import { MilestoneProgressBar } from "@/features/achievements/components/milestone-progress-bar";
+import { ArrowUpRight, Check, Flag, Trophy } from "lucide-react";
+import type { Achievement, XPDetails } from "@/features/gamification/services/gamification";
 
 interface JourneyTrackerProps {
   xpDetails: XPDetails;
   achievements: Achievement[];
 }
 
-export const JourneyTracker = React.memo(function JourneyTracker({ xpDetails, achievements }: JourneyTrackerProps) {
-  
-  // Sort to show unlocked first, then locked
-  const sortedAchievements = [...achievements].sort((a, b) => {
-    if (a.unlocked === b.unlocked) return 0;
-    return a.unlocked ? -1 : 1;
-  });
+function Progress({ label, value }: { label: string; value: number }) {
+  return <progress
+    aria-label={label}
+    max={100}
+    value={Math.min(100, Math.max(0, value))}
+    className="dashboard-mastery block h-1.5 w-full appearance-none overflow-hidden rounded-full"
+  />;
+}
 
-  const nextUnlock = sortedAchievements.find(a => !a.unlocked);
+export function JourneyTracker({ xpDetails, achievements }: JourneyTrackerProps) {
+  const unlocked = achievements.filter(({ unlocked }) => unlocked);
+  const next = achievements.filter(({ unlocked }) => !unlocked)
+    .sort((a, b) => (b.progress_percentage ?? 0) - (a.progress_percentage ?? 0))[0];
+  const remainingXP = Math.max(0, xpDetails.nextLevelXP - xpDetails.totalXP);
 
   return (
-    <div className="flex flex-col h-full gap-7">
-      
-      {/* Current Level Info */}
-      <div className="flex items-center gap-5 p-5 rounded-2xl bg-surface border border-border/50 shadow-inner relative overflow-hidden group">
-        <div className="absolute inset-0 bg-gradient-to-r from-accent/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-        
-        <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-          <div className="absolute inset-0 bg-accent/20 rounded-xl blur-md animate-pulse" />
-          <div className="absolute inset-0 bg-accent/10 rounded-xl border border-accent/30" />
-          <Trophy className="w-6 h-6 text-accent relative z-10" />
+    <div className="space-y-5">
+      <div className="rounded-xl border border-accent/20 bg-accent/5 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight">
+            <Trophy aria-hidden className="size-4 text-accent" /> Level {xpDetails.currentLevel}
+          </p>
+          <p className="app-caption tabular-nums">{xpDetails.totalXP.toLocaleString("en-IN")} XP total</p>
         </div>
-        
-        <div className="flex-1 relative z-10">
-          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Current Level</p>
-          <div className="flex items-baseline gap-2.5">
-            <h3 className="text-3xl font-bold tracking-tight leading-none text-foreground flex items-baseline">
-              <span className="text-xl text-muted-foreground mr-1 font-medium">Lvl</span> 
-              <AnimatedNumber value={xpDetails.currentLevel} />
-            </h3>
-            <span className="text-xs font-bold text-accent px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20"><AnimatedNumber value={xpDetails.currentXP} /> XP</span>
-          </div>
+        <div className="mt-3 space-y-2">
+          <Progress label={`Progress toward level ${xpDetails.currentLevel + 1}`} value={xpDetails.progressPercentage} />
+          <p className="app-caption tabular-nums">{remainingXP.toLocaleString("en-IN")} XP to level {xpDetails.currentLevel + 1}</p>
         </div>
       </div>
 
-      {/* Next Unlock Highlight */}
-      {nextUnlock && (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Next Milestone</h4>
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-2 py-0.5 rounded bg-muted/50">Level {xpDetails.currentLevel + 1}</span>
-          </div>
-          <div className="p-4 rounded-xl border border-border/40 bg-surface shadow-sm group hover:border-accent/30 transition-colors duration-300 relative overflow-hidden">
-             <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none group-hover:bg-accent/10 transition-colors duration-500" />
-            <div className="flex items-start gap-4 relative z-10">
-              <div className="w-10 h-10 rounded-lg bg-background border border-border/50 flex items-center justify-center shrink-0 text-muted-foreground shadow-inner">
-                <Lock className="w-4 h-4" />
-              </div>
-              <div className="flex-1 min-w-0 pt-0.5">
-                <p className="text-sm font-semibold text-foreground truncate">{nextUnlock.title}</p>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{nextUnlock.description}</p>
-                
-                <MilestoneProgressBar
-                  progressPercentage={nextUnlock.progress_percentage ?? 0}
-                  label={
-                    nextUnlock.requirement_value
-                      ? `${nextUnlock.current_progress ?? 0} / ${nextUnlock.requirement_value}`
-                      : "Progress"
-                  }
-                  className="mt-4"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Recent Unlocks Mini List */}
-      <div className="flex-1 flex flex-col gap-3 mt-1">
-        <div className="flex items-center justify-between">
-          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Achievements</h4>
-          <Link
-            href="/dashboard/achievements"
-            className="text-[11px] font-bold text-accent hover:underline flex items-center gap-1"
-          >
-            View All ({sortedAchievements.filter(a => a.unlocked).length}/{achievements.length}) &rarr;
-          </Link>
-        </div>
+      {next && (
         <div className="space-y-2.5">
-          {sortedAchievements.filter(a => a.unlocked).slice(0, 3).map(achievement => (
-            <div key={achievement.id} className="flex items-center gap-3.5 p-2 rounded-lg hover:bg-muted/30 transition-colors">
-              <div className="w-8 h-8 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center text-accent shrink-0 relative overflow-hidden">
-                <div className="absolute inset-0 bg-white/10 opacity-0 hover:opacity-100 transition-opacity" />
-                <Star className="w-3.5 h-3.5 fill-accent/50" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-foreground truncate">{achievement.title}</p>
-                <p className="text-[10px] text-muted-foreground truncate font-medium mt-0.5">{achievement.description}</p>
-              </div>
-              <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-            </div>
-          ))}
-          {sortedAchievements.filter(a => a.unlocked).length === 0 && (
-            <div className="p-4 rounded-xl border border-dashed border-border/40 flex flex-col items-center justify-center text-center gap-2">
-              <Star className="w-6 h-6 text-muted-foreground/30" />
-              <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider">Complete sessions to unlock</p>
+          <p className="app-caption inline-flex items-center gap-1.5"><Flag aria-hidden className="size-3.5 text-accent" /> Next achievement</p>
+          <div>
+            <h3 className="text-sm font-semibold">{next.title}</h3>
+            <p className="app-copy mt-0.5">{next.description}</p>
+          </div>
+          {next.requirement_value != null && next.requirement_value > 0 && (
+            <div className="flex items-center gap-3">
+              <Progress label={`${next.title} progress`} value={next.progress_percentage ?? 0} />
+              <span className="app-caption shrink-0 tabular-nums">{next.current_progress ?? 0}/{next.requirement_value}</span>
             </div>
           )}
         </div>
+      )}
+
+      <div className="border-t border-border pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="app-caption">{unlocked.length} of {achievements.length} unlocked</p>
+          <Link href="/dashboard/achievements" className="inline-flex min-h-9 items-center gap-1 text-sm font-medium text-accent hover:underline">
+            All achievements <ArrowUpRight aria-hidden className="size-3.5" />
+          </Link>
+        </div>
+        {unlocked.length > 0 && (
+          <ul className="mt-1 space-y-2">
+            {unlocked.slice(0, 2).map(({ id, title }) => (
+              <li key={id} className="flex items-center gap-2 text-sm">
+                <Check aria-hidden className="size-3.5 shrink-0 text-success" /> {title}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      
     </div>
   );
-});
+}
