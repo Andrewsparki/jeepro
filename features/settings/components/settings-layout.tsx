@@ -1,16 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
-  User,
-  Palette,
-  BookOpen,
-  Volume2,
-  ShieldCheck,
-  Info,
+  ArrowDownRight, BookOpen, Info, Palette, Search, ShieldCheck,
+  SlidersHorizontal, User, Volume2, Zap, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
 import { dispatchInteractionSound } from "@/lib/sound-engine";
 import { ProfileSection } from "./sections/profile-section";
 import { AppearanceSection } from "./sections/appearance-section";
@@ -19,221 +16,92 @@ import { SoundNotificationSection } from "./sections/sound-notification-section"
 import { PrivacySection } from "./sections/privacy-section";
 import { AboutSection } from "./sections/about-section";
 import { PerformanceSection } from "./sections/performance-section";
-import { Zap } from "lucide-react";
 
-export type SettingsTabId =
-  | "account"
-  | "appearance"
-  | "performance"
-  | "study"
-  | "notifications"
-  | "privacy"
-  | "about";
-
-interface SettingsCategory {
-  id: SettingsTabId;
+type Category = {
+  id: string;
   label: string;
   description: string;
-  icon: React.ElementType;
-}
-
-const CATEGORIES: SettingsCategory[] = [
-  {
-    id: "account",
-    label: "Account",
-    description: "Profile, exam target, and annual milestones",
-    icon: User,
-  },
-  {
-    id: "appearance",
-    label: "Appearance",
-    description: "Themes, layouts, and display viewports",
-    icon: Palette,
-  },
-  {
-    id: "performance",
-    label: "Performance & Effects",
-    description: "Hardware presets, animations, and low-end PC optimization",
-    icon: Zap,
-  },
-  {
-    id: "study",
-    label: "Study & Focus",
-    description: "Focus chamber, auto-sync, and break cues",
-    icon: BookOpen,
-  },
-  {
-    id: "notifications",
-    label: "Sound & Alerts",
-    description: "Acoustic feedback, volume, and toast alerts",
-    icon: Volume2,
-  },
-  {
-    id: "privacy",
-    label: "Privacy & Data",
-    description: "Data export, cloud sync, and danger zone",
-    icon: ShieldCheck,
-  },
-  {
-    id: "about",
-    label: "About & Platform",
-    description: "System build, runtime specs, and support",
-    icon: Info,
-  },
-];
-
-const SECTION_COMPONENTS: Record<SettingsTabId, React.ComponentType> = {
-  account: ProfileSection,
-  appearance: AppearanceSection,
-  performance: PerformanceSection,
-  study: StudyExperienceSection,
-  notifications: SoundNotificationSection,
-  privacy: PrivacySection,
-  about: AboutSection,
+  keywords: string;
+  icon: LucideIcon;
+  tone: string;
+  Section: React.ComponentType;
 };
 
-export function SettingsLayout({
-  initialTab = "account",
-}: {
-  initialTab?: SettingsTabId;
-} = {}) {
-  const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
+const categories: Category[] = [
+  { id: "account", label: "Account", description: "Profile and exam target", keywords: "name email avatar birthday sign out password", icon: User, tone: "text-sky-300 bg-sky-400/10", Section: ProfileSection },
+  { id: "appearance", label: "Appearance", description: "Themes and display", keywords: "theme dark light layout viewport", icon: Palette, tone: "text-violet-300 bg-violet-400/10", Section: AppearanceSection },
+  { id: "performance", label: "Performance", description: "Motion and effects", keywords: "animations reduced motion presets graphics battery slow", icon: Zap, tone: "text-amber-300 bg-amber-400/10", Section: PerformanceSection },
+  { id: "study", label: "Study & Focus", description: "Focus preferences", keywords: "timer pomodoro sync breaks", icon: BookOpen, tone: "text-emerald-300 bg-emerald-400/10", Section: StudyExperienceSection },
+  { id: "notifications", label: "Sound & Alerts", description: "Volume and notifications", keywords: "mute audio sounds toast", icon: Volume2, tone: "text-pink-300 bg-pink-400/10", Section: SoundNotificationSection },
+  { id: "privacy", label: "Privacy & Data", description: "Cookies, export and reset", keywords: "analytics personalization consent backup delete progress", icon: ShieldCheck, tone: "text-teal-300 bg-teal-400/10", Section: PrivacySection },
+  { id: "about", label: "About & Support", description: "Platform info and help", keywords: "version support updates creator", icon: Info, tone: "text-indigo-300 bg-indigo-400/10", Section: AboutSection },
+];
 
-  const currentCategory =
-    CATEGORIES.find((cat) => cat.id === activeTab) || CATEGORIES[0];
-
-  const handleSelectTab = (id: SettingsTabId) => {
-    dispatchInteractionSound("ui.tab");
-    setActiveTab(id);
-  };
-
-  const ActiveSection = SECTION_COMPONENTS[activeTab] ?? ProfileSection;
+export function SettingsLayout() {
+  const params = useSearchParams();
+  const selected = params.get("tab");
+  const current = categories.find(({ id }) => id === selected) ?? categories[0];
+  const { Section, icon: Icon } = current;
+  const [query, setQuery] = useState("");
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matches = categories.filter(({ label, description, keywords }) =>
+    terms.every((term) => (label + " " + description + " " + keywords).toLowerCase().includes(term)));
 
   return (
-    <div className="w-full space-y-6 pb-20">
-      {/* ── Page Header ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-border">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Settings
-            </h1>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-medium text-accent bg-accent/10 border border-accent/20">
-              Preferences
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl">
-            Configure your student credentials, study environment, haptics, and data management.
-          </p>
+    <div className="mx-auto w-full max-w-6xl space-y-6 pb-16">
+      <header className="relative isolate overflow-hidden rounded-3xl border border-border bg-surface px-5 py-7 sm:px-9 sm:py-10">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-32 -z-10 h-72 w-72 rounded-full bg-accent/20 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 right-16 -z-10 h-48 w-48 rounded-full bg-violet-500/15 blur-3xl" />
+        <div className="mb-5 inline-grid size-11 place-items-center rounded-2xl border border-accent/25 bg-accent/10 text-accent">
+          <SlidersHorizontal aria-hidden className="size-5" />
         </div>
-      </div>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Settings</h1>
+        <p className="mt-2 max-w-md text-sm text-muted-foreground sm:text-base">Make JeePro work the way you study.</p>
+        <label className="mt-6 flex max-w-md items-center gap-3 rounded-xl border border-border bg-background/80 px-4 focus-within:border-accent">
+          <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <span className="sr-only">Find a setting</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Find a setting, e.g. volume"
+            className="min-h-12 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          />
+        </label>
+      </header>
 
-      {/* ── Mobile Horizontal Navigation Tabs (< lg) ────────────────────── */}
-      <div className="block lg:hidden">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-xl bg-card border border-border">
-          {CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
-            const isActive = activeTab === cat.id;
+      <nav aria-label="Settings categories" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
+        {matches.map(({ id, label, description, icon: CategoryIcon, tone }) => {
+          const active = current.id === id;
+          return <Link
+            key={id}
+            href={"/dashboard/settings?tab=" + id + "#settings-panel"}
+            aria-current={active ? "page" : undefined}
+            onClick={() => { dispatchInteractionSound("ui.tab"); setQuery(""); }}
+            className={cn(
+              "group relative min-w-0 rounded-2xl border p-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent sm:p-4",
+              active ? "border-accent/60 bg-accent/10" : "border-border bg-surface hover:border-accent/40 hover:bg-surface-hover",
+            )}
+          >
+            <span className={cn("mb-3 inline-grid size-9 place-items-center rounded-xl", tone)}><CategoryIcon aria-hidden className="size-4" /></span>
+            <ArrowDownRight aria-hidden className={cn("absolute right-3 top-3 size-4", active ? "text-accent" : "text-muted-foreground")} />
+            <span className="block text-sm font-semibold">{label}</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">{description}</span>
+          </Link>;
+        })}
+      </nav>
+      {matches.length === 0 && <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-muted-foreground">No settings matched. Try “theme”, “cookies”, or “volume”.</p>}
 
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleSelectTab(cat.id)}
-                className={cn(
-                  "relative flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-all whitespace-nowrap select-none cursor-pointer shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                  isActive
-                    ? "bg-accent text-accent-foreground font-bold shadow-xs"
-                    : "text-muted-foreground hover:text-foreground hover:bg-surface-hover"
-                )}
-              >
-                <Icon className={cn("w-3.5 h-3.5", isActive ? "text-accent-foreground" : "text-accent")} />
-                <span>{cat.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── Desktop Two-Column Layout (>= lg) ───────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Secondary Sidebar Navigation */}
-        <aside className="hidden lg:block lg:col-span-4 sticky top-6 space-y-1 bg-card border border-border rounded-xl p-2 shadow-xs">
-          <div className="px-3 pt-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
-            Navigation
+      <section id="settings-panel" aria-labelledby="settings-section-title" className="min-w-0 scroll-mt-6 space-y-5">
+        <header className="flex items-center gap-3 border-b border-border pb-4">
+          <span className={cn("inline-grid size-10 shrink-0 place-items-center rounded-xl", current.tone)}><Icon aria-hidden className="size-5" /></span>
+          <div>
+            <h2 id="settings-section-title" className="text-2xl font-bold tracking-tight">{current.label}</h2>
+            <p className="text-sm text-muted-foreground">{current.description}</p>
           </div>
-          {CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
-            const isActive = activeTab === cat.id;
-
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleSelectTab(cat.id)}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all duration-150 outline-none select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-accent group",
-                  isActive
-                    ? "bg-accent/10 text-foreground border border-accent/30 shadow-xs"
-                    : "text-muted-foreground hover:text-foreground hover:bg-surface-hover border border-transparent"
-                )}
-              >
-                <div
-                  className={cn(
-                    "w-7 h-7 rounded-md flex items-center justify-center shrink-0 border transition-colors",
-                    isActive
-                      ? "bg-accent/15 border-accent/30 text-accent"
-                      : "bg-surface border-border text-muted-foreground group-hover:text-foreground"
-                  )}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <span
-                    className={cn(
-                      "text-xs font-semibold tracking-tight block truncate",
-                      isActive ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
-                    )}
-                  >
-                    {cat.label}
-                  </span>
-                </div>
-
-                {isActive && (
-                  <div className="w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--accent)] shrink-0" />
-                )}
-              </button>
-            );
-          })}
-        </aside>
-
-        {/* Right Active Category View Pane */}
-        <main className="lg:col-span-8 min-w-0 space-y-6">
-          <div className="flex items-center justify-between pb-3.5 border-b border-border">
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-foreground">
-                {currentCategory.label}
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                {currentCategory.description}
-              </p>
-            </div>
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
-            >
-              <ActiveSection />
-            </motion.div>
-          </AnimatePresence>
-        </main>
-      </div>
+        </header>
+        <Section key={current.id} />
+      </section>
     </div>
   );
 }

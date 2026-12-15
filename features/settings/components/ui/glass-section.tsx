@@ -25,13 +25,13 @@ export function GlassSection({
   return (
     <section
       className={cn(
-        "relative rounded-xl bg-secondary border border-border overflow-hidden transition-all duration-200",
+        "relative rounded-2xl bg-surface border border-border overflow-hidden",
         className
       )}
       {...props}
     >
       {/* Section Header */}
-      <div className="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-border/70 bg-surface/50">
+      <div className="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-border/70 bg-accent/5">
         <div className="flex items-center gap-3">
           {Icon && (
             <div className="w-9 h-9 rounded-lg bg-surface border border-border text-accent flex items-center justify-center shrink-0">
@@ -39,7 +39,7 @@ export function GlassSection({
             </div>
           )}
           <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-semibold tracking-tight text-foreground">
                 {title}
               </h3>
@@ -50,7 +50,7 @@ export function GlassSection({
               )}
             </div>
             {description && (
-              <p className="text-xs text-muted-foreground font-normal leading-relaxed">
+              <p className="text-sm text-muted-foreground font-normal leading-relaxed">
                 {description}
               </p>
             )}
