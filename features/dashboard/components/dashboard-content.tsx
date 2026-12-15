@@ -1,425 +1,164 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, useAnimation, Variants } from "framer-motion";
-import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
-import { StatCard } from "@/features/dashboard/components/stat-card";
-import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
-import { Clock, Flame, Target, Trophy } from "lucide-react";
-import { AnimatedNumber } from "@/components/ui/animated-number";
-import { useAuth } from "@/features/auth/components/auth-provider";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Atom, BookOpen, CalendarDays, Clock, Flame, FlaskConical, FunctionSquare, Target, Timer, Trophy } from "lucide-react";
+import { DashboardShell } from "./dashboard-shell";
+import { DashboardHero } from "./dashboard-hero";
+import { TodaysTimeline } from "./todays-timeline";
+import { StudyCoach } from "./study-coach";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import { LevelUpToast } from "@/features/gamification/components/level-up-toast";
 import { MilestoneCelebration } from "@/features/gamification/components/milestone-celebration";
 import { DailyMissionsCard } from "@/features/daily-missions/components/daily-missions-card";
 import { useDashboardData, type CompleteDashboardMetrics } from "@/features/dashboard/context/dashboard-data-context";
 import { usePerformance } from "@/lib/performance-context";
 
-// Above-the-fold components
-import { DashboardHero } from "@/features/dashboard/components/dashboard-hero";
-import { QuickActions } from "@/features/dashboard/components/quick-actions";
-import { TodaysTimeline } from "@/features/dashboard/components/todays-timeline";
-import { ContinueLearning } from "@/features/dashboard/components/continue-learning";
-import { StudyCoach } from "./study-coach";
-import { MotivationalQuotes } from "@/features/dashboard/components/motivational-quotes";
+const WeeklyProgress = dynamic(() => import("./weekly-progress").then((module) => module.WeeklyProgress), {
+  loading: () => <Skeleton className="h-52 w-full rounded-xl" />,
+});
+const JourneyTracker = dynamic(() => import("./journey-tracker").then((module) => module.JourneyTracker), {
+  loading: () => <Skeleton className="h-48 w-full rounded-xl" />,
+});
 
-const WeeklyProgress = dynamic(
-  () => import("@/features/dashboard/components/weekly-progress").then((mod) => mod.WeeklyProgress),
-  {
-    loading: () => <Skeleton className="h-[340px] w-full rounded-3xl" />,
-  }
-);
+const panel = "min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6";
+const columns = "grid min-w-0 items-start gap-5 @min-[58rem]:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]";
+const subjectIcons = {
+  physics: Atom,
+  chemistry: FlaskConical,
+  mathematics: FunctionSquare,
+} as const;
 
-// Below-the-fold components
-const JourneyTracker = dynamic(
-  () => import("@/features/dashboard/components/journey-tracker").then((mod) => mod.JourneyTracker),
-  {
-    loading: () => (
-      <div className="space-y-4 py-4">
-        <Skeleton className="h-20 w-full rounded-2xl" />
-        <Skeleton className="h-16 w-full rounded-xl" />
-        <Skeleton className="h-24 w-full rounded-xl" />
-      </div>
-    ),
-  }
-);
+const shortcuts = [
+  { title: "Focus timer", href: "/dashboard/focus", icon: Timer },
+  { title: "JEE practice", href: "/dashboard/tests", icon: Target },
+  { title: "Boards practice", href: "/dashboard/boards", icon: BookOpen },
+  { title: "Study history", href: "/dashboard/history", icon: Clock },
+];
 
-// Module-level guard to prevent replaying entrance sequence on client-side route transitions
-let hasSessionEntrancePlayed = false;
-
-// Coordinated cinematic entrance easing & variants
-const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
-
-const heroVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.55,
-      ease: EASE_LUXURY,
-    },
-  },
-};
-
-const statsContainerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.06,
-    },
-  },
-};
-
-const statCardVariants: Variants = {
-  hidden: { opacity: 0, y: 14, scale: 0.985 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.45,
-      ease: EASE_LUXURY,
-    },
-  },
-};
-
-const sectionVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: EASE_LUXURY,
-    },
-  },
-};
-
-function DashboardSkeleton() {
-  return (
-    <DashboardShell>
-      <div className="flex flex-col gap-6 md:gap-8 pb-10 max-w-7xl mx-auto w-full">
-        <div className="@container space-y-3">
-          <Skeleton className="h-32 w-full rounded-2xl" />
-          <div className="grid grid-cols-2 gap-3 @min-[44rem]:grid-cols-4">
-            {Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="h-24 rounded-2xl" />)}
-          </div>
-        </div>
-
-        {/* Motivational Quotes Banner Skeleton */}
-        <Skeleton className="w-full h-[120px] rounded-3xl" />
-
-        {/* ROW 2: Timeline, Continue Learning & Quick Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-4 rounded-3xl border border-glass-border bg-glass p-6 min-h-[320px]">
-            <Skeleton className="h-6 w-32 mb-2" />
-            <Skeleton className="h-4 w-48 mb-6" />
-            <div className="space-y-6">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="flex gap-4">
-                  <Skeleton className="h-10 w-10 rounded-full shrink-0" />
-                  <div className="space-y-2 flex-1">
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-3 w-2/3" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-8 flex flex-col gap-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="min-h-[240px]">
-                <Skeleton className="h-6 w-40 mb-4" />
-                <Skeleton className="h-[180px] w-full rounded-2xl" />
-              </div>
-              <div className="rounded-3xl border border-glass-border bg-glass p-6 min-h-[240px]">
-                <Skeleton className="h-6 w-32 mb-6" />
-                <Skeleton className="h-24 w-full rounded-xl" />
-              </div>
-            </div>
-            <div className="flex gap-4">
-              <Skeleton className="h-14 flex-1 rounded-xl" />
-              <Skeleton className="h-14 flex-1 rounded-xl" />
-              <Skeleton className="h-14 flex-1 rounded-xl" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </DashboardShell>
-  );
-}
-
-export function DashboardContent({
-  initialMetrics,
-}: {
-  initialMetrics?: CompleteDashboardMetrics | null;
-} = {}) {
-  const dashboardContext = useDashboardData();
-  const criticalMetrics = dashboardContext.criticalMetrics || initialMetrics;
-  const secondaryMetrics = dashboardContext.secondaryMetrics || initialMetrics;
-
+export function DashboardContent({ initialMetrics }: { initialMetrics?: CompleteDashboardMetrics | null }) {
+  const dashboard = useDashboardData();
   const { profile, user } = useAuth();
-  const { ambientLighting, pageTransitions } = usePerformance();
+  const { pageTransitions } = usePerformance();
+  const critical = dashboard.criticalMetrics ?? initialMetrics;
+  const secondary = dashboard.secondaryMetrics ?? initialMetrics;
 
-  const controls = useAnimation();
-  const [shouldAnimate, setShouldAnimate] = useState<boolean>(false);
-
-  // Initialize browser-dependent entrance effects only after hydration
-  useEffect(() => {
-    if (!pageTransitions) return;
-    if (hasSessionEntrancePlayed) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      const stored = sessionStorage.getItem("jee_dashboard_entrance_played");
-      if (stored === "true") return;
-      hasSessionEntrancePlayed = true;
-      sessionStorage.setItem("jee_dashboard_entrance_played", "true");
-      const frame = window.requestAnimationFrame(() => {
-        setShouldAnimate(true);
-        controls.set("hidden");
-        void controls.start("visible");
-      });
-      return () => window.cancelAnimationFrame(frame);
-    } catch {
-      // Ignore storage access errors
-    }
-  }, [controls, pageTransitions]);
-
-  if (!criticalMetrics && dashboardContext.loadError) {
-    return <DashboardShell>
-      <p role="alert" className="mb-3">Couldn’t load your dashboard.</p>
-      <button type="button" className="rounded-lg border border-border px-4 py-2" onClick={() => void dashboardContext.refreshMetrics()}>Try again</button>
+  if (!critical) {
+    return <DashboardShell className="px-0 sm:px-2">
+      {dashboard.loadError ? (
+        <div className={panel}>
+          <p role="alert">Couldn’t load your dashboard.</p>
+          <button type="button" className="mt-3 rounded-lg border border-border px-4 py-2" onClick={() => void dashboard.refreshMetrics()}>Try again</button>
+        </div>
+      ) : (
+        <div aria-busy="true" aria-label="Loading dashboard" className="@container mx-auto max-w-7xl space-y-5">
+          <Skeleton className="h-48 w-full rounded-2xl" />
+          <div className={columns}>
+            <Skeleton className="h-64 rounded-2xl" />
+            <Skeleton className="h-56 rounded-2xl" />
+          </div>
+        </div>
+      )}
     </DashboardShell>;
   }
-  if (!criticalMetrics) {
-    return <DashboardSkeleton />;
-  }
 
-  const displayName = profile?.full_name || user?.email?.split("@")[0] || "Student";
-  const firstName = displayName.split(" ")[0];
-  const currentLevel = secondaryMetrics?.xpDetails?.currentLevel ?? 1;
+  const firstName = (profile?.full_name?.trim() || user?.email?.split("@")[0] || "Student").split(/\s+/)[0];
+  const stats = [
+    { title: "Study time today", value: critical.todayStudyTimeFormatted, icon: Clock },
+    { title: "Topics mastered", value: critical.masteredTopics, icon: Target },
+    { title: "Current streak", value: critical.currentStreak + (critical.currentStreak === 1 ? " day" : " days"), icon: Flame },
+    { title: "Level", value: secondary?.xpDetails.currentLevel ?? "—", icon: Trophy },
+  ];
 
   return (
-    <DashboardShell>
-      {secondaryMetrics && (
-        <>
-          <LevelUpToast currentLevel={currentLevel} />
-          <MilestoneCelebration streakDays={criticalMetrics.currentStreak} />
-        </>
-      )}
-
-      <div className="relative flex flex-col gap-6 md:gap-8 pb-10 max-w-7xl mx-auto">
-        {/* Subtle Obsidian + Electric Blue Atmospheric Background Lighting */}
-        {ambientLighting && (
-          <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[400px] -z-10 overflow-hidden select-none">
-            <div className="absolute -top-[100px] left-[15%] w-[480px] h-[300px] bg-[radial-gradient(ellipse_at_center,rgba(67,120,255,0.08),transparent_70%)] blur-[70px] transform-gpu" />
-            <div className="absolute top-[30px] right-[18%] w-[420px] h-[260px] bg-[radial-gradient(ellipse_at_center,rgba(120,169,255,0.05),transparent_70%)] blur-[80px] transform-gpu" />
-          </div>
-        )}
-
-        <div className="@container space-y-3">
-          <motion.div
-            variants={heroVariants}
-            initial={false}
-            animate={controls}
-          >
-            <DashboardHero userName={firstName} lastActiveChapter={criticalMetrics.lastActiveChapter} />
-          </motion.div>
-
-          <motion.div
-            variants={statsContainerVariants}
-            initial={false}
-            animate={controls}
-            className="grid grid-cols-2 gap-3 @min-[44rem]:grid-cols-4"
-          >
-            <motion.div variants={statCardVariants} className="h-full">
-              <StatCard
-                title="Study time today"
-                value={
-                  <div className="flex items-baseline gap-1">
-                    {criticalMetrics.todayStudyHours > 0 && (
-                      <>
-                        <AnimatedNumber value={criticalMetrics.todayStudyHours} />
-                        <span className="text-xl font-normal text-muted-foreground/80 -ml-0.5">h</span>
-                      </>
-                    )}
-                    <AnimatedNumber value={criticalMetrics.todayStudyMinutes} />
-                    <span className="text-xl font-normal text-muted-foreground/80 -ml-0.5">m</span>
-                  </div>
-                }
-                icon={<Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />}
-                iconContainerClassName="bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400 dark:shadow-[0_0_15px_rgba(59,130,246,0.2)]"
-                hoverTint="blue"
-              />
-            </motion.div>
-
-            <motion.div variants={statCardVariants} className="h-full">
-              <StatCard
-                title="Topics Mastered"
-                value={<AnimatedNumber value={criticalMetrics.masteredTopics} />}
-                icon={<Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-                iconContainerClassName="bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400 dark:shadow-[0_0_15px_rgba(16,185,129,0.2)]"
-                hoverTint="emerald"
-              />
-            </motion.div>
-
-            <motion.div variants={statCardVariants} className="h-full">
-              <StatCard
-                title="Current Streak"
-                value={
-                  <>
-                    <AnimatedNumber value={criticalMetrics.currentStreak} /> <span className="text-xl">d</span>
-                  </>
-                }
-                icon={<Flame className="h-4 w-4 text-orange-600 dark:text-orange-400" />}
-                iconContainerClassName="bg-orange-500/10 border-orange-500/20 text-orange-600 dark:text-orange-400 dark:shadow-[0_0_15px_rgba(249,115,22,0.2)]"
-                hoverTint="orange"
-              />
-            </motion.div>
-
-            <motion.div variants={statCardVariants} className="h-full">
-              <StatCard
-                title="Level"
-                value={<AnimatedNumber value={currentLevel} />}
-                icon={<Trophy className="h-4 w-4 text-amber-700 dark:text-amber-400" />}
-                iconContainerClassName="bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400 dark:shadow-[0_0_15px_rgba(245,158,11,0.2)]"
-                hoverTint="amber"
-              />
-            </motion.div>
-          </motion.div>
+    <DashboardShell className="px-0 sm:px-2">
+      {secondary && <>
+        <LevelUpToast currentLevel={secondary.xpDetails.currentLevel} />
+        <MilestoneCelebration streakDays={critical.currentStreak} />
+      </>}
+      <div className="@container mx-auto max-w-7xl space-y-5 pb-8">
+        <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
+          <DashboardHero userName={firstName} lastActiveChapter={critical.lastActiveChapter} />
+          <dl className="grid grid-cols-2 divide-border border-t border-border bg-surface @min-[40rem]:grid-cols-4">
+            {stats.map(({ title, value, icon: Icon }, index) => (
+              <div key={title} className={[
+                "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-3 py-4 sm:px-5",
+                index % 2 === 1 ? "border-l border-border" : "",
+                index === 2 ? "@min-[40rem]:border-l @min-[40rem]:border-border" : "",
+                index >= 2 ? "border-t border-border @min-[40rem]:border-t-0" : "",
+              ].join(" ")}>
+                <Icon aria-hidden className="size-4 text-accent" />
+                <dt className="text-xs text-muted-foreground">{title}</dt>
+                <dd className="col-start-2 text-xl font-semibold tabular-nums sm:text-2xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        {/* Motivational Quotes Banner */}
-        <motion.div
-          variants={sectionVariants}
-          initial={false}
-          animate={controls}
-        >
-          <MotivationalQuotes />
-        </motion.div>
+        <nav aria-label="Study shortcuts" className="grid grid-cols-2 gap-2 @min-[40rem]:grid-cols-4">
+          {shortcuts.map(({ title, href, icon: Icon }) => (
+            <Link key={href} href={href} className="group flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium hover:border-accent/50 hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-accent sm:px-4">
+              <Icon aria-hidden className="size-4 shrink-0 text-accent" />
+              <span className="grow">{title}</span>
+              <ArrowUpRight aria-hidden className="hidden size-4 shrink-0 text-muted-foreground group-hover:text-accent sm:block" />
+            </Link>
+          ))}
+        </nav>
 
-        {/* ROW 2: Timeline, Continue Learning & Quick Actions */}
-        <motion.div
-          variants={sectionVariants}
-          initial={false}
-          animate={controls}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6"
-        >
-          <DashboardCard
-            className="lg:col-span-4 min-h-[320px]"
-            data-context-target="dashboard-widget"
-            data-context-id="timeline"
-            data-context-title="Today's Timeline"
-            data-context-data={JSON.stringify({ widget: "timeline" })}
-          >
-            <div className="mb-6">
-              <h3 className="font-semibold text-lg">Today&apos;s Timeline</h3>
-              <p className="text-sm text-muted-foreground">Your scheduled sessions</p>
-            </div>
-            <div className="flex-1 overflow-y-auto pr-2 -mr-2">
-              {secondaryMetrics ? (
-                <TodaysTimeline events={secondaryMetrics.todaysEvents} />
-              ) : (
-                <div className="space-y-4 py-2">
-                  <Skeleton className="h-12 w-full rounded-xl" />
-                  <Skeleton className="h-12 w-full rounded-xl" />
-                  <Skeleton className="h-12 w-full rounded-xl" />
-                </div>
-              )}
-            </div>
-          </DashboardCard>
-
-          <div className="lg:col-span-8 flex flex-col gap-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div
-                className="flex flex-col min-h-[240px]"
-                data-context-target="dashboard-widget"
-                data-context-id="continue-learning"
-                data-context-title="Continue Learning"
-                data-context-data={JSON.stringify({
-                  widget: "continue-learning",
-                  subjectSlug: criticalMetrics.lastActiveChapter?.subjectSlug,
-                  chapterSlug: criticalMetrics.lastActiveChapter?.chapterSlug,
-                })}
-              >
-                <div className="mb-4">
-                  <h3 className="font-semibold text-lg">Continue Learning</h3>
-                </div>
-                <ContinueLearning lastActiveChapter={criticalMetrics.lastActiveChapter} />
+        <div className={columns}>
+          <div className="min-w-0 space-y-5">
+            <section aria-labelledby="subjects-heading" className={panel}>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <h2 id="subjects-heading" className="text-lg font-semibold sm:text-xl">Subject progress</h2>
+                <Link href="/dashboard/study" className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">All subjects <ArrowRight aria-hidden className="size-4" /></Link>
               </div>
+              {critical.syllabus.map((subject) => {
+                const topics = subject.chapters.flatMap((chapter) => chapter.topics);
+                const mastered = topics.filter((topic) => topic.status === "Mastered").length;
+                const percent = topics.length ? Math.round(mastered / topics.length * 100) : 0;
+                const Icon = subjectIcons[subject.slug as keyof typeof subjectIcons] ?? BookOpen;
+                return (
+                  <Link key={subject.id} href={"/dashboard/syllabus?subject=" + encodeURIComponent(subject.slug)} className="group -mx-1 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-3 hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-accent">
+                    <span className="grid size-9 place-items-center rounded-xl border border-border bg-secondary text-accent"><Icon aria-hidden className="size-4" /></span>
+                    <div className="min-w-0">
+                      <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
+                        <span className="text-sm font-semibold group-hover:text-accent">{subject.name}</span>
+                        <span className="text-xs tabular-nums text-muted-foreground">{mastered}/{topics.length} topics</span>
+                      </div>
+                      <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-muted"><span style={{ width: percent + "%" }} className="block h-full rounded-full bg-accent" /></span>
+                    </div>
+                    <span className="min-w-9 text-right text-sm font-medium tabular-nums">{percent}%</span>
+                  </Link>
+                );
+              })}
+              {critical.syllabus.length === 0 && <p className="text-sm text-muted-foreground">Subject progress is temporarily unavailable.</p>}
+            </section>
 
-              <DashboardCard
-                className="min-h-[240px] flex flex-col justify-between"
-                data-context-target="dashboard-widget"
-                data-context-id="weekly-progress"
-                data-context-title="Weekly Progress"
-                data-context-data={JSON.stringify({ widget: "weekly-progress" })}
-              >
-                <WeeklyProgress
-                  hoursCompleted={criticalMetrics.weeklyStudyHours}
-                  sessions={criticalMetrics.study_sessions}
-                  animate={shouldAnimate}
-                />
-              </DashboardCard>
-            </div>
+            <section aria-label="Weekly progress" className={panel} data-context-target="dashboard-widget" data-context-id="weekly-progress">
+              <WeeklyProgress hoursCompleted={critical.weeklyStudyHours} sessions={critical.study_sessions} animate={pageTransitions} />
+            </section>
 
-            <QuickActions />
+            {secondary && <section aria-labelledby="milestones-heading" className={panel}>
+              <h2 id="milestones-heading" className="mb-4 text-lg font-semibold sm:text-xl">Milestones</h2>
+              <JourneyTracker xpDetails={secondary.xpDetails} achievements={secondary.achievements} />
+            </section>}
           </div>
-        </motion.div>
 
-        {/* ROW 3: Journey & Bottom content */}
-        <motion.div
-          variants={sectionVariants}
-          initial={false}
-          animate={controls}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
-        >
-          <DashboardCard
-            className="lg:col-span-5"
-            data-context-target="dashboard-widget"
-            data-context-id="stat-streak"
-            data-context-title="Your Journey"
-            data-context-data={JSON.stringify({ widget: "stat-streak" })}
-          >
-            <div className="mb-6">
-              <h3 className="font-semibold text-lg">Your Journey</h3>
-              <p className="text-sm text-muted-foreground">Progress towards the next milestone</p>
-            </div>
-            {secondaryMetrics ? (
-              <JourneyTracker
-                xpDetails={secondaryMetrics.xpDetails}
-                achievements={secondaryMetrics.achievements}
-              />
-            ) : (
-              <div className="space-y-4 py-4">
-                <Skeleton className="h-20 w-full rounded-2xl" />
-                <Skeleton className="h-16 w-full rounded-xl" />
-                <Skeleton className="h-24 w-full rounded-xl" />
+          <div className="min-w-0 space-y-5">
+            <section aria-labelledby="today-heading" className={panel} data-context-target="dashboard-widget" data-context-id="timeline">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h2 id="today-heading" className="inline-flex items-center gap-2 text-lg font-semibold sm:text-xl"><CalendarDays aria-hidden className="size-4 text-accent" /> Today’s plan</h2>
+                <Link href="/dashboard/planner" className="text-sm font-medium text-accent hover:underline">Planner</Link>
               </div>
-            )}
-          </DashboardCard>
-
-          <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
-            <div
-              data-context-target="dashboard-widget"
-              data-context-id="missions"
-              data-context-title="Daily Missions"
-              data-context-data={JSON.stringify({ widget: "missions" })}
-            >
-              {secondaryMetrics ? (
-                <DailyMissionsCard missions={secondaryMetrics.dailyMissions} />
-              ) : (
-                <DailyMissionsCard isLoading={!dashboardContext.loadError} />
-              )}
-            </div>
-            {user && <StudyCoach key={user.id} userId={user.id} critical={criticalMetrics} secondary={secondaryMetrics ?? null} />}
+              {secondary ? <TodaysTimeline events={secondary.todaysEvents} /> : dashboard.loadError
+                ? <button type="button" className="text-sm text-accent underline" onClick={() => void dashboard.refreshMetrics()}>Retry loading your plan</button>
+                : <Skeleton className="mt-4 h-24 rounded-xl" />}
+            </section>
+            <DailyMissionsCard missions={secondary?.dailyMissions} isLoading={!secondary && !dashboard.loadError} />
+            {user && <StudyCoach key={user.id} userId={user.id} critical={critical} secondary={secondary ?? null} />}
           </div>
-        </motion.div>
+        </div>
       </div>
     </DashboardShell>
   );

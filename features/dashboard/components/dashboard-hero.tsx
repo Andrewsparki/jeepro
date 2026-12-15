@@ -20,10 +20,11 @@ export const DashboardHero = memo(function DashboardHero({ userName, lastActiveC
   const { startSession } = useStudySession();
 
   return (
-    <header className="relative isolate flex flex-wrap items-center justify-between gap-x-10 gap-y-5 overflow-hidden rounded-2xl border border-border bg-secondary px-5 py-6 sm:px-8 sm:py-8">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(var(--accent-rgb),0.16),transparent_68%)]" />
+    <header className="relative isolate flex flex-wrap items-center justify-between gap-x-10 gap-y-5 overflow-hidden px-5 py-8 sm:px-8 sm:py-10">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(var(--accent-rgb),0.23),transparent_70%)]" />
       <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-2">
-        <h1 className="break-words text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Welcome, {userName}.</h1>
+        <span className="text-xs font-medium text-accent">Study dashboard</span>
+        <h1 className="break-words text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Welcome, {userName}.</h1>
         {lastActiveChapter ? (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             <BookOpen className="size-4 shrink-0 text-accent" aria-hidden />

@@ -23,12 +23,12 @@ export const TodaysTimeline = React.memo(function TodaysTimeline({ events }: Tod
 
   if (sortedEvents.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full py-12 text-center text-muted-foreground">
-        <Calendar className="w-10 h-10 mb-4 opacity-50" />
+      <div className="flex flex-col items-center justify-center h-full py-5 text-center text-muted-foreground">
+        <Calendar className="w-6 h-6 mb-2 opacity-50" />
         <p className="font-medium text-foreground">No sessions planned today</p>
-        <p className="text-sm mt-1 mb-4">Open the planner to schedule your studies.</p>
+        <p className="text-sm mt-1 mb-4">Plan a study block, revision session, or mock.</p>
         <Button variant="outline" size="sm" onClick={() => router.push("/dashboard/planner")}>
-          Open Planner
+          Schedule a session
         </Button>
       </div>
     );
