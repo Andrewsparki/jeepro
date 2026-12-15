@@ -225,8 +225,6 @@ export function DashboardContent({
           </div>
         )}
 
-        {user && <StudyCoach key={user.id} userId={user.id} critical={criticalMetrics} secondary={secondaryMetrics ?? null} />}
-
         {/* ROW 1: Hero & Metric Cards */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
           <motion.div
@@ -411,18 +409,20 @@ export function DashboardContent({
             )}
           </DashboardCard>
 
-          <div
-            className="lg:col-span-7"
-            data-context-target="dashboard-widget"
-            data-context-id="missions"
-            data-context-title="Daily Missions"
-            data-context-data={JSON.stringify({ widget: "missions" })}
-          >
-            {secondaryMetrics ? (
-              <DailyMissionsCard missions={secondaryMetrics.dailyMissions} />
-            ) : (
-              <DailyMissionsCard isLoading={true} />
-            )}
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
+            <div
+              data-context-target="dashboard-widget"
+              data-context-id="missions"
+              data-context-title="Daily Missions"
+              data-context-data={JSON.stringify({ widget: "missions" })}
+            >
+              {secondaryMetrics ? (
+                <DailyMissionsCard missions={secondaryMetrics.dailyMissions} />
+              ) : (
+                <DailyMissionsCard isLoading={true} />
+              )}
+            </div>
+            {user && <StudyCoach key={user.id} userId={user.id} critical={criticalMetrics} secondary={secondaryMetrics ?? null} />}
           </div>
         </motion.div>
       </div>
