@@ -103,21 +103,10 @@ function DashboardSkeleton() {
   return (
     <DashboardShell>
       <div className="flex flex-col gap-6 md:gap-8 pb-10 max-w-7xl mx-auto w-full">
-        {/* ROW 1: Hero & Stats */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <div className="xl:col-span-8 min-h-[260px]">
-            <Skeleton className="w-full h-full rounded-3xl min-h-[260px]" />
-          </div>
-          <div className="xl:col-span-4 grid grid-cols-2 grid-rows-2 auto-rows-fr gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="rounded-2xl border border-glass-border bg-glass p-5 flex flex-col justify-between h-full">
-                <div className="flex justify-between items-start min-h-[40px]">
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="h-8 w-8 rounded-xl" />
-                </div>
-                <Skeleton className="h-8 w-16 mt-4" />
-              </div>
-            ))}
+        <div className="@container space-y-3">
+          <Skeleton className="h-32 w-full rounded-2xl" />
+          <div className="grid grid-cols-2 gap-3 @min-[44rem]:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="h-24 rounded-2xl" />)}
           </div>
         </div>
 
@@ -233,13 +222,11 @@ export function DashboardContent({
           </div>
         )}
 
-        {/* ROW 1: Hero & Metric Cards */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+        <div className="@container space-y-3">
           <motion.div
             variants={heroVariants}
             initial={false}
             animate={controls}
-            className="xl:col-span-8 flex flex-col"
           >
             <DashboardHero userName={firstName} lastActiveChapter={criticalMetrics.lastActiveChapter} />
           </motion.div>
@@ -248,11 +235,11 @@ export function DashboardContent({
             variants={statsContainerVariants}
             initial={false}
             animate={controls}
-            className="xl:col-span-4 grid grid-cols-2 grid-rows-2 auto-rows-fr gap-4"
+            className="grid grid-cols-2 gap-3 @min-[44rem]:grid-cols-4"
           >
             <motion.div variants={statCardVariants} className="h-full">
               <StatCard
-                title="Today's Study Time"
+                title="Study time today"
                 value={
                   <div className="flex items-baseline gap-1">
                     {criticalMetrics.todayStudyHours > 0 && (

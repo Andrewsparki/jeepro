@@ -32,21 +32,21 @@ export const StatCard = React.memo(function StatCard({ title, value, icon, iconC
     <DashboardCard
       delay={delay}
       hoverTint={hoverTint}
-      className={cn("h-full cursor-default rounded-2xl bg-[#090C15] border border-white/[0.08]", className)}
-      contentClassName="p-4 sm:p-5 h-full flex flex-col justify-between"
+      className={cn("h-full cursor-default rounded-2xl border border-border bg-surface", className)}
+      contentClassName="gap-2 p-3.5 sm:p-4"
       data-context-target="dashboard-widget"
       data-context-id={widgetId}
       data-context-title={title}
       data-context-data={JSON.stringify({ widget: widgetId })}
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/[0.12] to-transparent z-10" />
-      <div className="flex items-start justify-between gap-2.5 relative z-10 min-h-[40px]">
-        <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-400 line-clamp-2 leading-snug">
+      <div className="flex items-start justify-between gap-2 relative z-10">
+        <h3 className="text-xs font-medium text-muted-foreground leading-snug">
           {title}
         </h3>
         <div
           className={cn(
-            "w-8 h-8 rounded-xl border border-white/[0.08] bg-white/[0.04] text-zinc-300 flex items-center justify-center shrink-0",
+            "size-7 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 flex items-center justify-center shrink-0",
             iconContainerClassName
           )}
         >
@@ -54,8 +54,8 @@ export const StatCard = React.memo(function StatCard({ title, value, icon, iconC
         </div>
       </div>
 
-      <div className="relative z-10 mt-auto pt-2">
-        <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white flex items-baseline">
+      <div className="relative z-10 mt-auto">
+        <div className="text-2xl font-semibold tabular-nums tracking-tight text-foreground flex items-baseline">
           {value}
         </div>
         {trend && (
