@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, ChevronRight, Clock, PlayCircle, Copy, Bookmark, Link as LinkIcon } from "lucide-react";
+import { CheckCircle2, ChevronRight, PlayCircle, Copy, Bookmark, Link as LinkIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Topic } from "@/features/syllabus/services/syllabus";
@@ -91,11 +91,13 @@ export function TopicItem({ topic, index }: TopicItemProps) {
   return (
     <ContextMenuTrigger items={topicMenuItems} title={topic.title}>
       <div className="border-b border-border/30 last:border-0">
-      <button 
+      <button
+        type="button"
+        aria-expanded={isExpanded}
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between py-4 text-left group focus-visible:outline-none"
+        className="w-full flex items-center justify-between py-4 text-left group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-3">
           <div className="flex-shrink-0 w-8 h-8 rounded-full bg-muted/10 flex items-center justify-center border border-border/30 text-muted-foreground group-hover:border-border/60 transition-colors">
             {isCompleted ? (
               <CheckCircle2 className="w-5 h-5 text-green-500" />
@@ -103,20 +105,14 @@ export function TopicItem({ topic, index }: TopicItemProps) {
               <span className="text-sm font-medium">{index + 1}</span>
             )}
           </div>
-          <span className={cn("text-lg font-medium transition-colors", isCompleted ? "text-muted-foreground line-through" : "text-foreground group-hover:text-blue-400")}>
+          <span className={cn("break-words text-base font-medium transition-colors", isCompleted ? "text-muted-foreground" : "text-foreground group-hover:text-blue-400")}>
             {topic.title}
           </span>
         </div>
 
-        <div className="flex items-center gap-4 text-muted-foreground">
-          <div className="hidden sm:flex items-center gap-1.5 text-sm">
-            <Clock className="w-4 h-4" />
-            45m
-          </div>
-          <motion.div animate={{ rotate: isExpanded ? 90 : 0 }}>
-            <ChevronRight className="w-4 h-4" />
-          </motion.div>
-        </div>
+        <motion.div className="ml-3 shrink-0 text-muted-foreground" animate={{ rotate: isExpanded ? 90 : 0 }}>
+          <ChevronRight aria-hidden className="size-4" />
+        </motion.div>
       </button>
 
       <AnimatePresence initial={false}>
@@ -127,11 +123,7 @@ export function TopicItem({ topic, index }: TopicItemProps) {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="pb-6 pl-12 pr-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center text-muted-foreground">
-              <p className="text-sm leading-relaxed max-w-xl">
-                Master the fundamental concepts of {topic.title.toLowerCase()}. Includes video lectures, interactive visualizations, and standard derivations required for JEE Advanced.
-              </p>
-              <div className="flex gap-2 shrink-0">
+            <div className="flex flex-wrap gap-2 pb-4 sm:pl-11">
                 <Button 
                   size="sm" 
                   variant="outline" 
@@ -150,7 +142,6 @@ export function TopicItem({ topic, index }: TopicItemProps) {
                   <PlayCircle className="w-4 h-4" />
                   {activeTopicId === topic.id ? "Session Active" : "Start Module"}
                 </Button>
-              </div>
             </div>
           </motion.div>
         )}

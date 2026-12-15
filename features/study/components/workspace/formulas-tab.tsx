@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, Plus, Calculator } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Search, Plus, SlidersHorizontal } from "lucide-react";
 import { Formula, searchFormulas, deleteCustomFormula } from "@/features/study/services/formulas";
 import { Chapter, Subject } from "@/features/syllabus/services/syllabus";
 import { FormulaCard } from "./components/formula-card";
@@ -11,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { dispatchInteractionSound } from "@/lib/sound-engine";
 
 interface FormulasTabProps {
   chapter: Chapter;
@@ -30,214 +28,130 @@ export function FormulasTab({ chapter, subject }: FormulasTabProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
-  const fetchFormulas = useCallback(async () => {
-    setIsLoading(true);
-    const results = await searchFormulas(
-      query,
-      chapter.id,
-      selectedTopicId === "All" ? undefined : selectedTopicId,
-      difficulty,
-      sourceFilter
-    );
-    setFormulas(results);
-    setIsLoading(false);
-  }, [query, chapter.id, selectedTopicId, difficulty, sourceFilter]);
+  const [revision, setRevision] = useState(0);
+  const [loadError, setLoadError] = useState(false);
+  const filterCount = Number(difficulty !== "All") + Number(sourceFilter !== "All") + Number(selectedTopicId !== "All");
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchFormulas();
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setIsLoading(true);
+      setLoadError(false);
+      try {
+        const results = await searchFormulas(
+          query, chapter.id, selectedTopicId === "All" ? undefined : selectedTopicId, difficulty, sourceFilter
+        );
+        if (!cancelled) setFormulas(results);
+      } catch {
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
     }, query ? 250 : 0);
 
-    return () => clearTimeout(timer);
-  }, [fetchFormulas, query]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query, chapter.id, selectedTopicId, difficulty, sourceFilter, revision]);
+
+  const reload = () => setRevision((value) => value + 1);
 
   const handleDeleteCustomFormula = async (id: string) => {
-    await deleteCustomFormula(id, chapter.id);
-    toast.success("Custom formula deleted.");
-    fetchFormulas();
+    try {
+      await deleteCustomFormula(id, chapter.id);
+      toast.success("Custom formula deleted.");
+      reload();
+    } catch {
+      toast.error("Couldn’t delete the formula. Try again.");
+    }
   };
 
-  const handleFormulaCreated = (newFormula: Formula) => {
-    setFormulas((prev) => [newFormula, ...prev]);
-  };
+  function resetFilters() {
+    setQuery("");
+    setDifficulty("All");
+    setSourceFilter("All");
+    setSelectedTopicId("All");
+  }
 
   return (
-    <div className="flex flex-col min-h-full max-w-5xl mx-auto pb-20 space-y-6">
-      {/* Search & Filters Sticky Header */}
-      <div className="sticky top-0 z-10 bg-background/90 backdrop-blur-md pt-2 pb-5 border-b border-border/50 shrink-0 space-y-4">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          {/* Search Input */}
-          <div className="relative flex-1 w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search equations, variables, or definitions..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="pl-10 bg-surface/50 border-glass-border h-11 rounded-xl w-full text-sm"
-            />
-          </div>
-
-          {/* Add Custom Formula Action */}
-          <Button
-            onClick={() => setIsAddDialogOpen(true)}
-            className="w-full sm:w-auto rounded-xl px-4 py-2.5 gap-2 bg-primary text-primary-foreground font-medium shadow-md hover:bg-primary/90 shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            Add Formula
-          </Button>
+    <div className="mx-auto w-full max-w-5xl space-y-5 pb-8">
+      <section aria-label="Formula search and filters" className="space-y-3 border-b border-border pb-4">
+        <div className="flex items-center gap-2">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Search formulas</span>
+            <span className="relative block">
+              <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input type="search" placeholder="Search formulas" value={query}
+                onChange={(event) => setQuery(event.target.value)} className="h-10 pl-9" />
+            </span>
+          </label>
+          <Button type="button" onClick={() => setIsAddDialogOpen(true)} variant="outline" className="h-10"><Plus aria-hidden /> Add formula</Button>
         </div>
-
-        {/* Filter Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          {/* Difficulty Filter */}
-          <div className="flex items-center gap-1 bg-surface p-1 rounded-xl border border-glass-border">
-            {(["All", "Easy", "Medium", "Hard"] as DifficultyFilter[]).map((d) => (
-              <button
-                key={d}
-                onClick={() => {
-                  dispatchInteractionSound("ui.tab");
-                  setDifficulty(d);
-                }}
-                className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
-                  difficulty === d
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-surface-hover"
-                }`}
-              >
-                {d}
-              </button>
-            ))}
+        <details>
+          <summary className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground">
+            <SlidersHorizontal aria-hidden className="size-4" /> Filters{filterCount > 0 && ` (${filterCount})`}
+          </summary>
+          <div className="mt-2 grid gap-3 sm:grid-cols-3">
+            <label className="grid min-w-0 gap-1 text-sm">
+              Difficulty
+              <select value={difficulty} onChange={(event) => setDifficulty(event.target.value as DifficultyFilter)}
+                className="h-10 min-w-0 rounded-lg border border-border bg-background px-3">
+                <option value="All">All difficulties</option>
+                <option>Easy</option><option>Medium</option><option>Hard</option>
+              </select>
+            </label>
+            <label className="grid min-w-0 gap-1 text-sm">
+              Source
+              <select value={sourceFilter} onChange={(event) => setSourceFilter(event.target.value as SourceFilter)}
+                className="h-10 min-w-0 rounded-lg border border-border bg-background px-3">
+                <option value="All">All sources</option>
+                <option value="Official">Reference formulas</option>
+                <option value="Custom">My formulas</option>
+              </select>
+            </label>
+            {!!chapter.topics?.length && <label className="grid min-w-0 gap-1 text-sm">
+              Topic
+              <select value={selectedTopicId} onChange={(event) => setSelectedTopicId(event.target.value)}
+                className="h-10 min-w-0 rounded-lg border border-border bg-background px-3">
+                <option value="All">All topics ({chapter.topics.length})</option>
+                {chapter.topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
+              </select>
+            </label>}
           </div>
+        </details>
+      </section>
 
-          {/* Source Filter */}
-          <div className="flex items-center gap-1 bg-surface p-1 rounded-xl border border-glass-border">
-            <button
-              onClick={() => {
-                dispatchInteractionSound("ui.tab");
-                setSourceFilter("All");
-              }}
-              className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
-                sourceFilter === "All"
-                  ? "bg-primary/20 text-primary font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              All Sources
-            </button>
-            <button
-              onClick={() => {
-                dispatchInteractionSound("ui.tab");
-                setSourceFilter("Official");
-              }}
-              className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
-                sourceFilter === "Official"
-                  ? "bg-primary/20 text-primary font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Official Reference
-            </button>
-            <button
-              onClick={() => {
-                dispatchInteractionSound("ui.tab");
-                setSourceFilter("Custom");
-              }}
-              className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
-                sourceFilter === "Custom"
-                  ? "bg-primary/20 text-primary font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              My Formulas
-            </button>
-          </div>
-
-          {/* Topic Select */}
-          {chapter.topics && chapter.topics.length > 0 && (
-            <select
-              value={selectedTopicId}
-              onChange={(e) => setSelectedTopicId(e.target.value)}
-              className="h-9 px-3 rounded-xl bg-surface border border-glass-border text-xs text-foreground outline-none"
-            >
-              <option value="All">All Topics ({chapter.topics.length})</option>
-              {chapter.topics.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-      </div>
-
-      {/* Formula Cards Grid */}
-      <div className="flex-1">
+      <div aria-busy={isLoading} className="space-y-4">
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="p-6 rounded-2xl border border-glass-border bg-glass">
-                <Skeleton className="h-6 w-1/3 mb-4 rounded" />
-                <Skeleton className="h-4 w-2/3 mb-2 rounded" />
-                <Skeleton className="h-4 w-1/2 rounded" />
-              </div>
-            ))}
+          Array.from({ length: 3 }, (_, index) => (
+            <div key={index} className="app-panel app-panel-padding space-y-4">
+              <Skeleton className="h-5 w-1/3" />
+              <Skeleton className="mx-auto h-10 w-1/2" />
+            </div>
+          ))
+        ) : loadError ? (
+          <div role="alert" className="space-y-2 py-5">
+            <p>Couldn’t load formulas.</p>
+            <Button type="button" variant="outline" onClick={reload}>Try again</Button>
           </div>
         ) : formulas.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-border/60 rounded-3xl p-8"
-          >
-            <div className="w-16 h-16 rounded-2xl bg-surface flex items-center justify-center mb-4 text-muted-foreground">
-              <Calculator className="w-8 h-8 opacity-60" />
-            </div>
-            <h3 className="font-semibold text-lg mb-1">No formulas match filters</h3>
-            <p className="text-xs text-muted-foreground max-w-sm mb-6">
-              Try resetting your search query or add a personal custom formula for this chapter.
-            </p>
-            <Button
-              onClick={() => setIsAddDialogOpen(true)}
-              variant="outline"
-              className="rounded-full gap-2 text-xs"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Custom Formula
-            </Button>
-          </motion.div>
-        ) : (
-          <motion.div layout className="grid grid-cols-1 gap-4">
-            <AnimatePresence mode="popLayout">
-              {formulas.map((formula, idx) => (
-                <motion.div
-                  key={formula.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{
-                    duration: 0.25,
-                    delay: Math.min(idx * 0.04, 0.2),
-                    ease: [0.32, 0.72, 0, 1],
-                  }}
-                >
-                  <FormulaCard
-                    formula={formula}
-                    onDelete={handleDeleteCustomFormula}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
+          <div className="space-y-2 py-5">
+            <p>{query || filterCount ? "No formulas match your search." : "There are no formulas for this chapter yet."}</p>
+            {(query || filterCount > 0) && <Button type="button" variant="outline" onClick={resetFilters}>Clear search and filters</Button>}
+          </div>
+        ) : formulas.map((formula) => (
+          <FormulaCard key={formula.id} formula={formula} onDelete={handleDeleteCustomFormula} />
+        ))}
       </div>
 
-      {/* Add Custom Formula Dialog */}
       <AddFormulaDialog
         isOpen={isAddDialogOpen}
         onClose={() => setIsAddDialogOpen(false)}
         chapterId={chapter.id}
         subjectId={subject?.id || "physics"}
         topics={chapter.topics}
-        onFormulaCreated={handleFormulaCreated}
+        onFormulaCreated={reload}
       />
     </div>
   );

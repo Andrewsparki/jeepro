@@ -2,47 +2,26 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ChevronLeft, CheckCircle2, Circle, GraduationCap } from "lucide-react";
+import { CheckCircle2, Circle } from "lucide-react";
 import { Subject } from "@/features/syllabus/services/syllabus";
 import { cn } from "@/lib/utils";
 
 interface WorkspaceSidebarProps {
   subject: Subject;
   activeChapterSlug: string;
+  onNavigate: () => void;
 }
 
-export function WorkspaceSidebar({ subject, activeChapterSlug }: WorkspaceSidebarProps) {
-  console.log("[WorkspaceSidebar] Rendering WorkspaceSidebar with chapters:", subject?.chapters?.length);
+export function WorkspaceSidebar({ subject, activeChapterSlug, onNavigate }: WorkspaceSidebarProps) {
   const totalChapters = subject.chapters.length;
   const overallProgress = totalChapters > 0 
     ? Math.round(subject.chapters.reduce((acc, chap) => acc + chap.completionPercentage, 0) / totalChapters)
     : 0;
 
   return (
-    <motion.aside 
-      initial={{ x: -20, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      className="hidden md:flex w-64 h-full border-r border-border/50 bg-background/95 flex-col shrink-0"
-    >
-      {/* Header */}
-      <div className="p-5 border-b border-border/50">
-        <Link 
-          href={`/dashboard/study/${subject.slug}`}
-          className="inline-flex items-center text-xs font-medium text-muted-foreground hover:text-foreground transition-colors mb-5 group"
-        >
-          <ChevronLeft className="w-3.5 h-3.5 mr-1 group-hover:-translate-x-0.5 transition-transform" />
-          Back to {subject.name}
-        </Link>
-        <div className="flex items-center gap-3 text-sm font-semibold">
-          <div className="p-2 rounded-lg bg-primary/10 text-primary">
-            <GraduationCap className="w-4 h-4" />
-          </div>
-          Chapters
-        </div>
-      </div>
-
+    <nav aria-label="Chapters" className="flex min-h-0 flex-1 flex-col bg-background">
       {/* Chapter List */}
-      <div className="flex-1 overflow-y-auto py-3 px-3 custom-scrollbar">
+      <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 custom-scrollbar">
         <div className="space-y-0.5">
           {subject.chapters.map((chapter) => {
             const isActive = chapter.slug === activeChapterSlug;
@@ -52,6 +31,8 @@ export function WorkspaceSidebar({ subject, activeChapterSlug }: WorkspaceSideba
               <Link
                 key={chapter.id}
                 href={`/dashboard/study/${subject.slug}/${chapter.slug}`}
+                onClick={onNavigate}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 group",
                   isActive 
@@ -79,7 +60,7 @@ export function WorkspaceSidebar({ subject, activeChapterSlug }: WorkspaceSideba
                 ) : (
                   <Circle className="w-4 h-4 opacity-40 shrink-0 group-hover:opacity-100 transition-opacity" />
                 )}
-                <span className="truncate">{chapter.title}</span>
+                <span className="min-w-0 break-words">{chapter.title}</span>
               </Link>
             );
           })}
@@ -103,6 +84,6 @@ export function WorkspaceSidebar({ subject, activeChapterSlug }: WorkspaceSideba
           />
         </div>
       </div>
-    </motion.aside>
+    </nav>
   );
 }

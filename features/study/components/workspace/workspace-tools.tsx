@@ -22,7 +22,6 @@ interface WorkspaceToolsProps {
 }
 
 export function WorkspaceTools({ chapter, subject }: WorkspaceToolsProps) {
-  console.log("[WorkspaceTools] Rendering WorkspaceTools for chapter:", chapter?.title);
   const [activeTool, setActiveTool] = useState<ToolId>("goal");
   const { isActive, startSession, endSession } = useStudySession();
   const elapsedSeconds = useStudyTimer();
@@ -145,18 +144,9 @@ export function WorkspaceTools({ chapter, subject }: WorkspaceToolsProps) {
   const totalTopics = chapter ? chapter.topics.length : 0;
 
   return (
-    <motion.aside 
-      initial={{ x: 20, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      className="hidden md:flex w-16 lg:w-72 h-full border-l border-border/50 bg-background/95 flex-col shrink-0"
-    >
-      <div className="hidden lg:flex items-center justify-between p-5 border-b border-border/50">
-        <span className="text-sm font-semibold">Workspace Tools</span>
-      </div>
-
-      <div className="flex flex-1 overflow-hidden">
+    <div className="flex min-h-0 flex-1 bg-background">
         {/* Tool Icons Strip */}
-        <div className="w-16 flex flex-col items-center py-4 gap-2 border-r border-border/50 lg:border-none lg:bg-surface/30">
+        <div className="flex w-14 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-surface/30 py-3">
           {tools.map((tool) => {
             const isToolActive = activeTool === tool.id;
             return (
@@ -169,6 +159,8 @@ export function WorkspaceTools({ chapter, subject }: WorkspaceToolsProps) {
                     ? "bg-primary/10 text-primary" 
                     : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                 )}
+                aria-label={tool.label}
+                aria-pressed={isToolActive}
                 title={tool.label}
               >
                 <tool.icon className={cn("w-5 h-5", isToolActive && "fill-primary/20")} />
@@ -183,8 +175,7 @@ export function WorkspaceTools({ chapter, subject }: WorkspaceToolsProps) {
           })}
         </div>
 
-        {/* Tool Widget Area (Desktop Only) */}
-        <div className="hidden lg:flex flex-1 flex-col p-4 overflow-y-auto custom-scrollbar relative">
+        <div data-lenis-prevent className="relative flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain p-3 sm:p-4 custom-scrollbar">
           <AnimatePresence mode="wait">
             {activeTool ? (
               <motion.div
@@ -434,7 +425,6 @@ export function WorkspaceTools({ chapter, subject }: WorkspaceToolsProps) {
             )}
           </AnimatePresence>
         </div>
-      </div>
-    </motion.aside>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Chapter, Subject } from "@/features/syllabus/services/syllabus";
 import { cn } from "@/lib/utils";
 import { OverviewTab } from "./overview-tab";
@@ -10,11 +9,7 @@ import { NotesTab } from "./notes-tab";
 import { ChapterGuideTab } from "./components/chapter-guide-tab";
 import { getChapterGuide } from "@/features/study/data/chapter-guide";
 import { useAiAssistant } from "@/features/ai-assistant/context/ai-assistant-context";
-import { 
-  BookOpen, Calculator, Pencil, Sparkles, 
-  TrendingUp, Clock, Target, Brain, LucideIcon, BookMarked, Play,
-  GitFork, LineChart, Zap
-} from "lucide-react";
+import { BookMarked, Play, Square } from "lucide-react";
 import { BOOKMARKS_CHANGED, getUserBookmarks, saveChapterBookmark } from "@/features/study/services/bookmarks.service";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,6 +21,8 @@ import { ChapterDerivationsViewer } from "./components/chapter-derivations-viewe
 import { ChapterGraphsViewer } from "./components/chapter-graphs-viewer";
 import { ChapterRevisionViewer } from "./components/chapter-revision-viewer";
 
+const PRIMARY_SECTIONS = new Set(["overview", "notes", "formulas", "practice"]);
+
 interface WorkspaceContentProps {
   chapter: Chapter;
   subject: Subject;
@@ -36,202 +33,152 @@ export function WorkspaceContent({ chapter, subject }: WorkspaceContentProps) {
   const { openWithPrompt } = useAiAssistant();
   const guide = getChapterGuide(chapter.slug);
 
-  const { startSession, endSession, isActive } = useStudySession();
+  const { startSession, endSession, isActive, chapterId } = useStudySession();
+  const isChapterSession = isActive && chapterId === chapter.id;
 
-  // Check if this chapter is one of our 6 rich Physics datasets
   const dataset = useMemo(() => {
     return getPhysicsChapterDataset(chapter.slug) || getPhysicsChapterDataset(chapter.id);
   }, [chapter.slug, chapter.id]);
 
-  // Compute dynamic tabs: include Derivations, Graphs, and Revision when content exists
   const tabs = useMemo(() => {
     const list = [
-      { id: "overview", label: "Overview", icon: BookOpen },
-      { id: "notes", label: "Notes", icon: Pencil },
-      { id: "formulas", label: "Formula Sheet", icon: Calculator },
+      { id: "overview", label: "Overview" },
+      { id: "notes", label: "Notes" },
+      { id: "formulas", label: "Formula Sheet" },
     ];
 
     if (guide || dataset) {
       list.push(
-        { id: "derivations", label: "Derivations", icon: GitFork },
-        { id: "graphs", label: "Graphs & Models", icon: LineChart },
-        { id: "revision", label: "Quick Revision", icon: Zap },
+        { id: "derivations", label: "Derivations" },
+        { id: "graphs", label: "Graphs & Models" },
+        { id: "revision", label: "Quick Revision" },
       );
     }
 
     list.push(
-      { id: "practice", label: "Practice", icon: Target },
-      { id: "pyqs", label: "PYQs", icon: BookMarked },
-      { id: "flashcards", label: "Flashcards", icon: Brain },
-      { id: "ai", label: "AI Tutor", icon: Sparkles }
+      { id: "practice", label: "Practice" },
+      { id: "pyqs", label: "PYQs" },
+      { id: "flashcards", label: "Flashcards" },
+      { id: "ai", label: "AI Tutor" }
     );
 
     return list;
   }, [dataset, guide]);
 
+  const sectionName = tabs.find(({ id }) => id === activeTab)?.label ?? "Chapter";
 
+  function selectSection(id: string) {
+    dispatchInteractionSound("ui.tab");
+    setActiveTab(id);
+  }
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-background">
-      {/* Header / Tabs */}
-      <header className="flex flex-col pt-8 px-8 pb-0 border-b border-border/50 shrink-0">
-        <div className="flex flex-col gap-6 mb-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight mb-2">{chapter.title}</h1>
-              <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                <span>{subject.name}</span>
-                <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                <span>Chapter {chapter.order_index}</span>
-                {dataset && (
-                  <>
-                    <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#78A9FF]/15 text-[#78A9FF] border border-[#78A9FF]/30 font-bold">
-                      Extended chapter guide
-                    </span>
-                  </>
-                )}
-              </div>
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
+      <header className="shrink-0 border-b border-border bg-background">
+        <div className="mx-auto max-w-6xl space-y-3 px-3 pt-4 sm:px-6 sm:pt-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="app-page-title break-words">{chapter.title}</h1>
+              <p className="app-copy mt-1">Chapter {chapter.order_index} · {chapter.difficulty} · {chapter.estimated_study_time} · {chapter.status}</p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <ChapterBookmark key={chapter.id} chapter={chapter} />
-              <Button 
-                onClick={() => isActive ? endSession() : startSession(subject.id, chapter.id)} 
-                className={cn(
-                  "rounded-full px-6 gap-2",
-                  isActive 
-                    ? "bg-amber-500 hover:bg-amber-600 text-white" 
-                    : "bg-foreground text-background hover:bg-foreground/90"
-                )}
+              <Button type="button" onClick={() => isChapterSession ? void endSession() : startSession(subject.id, chapter.id)}
+                variant={isChapterSession ? "secondary" : "default"}
               >
-                {isActive ? "End Session" : "Start Session"}
-                <Play className="w-4 h-4 fill-current" />
+                {isChapterSession ? <Square aria-hidden /> : <Play aria-hidden />}
+                {isChapterSession ? "End session" : "Start session"}
               </Button>
             </div>
           </div>
-          
-          {/* Global Chapter Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-4">
-            <StatBadge icon={TrendingUp} label="Difficulty" value={chapter.difficulty} />
-            <StatBadge icon={Clock} label="Estimated Time" value={chapter.estimated_study_time} />
-            <StatBadge icon={Target} label="Weightage" value={chapter.weightage || "High"} />
-            <StatBadge icon={Brain} label="Status" value={chapter.status} />
-          </div>
-        </div>
-
-        <nav role="tablist" className="flex space-x-2 overflow-x-auto custom-scrollbar no-scrollbar-arrows pb-px">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => {
-                  dispatchInteractionSound("ui.tab");
-                  setActiveTab(tab.id);
-                }}
-                className={cn(
-                  "relative px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap rounded-t-lg",
-                  isActive ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground/80 hover:bg-surface-hover/50"
-                )}
+          <nav aria-label="Chapter sections" className="flex flex-wrap items-center justify-between gap-2 pb-3">
+            <label className="w-full sm:hidden">
+              <span className="sr-only">Chapter section</span>
+              <select value={activeTab} onChange={(event) => selectSection(event.target.value)}
+                className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm">
+                {tabs.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <div className="hidden min-w-0 flex-wrap gap-1 sm:flex">
+              {tabs.filter(({ id }) => PRIMARY_SECTIONS.has(id)).map(({ id, label }) => (
+                <button key={id} type="button" aria-pressed={activeTab === id} onClick={() => selectSection(id)}
+                  className="min-h-9 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground aria-pressed:bg-accent/15 aria-pressed:text-accent sm:px-3"
+                >{label}</button>
+              ))}
+            </div>
+            <label className="hidden max-w-full sm:block">
+              <span className="sr-only">More chapter sections</span>
+              <select
+                value={PRIMARY_SECTIONS.has(activeTab) ? "" : activeTab}
+                onChange={(event) => selectSection(event.target.value || "overview")}
+                className="min-h-9 max-w-full rounded-lg border border-border bg-card px-2 text-sm"
               >
-                {tab.label}
-                {isActive && (
-                  <motion.div
-                    layoutId="activeTabIndicator"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
+                <option value="">More sections</option>
+                {tabs.filter(({ id }) => !PRIMARY_SECTIONS.has(id)).map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+          </nav>
+        </div>
       </header>
 
-      {/* Main Content Area with Slide Animation */}
-      <div role="tabpanel" data-lenis-prevent className="flex-1 overflow-y-auto custom-scrollbar p-8 relative min-h-0">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, scale: 0.98, y: 5 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: -5 }}
-            transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
-            className="min-h-full"
-          >
-            {activeTab === "overview" && (
-              <OverviewTab chapter={chapter} subject={subject} onSelectTab={(tabId) => setActiveTab(tabId)} />
-            )}
+      <section key={activeTab} aria-label={sectionName} data-lenis-prevent className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
+          {activeTab === "overview" && (
+            <OverviewTab chapter={chapter} subject={subject} />
+          )}
 
-            {activeTab === "notes" && (
-              <div className="space-y-6">
-                {dataset ? <ChapterNotesViewer dataset={dataset} /> : <ChapterGuideTab slug={chapter.slug} mode="notes" />}
-                <section aria-label="Personal notes">
-                  <NotesTab chapter={chapter} subject={subject} />
-                </section>
-              </div>
-            )}
+          {activeTab === "notes" && (
+            <div className="space-y-6">
+              {dataset ? <ChapterNotesViewer dataset={dataset} /> : <ChapterGuideTab slug={chapter.slug} mode="notes" />}
+              <section aria-label="Personal notes">
+                <NotesTab chapter={chapter} subject={subject} />
+              </section>
+            </div>
+          )}
 
-            {activeTab === "formulas" && <FormulasTab chapter={chapter} subject={subject} />}
+          {activeTab === "formulas" && <FormulasTab chapter={chapter} subject={subject} />}
 
-            {activeTab === "derivations" && (
-              <div className="space-y-6">
-                {Boolean(dataset?.derivations.length) && dataset && <ChapterDerivationsViewer dataset={dataset} />}
-                <ChapterGuideTab slug={chapter.slug} mode="derivations" />
-              </div>
-            )}
+          {activeTab === "derivations" && (
+            <div className="space-y-6">
+              {Boolean(dataset?.derivations.length) && dataset && <ChapterDerivationsViewer dataset={dataset} />}
+              <ChapterGuideTab slug={chapter.slug} mode="derivations" />
+            </div>
+          )}
 
-            {activeTab === "graphs" && (
-              <div className="space-y-6">
-                <ChapterGuideTab slug={chapter.slug} mode="graphs" />
-                {Boolean(dataset?.graphs.length) && dataset && <ChapterGraphsViewer dataset={dataset} />}
-              </div>
-            )}
+          {activeTab === "graphs" && (
+            <div className="space-y-6">
+              <ChapterGuideTab slug={chapter.slug} mode="graphs" />
+              {Boolean(dataset?.graphs.length) && dataset && <ChapterGraphsViewer dataset={dataset} />}
+            </div>
+          )}
 
-            {activeTab === "revision" && (
-              <div className="space-y-6">
-                {dataset && <ChapterRevisionViewer dataset={dataset} />}
-                <ChapterGuideTab slug={chapter.slug} mode="revision" />
-              </div>
-            )}
+          {activeTab === "revision" && (
+            <div className="space-y-6">
+              {dataset && <ChapterRevisionViewer dataset={dataset} />}
+              <ChapterGuideTab slug={chapter.slug} mode="revision" />
+            </div>
+          )}
 
-            {activeTab === "practice" && <ChapterGuideTab slug={chapter.slug} mode="practice" />}
-            {activeTab === "flashcards" && <ChapterGuideTab slug={chapter.slug} mode="flashcards" />}
+          {activeTab === "practice" && <ChapterGuideTab slug={chapter.slug} mode="practice" />}
+          {activeTab === "flashcards" && <ChapterGuideTab slug={chapter.slug} mode="flashcards" />}
 
-            {activeTab === "pyqs" && <section className="app-panel app-panel-padding space-y-3">
-              <h2 className="app-section-title">Official past-paper sources</h2>
-              <p className="app-copy">Look for questions about {chapter.title} in the official exam papers.</p>
-              <ul className="space-y-2 text-sm text-accent">
-                <li><a className="underline" href="https://jeemain.nta.nic.in/">JEE Main official site</a></li>
-                <li><a className="underline" href="https://jeeadv.ac.in/archive.html">JEE Advanced paper archive</a></li>
-              </ul>
-            </section>}
+          {activeTab === "pyqs" && <section className="app-panel app-panel-padding space-y-3">
+            <h2 className="app-section-title">Official past-paper sources</h2>
+            <p className="app-copy">Look for questions about {chapter.title} in the official exam papers.</p>
+            <ul className="space-y-2 text-sm text-accent">
+              <li><a className="underline" href="https://jeemain.nta.nic.in/">JEE Main official site</a></li>
+              <li><a className="underline" href="https://jeeadv.ac.in/archive.html">JEE Advanced paper archive</a></li>
+            </ul>
+          </section>}
 
-            {activeTab === "ai" && <section className="app-panel app-panel-padding space-y-3">
-              <h2 className="app-section-title">AI Tutor for {chapter.title}</h2>
-              <p className="app-copy">Ask for a concept explanation or help with a problem from this chapter.</p>
-              <Button type="button" onClick={() => openWithPrompt("", { subject: subject.name, chapter: chapter.title })}>Open AI Tutor</Button>
-            </section>}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </div>
-  );
-}
-
-function StatBadge({ icon: Icon, label, value }: { icon: LucideIcon, label: string, value: string }) {
-  return (
-    <div className="flex items-center gap-3 p-3 rounded-xl border border-glass-border bg-surface hover:bg-surface-hover transition-colors">
-      <div className="p-2 rounded-lg bg-surface-hover text-muted-foreground">
-        <Icon className="w-4 h-4" />
-      </div>
-      <div className="flex flex-col">
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{label}</span>
-        <span className="text-sm font-medium">{value}</span>
-      </div>
-    </div>
+          {activeTab === "ai" && <section className="app-panel app-panel-padding space-y-3">
+            <h2 className="app-section-title">AI Tutor for {chapter.title}</h2>
+            <p className="app-copy">Ask for a concept explanation or help with a problem from this chapter.</p>
+            <Button type="button" onClick={() => openWithPrompt("", { subject: subject.name, chapter: chapter.title })}>Open AI Tutor</Button>
+          </section>}
+        </div>
+      </section>
+    </main>
   );
 }
 
