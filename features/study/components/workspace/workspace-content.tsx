@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils";
 import { OverviewTab } from "./overview-tab";
 import { FormulasTab } from "./formulas-tab";
 import { NotesTab } from "./notes-tab";
-import { WorkspaceEmptyState } from "./components/workspace-empty-state";
+import { ChapterGuideTab } from "./components/chapter-guide-tab";
+import { getChapterGuide } from "@/features/study/data/chapter-guide";
+import { useAiAssistant } from "@/features/ai-assistant/context/ai-assistant-context";
 import { 
   BookOpen, Calculator, Pencil, Sparkles, 
   TrendingUp, Clock, Target, Brain, LucideIcon, BookMarked, Play,
@@ -30,8 +32,9 @@ interface WorkspaceContentProps {
 }
 
 export function WorkspaceContent({ chapter, subject }: WorkspaceContentProps) {
-  console.log("[WorkspaceContent] Rendering WorkspaceContent for chapter:", chapter?.title);
   const [activeTab, setActiveTab] = useState("overview");
+  const { openWithPrompt } = useAiAssistant();
+  const guide = getChapterGuide(chapter.slug);
 
   const { startSession, endSession, isActive } = useStudySession();
 
@@ -48,16 +51,12 @@ export function WorkspaceContent({ chapter, subject }: WorkspaceContentProps) {
       { id: "formulas", label: "Formula Sheet", icon: Calculator },
     ];
 
-    if (dataset) {
-      if (dataset.derivations && dataset.derivations.length > 0) {
-        list.push({ id: "derivations", label: "Derivations", icon: GitFork });
-      }
-      if (dataset.graphs && dataset.graphs.length > 0) {
-        list.push({ id: "graphs", label: "Graphs", icon: LineChart });
-      }
-      if ((dataset.quickRevision && dataset.quickRevision.length > 0) || (dataset.commonMistakes && dataset.commonMistakes.length > 0)) {
-        list.push({ id: "revision", label: "Quick Revision", icon: Zap });
-      }
+    if (guide || dataset) {
+      list.push(
+        { id: "derivations", label: "Derivations", icon: GitFork },
+        { id: "graphs", label: "Graphs & Models", icon: LineChart },
+        { id: "revision", label: "Quick Revision", icon: Zap },
+      );
     }
 
     list.push(
@@ -68,9 +67,9 @@ export function WorkspaceContent({ chapter, subject }: WorkspaceContentProps) {
     );
 
     return list;
-  }, [dataset]);
+  }, [dataset, guide]);
 
-  const activeTabConfig = tabs.find(t => t.id === activeTab);
+
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-background">
@@ -88,7 +87,7 @@ export function WorkspaceContent({ chapter, subject }: WorkspaceContentProps) {
                   <>
                     <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
                     <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#78A9FF]/15 text-[#78A9FF] border border-[#78A9FF]/30 font-bold">
-                      Complete Knowledge Base
+                      Extended chapter guide
                     </span>
                   </>
                 )}
@@ -167,34 +166,54 @@ export function WorkspaceContent({ chapter, subject }: WorkspaceContentProps) {
             )}
 
             {activeTab === "notes" && (
-              dataset ? <ChapterNotesViewer dataset={dataset} /> : <NotesTab chapter={chapter} subject={subject} />
+              <div className="space-y-6">
+                {dataset ? <ChapterNotesViewer dataset={dataset} /> : <ChapterGuideTab slug={chapter.slug} mode="notes" />}
+                <section aria-label="Personal notes">
+                  <NotesTab chapter={chapter} subject={subject} />
+                </section>
+              </div>
             )}
 
-            {activeTab === "formulas" && (
-              <FormulasTab chapter={chapter} subject={subject} />
+            {activeTab === "formulas" && <FormulasTab chapter={chapter} subject={subject} />}
+
+            {activeTab === "derivations" && (
+              <div className="space-y-6">
+                {Boolean(dataset?.derivations.length) && dataset && <ChapterDerivationsViewer dataset={dataset} />}
+                <ChapterGuideTab slug={chapter.slug} mode="derivations" />
+              </div>
             )}
 
-            {activeTab === "derivations" && dataset && (
-              <ChapterDerivationsViewer dataset={dataset} />
+            {activeTab === "graphs" && (
+              <div className="space-y-6">
+                <ChapterGuideTab slug={chapter.slug} mode="graphs" />
+                {Boolean(dataset?.graphs.length) && dataset && <ChapterGraphsViewer dataset={dataset} />}
+              </div>
             )}
 
-            {activeTab === "graphs" && dataset && (
-              <ChapterGraphsViewer dataset={dataset} />
+            {activeTab === "revision" && (
+              <div className="space-y-6">
+                {dataset && <ChapterRevisionViewer dataset={dataset} />}
+                <ChapterGuideTab slug={chapter.slug} mode="revision" />
+              </div>
             )}
 
-            {activeTab === "revision" && dataset && (
-              <ChapterRevisionViewer dataset={dataset} />
-            )}
+            {activeTab === "practice" && <ChapterGuideTab slug={chapter.slug} mode="practice" />}
+            {activeTab === "flashcards" && <ChapterGuideTab slug={chapter.slug} mode="flashcards" />}
 
-            {activeTab !== "overview" && activeTab !== "notes" && activeTab !== "formulas" && 
-             activeTab !== "derivations" && activeTab !== "graphs" && activeTab !== "revision" && activeTabConfig && (
-              <WorkspaceEmptyState
-                icon={activeTabConfig.icon}
-                title={`${activeTabConfig.label} Content Incoming`}
-                description="This section is part of an upcoming sprint. The structural layout is complete, and the actual content will be populated here shortly."
-                actionLabel={`Generate ${activeTabConfig.label}`}
-              />
-            )}
+            {activeTab === "pyqs" && <section className="app-panel app-panel-padding space-y-3">
+              <h2 className="app-section-title">Official past-paper sources</h2>
+              <p className="app-copy">Look for questions about {chapter.title} in the official exam papers.</p>
+              <ul className="space-y-2 text-sm text-accent">
+                <li><a className="underline" href="https://jeemain.nta.nic.in/">JEE Main official site</a></li>
+                <li><a className="underline" href="https://jeeadv.ac.in/archive.html">JEE Advanced paper archive</a></li>
+              </ul>
+            </section>}
+
+            {activeTab === "ai" && <section className="app-panel app-panel-padding space-y-3">
+              <h2 className="app-section-title">AI Tutor for {chapter.title}</h2>
+              <p className="app-copy">Ask for a concept explanation or help with a problem from this chapter.</p>
+              <Button type="button" onClick={() => openWithPrompt("", { subject: subject.name, chapter: chapter.title })}>Open AI Tutor</Button>
+            </section>}
           </motion.div>
         </AnimatePresence>
       </div>

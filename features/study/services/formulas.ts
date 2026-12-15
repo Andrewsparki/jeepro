@@ -1,3 +1,4 @@
+import { getChapterReferenceFormulas } from "./chapter-reference";
 import { createClient } from "@/lib/supabase/client";
 
 export interface FormulaVariable {
@@ -155,14 +156,15 @@ import { getPhysicsChapterDataset, getDatasetFormulas } from "./physics-knowledg
 
 export async function getFormulasByChapter(chapterId: string, topicId?: string): Promise<Formula[]> {
   const customLocal = getLocalCustomFormulas(chapterId);
-  const dataset = getPhysicsChapterDataset(chapterId);
+  const slug = chapterId.replace(/^physics-/, "");
+  const dataset = getPhysicsChapterDataset(chapterId) ?? getPhysicsChapterDataset(slug);
   const datasetFormulas = dataset ? getDatasetFormulas(dataset, chapterId) : [];
 
   const officialLocal = DEFAULT_OFFICIAL_FORMULAS.filter(
     (f) => f.chapterId === chapterId || chapterId.includes(f.chapterId)
   );
 
-  let allFormulas: Formula[] = [...datasetFormulas, ...officialLocal, ...customLocal];
+  let allFormulas: Formula[] = [...datasetFormulas, ...getChapterReferenceFormulas(chapterId), ...officialLocal, ...customLocal];
 
   try {
     const supabase = createClient();
@@ -197,20 +199,22 @@ export async function getFormulasByChapter(chapterId: string, topicId?: string):
         createdAt: typeof row.created_at === "string" ? row.created_at : new Date().toISOString(),
       }));
 
-      // Combine DB formulas with default fallback if DB has non-overlapping items
-      const existingIds = new Set(mapped.map((f) => f.id));
-      const extraDefaults = officialLocal.filter((f) => !existingIds.has(f.id));
-      allFormulas = [...mapped, ...extraDefaults];
+      const existingIds = new Set(mapped.map(({ id }) => id));
+      allFormulas = [...mapped, ...allFormulas.filter(({ id }) => !existingIds.has(id))];
     }
   } catch (err) {
     console.warn("[getFormulasByChapter] DB query failed, using fallback:", err);
   }
 
-  if (topicId) {
-    return allFormulas.filter((f) => !f.topicId || f.topicId === topicId);
-  }
-
-  return allFormulas;
+  const seen = new Set<string>();
+  return allFormulas.filter((formula) => {
+    if (topicId && formula.topicId && formula.topicId !== topicId) return false;
+    if (!formula.isOfficial) return true;
+    const key = formula.formula.replace(/\s+/g, "");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export async function searchFormulas(

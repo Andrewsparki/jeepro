@@ -55,6 +55,7 @@ c:\jee-pro\
 | **`features/auth/`** | Auth state listener, session initialization, sign-in/sign-up forms | `components/auth-provider.tsx`, `components/auth-form.tsx` |
 | **`features/dashboard/`** | Aspirant dashboard metrics, widgets, daily progress | `components/dashboard-content.tsx`, `context/dashboard-data-context.tsx` |
 | **`features/study/`** | Core study workspace, chapter checklist, formulas, derivations | `components/workspace/*`, `services/progress.ts`, `services/study-session.ts` |
+| **`features/study/data/`** | Introductory guides for all 61 JEE chapters, selected derivations and extended Physics datasets | `chapter-guide.ts`, `chapter-derivations.ts`, `services/chapter-reference.ts` |
 | **`features/syllabus/`** | 90-chapter syllabus taxonomy, subject trees, chapter pages | `components/subject-detail-view.tsx`, `services/syllabus.ts` |
 | **`features/focus/`** | Deep Work Chamber, countdown timer, PiP mode, ambient audio | `components/focus-chamber.tsx`, `hooks/use-pip-timer.ts`, `store/focus-store.ts` |
 | **`features/analytics/`** | Product intelligence, active engagement tracking, conversion funnels, cohort retention, error telemetry | `services/server-analytics.service.ts`, `services/telemetry.service.ts`, `components/analytics-tracker.tsx` |
