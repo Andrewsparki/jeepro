@@ -1,9 +1,16 @@
+import { persistStudySession } from "./session-persistence";
 import { createClient } from "@/lib/supabase/client";
 import { StudySession, ResumeState, ActivityType } from "../models/study-session";
 import { calculateSessionXP } from "@/features/progress/config/xp-config";
 import { getChapterUuid, getTopicUuid, getSubjectUuid } from "@/features/syllabus/services/mapping.service";
 import { getTodayMissions } from "@/features/daily-missions/services/missions.service";
 import { NotificationService } from "@/features/notifications/services/notification.service";
+
+export class StudySessionSaveError extends Error {
+  constructor(readonly queued: boolean, cause: unknown) {
+    super(queued ? "Study session queued for sync." : "Study session couldn’t be saved.", { cause });
+  }
+}
 
 export class SessionService {
   private static OFFLINE_QUEUE_KEY = "jee_pro_pending_sessions";
@@ -40,7 +47,8 @@ export class SessionService {
     activityType?: ActivityType;
     completionPercentage?: number;
   }, expectedUserId?: string): Promise<void> {
-    const xpEarned = calculateSessionXP(sessionData.durationSeconds, sessionData.activityType);
+    const activityType = sessionData.activityType ?? (sessionData.chapterId ? "Study Guide" : undefined);
+    const xpEarned = calculateSessionXP(sessionData.durationSeconds, activityType);
 
     console.info('[SessionService] Attempting to end session transactionally', {
       duration: sessionData.durationSeconds,
@@ -90,31 +98,10 @@ export class SessionService {
         chapter_id: validChapterId,
         topic_id: validTopicId,
         xp_earned: xpEarned,
-        activity_type: sessionData.activityType || "deep_work",
+        activity_type: activityType ?? "deep_work",
       };
 
-      const { error: rpcError } = await supabase.rpc("end_study_session_transaction", {
-        p_user_id: sessionRecord.user_id,
-        p_duration_seconds: sessionRecord.duration_seconds,
-        p_started_at: sessionRecord.started_at,
-        p_ended_at: sessionRecord.ended_at,
-        p_chapter_id: sessionRecord.chapter_id,
-        p_topic_id: sessionRecord.topic_id,
-        p_xp_earned: sessionRecord.xp_earned,
-        p_activity_type: sessionRecord.activity_type,
-      });
-
-      if (rpcError) {
-        if (rpcError.code !== "PGRST202" && rpcError.code !== "42883") throw rpcError;
-        const { data: existing, error: lookupError } = await supabase.from("study_sessions")
-          .select("id").eq("user_id", user.id).eq("started_at", sessionRecord.started_at)
-          .eq("duration_seconds", sessionRecord.duration_seconds).limit(1).maybeSingle();
-        if (lookupError) throw lookupError;
-        if (!existing) {
-          const { error: insertError } = await supabase.from("study_sessions").insert(sessionRecord);
-          if (insertError) throw insertError;
-        }
-      }
+      await persistStudySession(supabase, sessionRecord);
 
       try {
         await getTodayMissions(user.id);
@@ -150,8 +137,8 @@ export class SessionService {
     } catch (error: unknown) {
       const errorMsg = error instanceof Error ? error.message : (error as { details?: string })?.details || String(error);
       console.error('[SessionService] Backend sync failed:', errorMsg);
-      if (sessionOwner) this.queueSessionForSync(sessionOwner, sessionData);
-      throw error; // Re-throw so caller can toast error
+      const queued = Boolean(sessionOwner && this.queueSessionForSync(sessionOwner, sessionData));
+      throw new StudySessionSaveError(queued, error);
     }
   }
 
@@ -161,8 +148,10 @@ export class SessionService {
       const queue = this.readSessionQueue(key);
       const alreadyQueued = queue.some((item) => this.sameSession(item, session));
       if (!alreadyQueued) localStorage.setItem(key, JSON.stringify([...queue, session]));
+      return true;
     } catch (error) {
       console.error("[SessionService] Could not save the pending session locally", error);
+      return false;
     }
   }
 
@@ -191,8 +180,14 @@ export class SessionService {
       if (!user) return false;
 
       const key = `${this.OFFLINE_QUEUE_KEY}:${user.id}`;
+      let allSynced = true;
       for (const session of this.readSessionQueue(key)) {
-        await this.endSession(session, user.id);
+        try {
+          await this.endSession(session, user.id);
+        } catch {
+          allSynced = false;
+          continue;
+        }
         const remaining = this.readSessionQueue(key).filter((item) => !this.sameSession(item, session));
         if (remaining.length === 0) {
           localStorage.removeItem(key);
@@ -200,7 +195,7 @@ export class SessionService {
           localStorage.setItem(key, JSON.stringify(remaining));
         }
       }
-      return true;
+      return allSynced;
     } catch (error) {
       console.error("[SessionService] Pending sessions could not be synchronized", error);
       return false;

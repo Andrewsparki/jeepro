@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode, useRef } from "react";
 import { ActivityType } from "@/features/progress/config/xp-config";
-import { SessionService } from "@/features/study-engine/services/session.service";
+import { SessionService, StudySessionSaveError } from "@/features/study-engine/services/session.service";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { toast } from "sonner";
 import { useSettings } from "@/providers/settings-provider";
@@ -46,8 +46,13 @@ export function StudySessionProvider({ children }: { children: ReactNode }) {
     if (!userId) return;
     const sync = () => { void SessionService.syncOfflineSessions(); };
     sync();
+    const onVisible = () => { if (document.visibilityState === "visible") sync(); };
     window.addEventListener("online", sync);
-    return () => window.removeEventListener("online", sync);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("online", sync);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [userId]);
 
   const triggerRefresh = useCallback(() => setRefreshKey(prev => prev + 1), []);
@@ -132,10 +137,14 @@ export function StudySessionProvider({ children }: { children: ReactNode }) {
             completionPercentage,
           }, currentSession.owner);
           toast.success("Study session saved successfully!");
-        } catch {
-          toast.warning("Network issue: Session saved offline", {
-            description: "We'll sync it automatically when you reconnect.",
-          });
+        } catch (error) {
+          if (error instanceof StudySessionSaveError && error.queued) {
+            toast.warning("Session saved on this device", {
+              description: "History and XP update after it syncs. Retry from Settings → Privacy & Data.",
+            });
+          } else {
+            toast.error("Couldn’t save the study session.");
+          }
         }
 
         void trackEvent("study_complete", "/study", {
