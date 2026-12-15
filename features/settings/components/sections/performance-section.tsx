@@ -66,6 +66,7 @@ export function PerformanceSection() {
     particles,
     ambientLighting,
     pageTransitions,
+    routeMotionStyle,
     animatedStats,
     smoothScroll,
     heavyBlur,
@@ -83,7 +84,7 @@ export function PerformanceSection() {
     setPreset(p);
   };
 
-  const handleToggle = (key: keyof PerformanceSettings, value: boolean) => {
+  const handleToggle = (key: Exclude<keyof PerformanceSettings, "routeMotionStyle">, value: boolean) => {
     dispatchInteractionSound(value ? "ui.toggleOn" : "ui.toggleOff");
     updateSetting(key, value);
   };
@@ -243,21 +244,30 @@ export function PerformanceSection() {
 
       {/* ── 3. Motion & Transitions ───────────────────────────────────────── */}
       <GlassSection
-        title="Motion & Transitions"
+        title="Motion & Navigation"
         icon={Film}
-        badge="Animations"
-        description="Controls layout reveals, spring mathematics, and component transition states."
+        description="Choose how the workspace opens and how pages appear. System reduced motion takes priority."
       >
         <SettingRow
-          title="Page Entrance Animations"
-          description="Staggered entrance sequences, coordinate reveals, and scroll-triggered motion when loading routes."
+          title="Page transitions"
+          description="Choose a quick fade, a short rise, or instant page changes."
           icon={Film}
         >
-          <PremiumSwitch
-            checked={pageTransitions}
-            onChange={(checked) => handleToggle("pageTransitions", checked)}
-            ariaLabel="Toggle page entrance animations"
-          />
+          <fieldset className="flex flex-wrap gap-1 rounded-lg border border-border p-1">
+            <legend className="sr-only">Page transition style</legend>
+            {(["off", "fade", "lift"] as const).map((style) => (
+              <label key={style} className="cursor-pointer">
+                <input type="radio" name="route-motion" className="peer sr-only"
+                  checked={(pageTransitions ? routeMotionStyle : "off") === style}
+                  onChange={() => {
+                    if (style !== "off") updateSetting("routeMotionStyle", style);
+                    handleToggle("pageTransitions", style !== "off");
+                  }}
+                />
+                <span className="block rounded-md px-3 py-2 text-sm capitalize text-muted-foreground peer-checked:bg-accent/15 peer-checked:text-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent">{style === "lift" ? "Rise" : style}</span>
+              </label>
+            ))}
+          </fieldset>
         </SettingRow>
 
         <SettingRow
@@ -285,8 +295,8 @@ export function PerformanceSection() {
         </SettingRow>
 
         <SettingRow
-          title="Animated Loading Screen"
-          description="Animated SVG logo paths and breathing pulses during initial workspace boot."
+          title="Workspace opening indicator"
+          description="Show a small indicator if opening the workspace takes a moment."
           icon={MonitorPlay}
         >
           <PremiumSwitch

@@ -81,6 +81,7 @@ export default function FocusPage() {
 
     try {
       await SessionService.endSession({
+        activityType: "Focus",
         durationSeconds: exactDuration,
         startedAt: startedAt.toISOString(),
         endedAt: endedAt.toISOString(),

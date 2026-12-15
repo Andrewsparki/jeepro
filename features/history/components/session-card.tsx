@@ -1,5 +1,6 @@
 "use client";
 
+import { getSessionActivityLabel } from "@/features/study-engine/models/session-label";
 import { useState } from "react";
 import { StudySession } from "@/features/study/services/progress";
 import { calculateSessionXP, ActivityType } from "@/features/progress/config/xp-config";
@@ -68,11 +69,11 @@ export function SessionCard({
   const durationMins = Math.floor(session.duration_seconds / 60);
   const durationSecs = session.duration_seconds % 60;
   
-  const activityType = session.activity_type || "Open Study";
+  const activityType = getSessionActivityLabel(session);
   const xpEarned = typeof session.xp_earned === 'number' 
     ? session.xp_earned 
     : calculateSessionXP(session.duration_seconds, session.activity_type as ActivityType | undefined);
-  const completionPercent = session.completion_percentage || 100; // Mock fallback
+  const completionPercent = session.completion_percentage ?? null;
 
   return (
     <ContextMenuTarget
@@ -121,7 +122,7 @@ export function SessionCard({
               {chapterTitle}
             </motion.h4>
             <motion.p layout="position" className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1"><BookOpen className="w-3 h-3" /> {subjectName}</span>
+              <span className="inline-flex items-center gap-1"><BookOpen className="w-3 h-3" /> {session.chapter_id ? subjectName : "No chapter linked"}</span>
               <span>•</span>
               <span className="inline-flex items-center gap-1"><CalendarDays className="w-3 h-3" /> {format(date, "MMM d, yyyy")}</span>
             </motion.p>
@@ -175,7 +176,7 @@ interface SessionDetailsSheetProps {
   durationSecs: number;
   xpEarned: number;
   activityType: string;
-  completionPercent: number;
+  completionPercent: number | null;
 }
 
 function SessionDetailsSheet({
@@ -254,8 +255,7 @@ function SessionDetailsSheet({
                 </div>
               </motion.div>
 
-              {/* Completion Progress */}
-              <motion.div variants={itemVariants} className="p-5 rounded-2xl glass border border-border/50 flex flex-col gap-4">
+              {completionPercent !== null && <motion.div variants={itemVariants} className="p-5 rounded-2xl glass border border-border/50 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-green-500">
                     <CheckCircle2 className="w-5 h-5" />
@@ -271,7 +271,7 @@ function SessionDetailsSheet({
                     className="h-full bg-gradient-to-r from-emerald-500 to-green-400 rounded-full" 
                   />
                 </div>
-              </motion.div>
+              </motion.div>}
 
               {/* Session Timeline Track */}
               <div className="relative pl-6 border-l-2 border-border/60 ml-3 space-y-6 pt-2">

@@ -204,6 +204,7 @@ export const useFocusStore = create<FocusState>()(
                 ? new Date(state.initialStartTime)
                 : new Date(endedAt.getTime() - exactStudyDuration * 1000);
               SessionService.endSession({
+                activityType: "Focus",
                 durationSeconds: exactStudyDuration,
                 startedAt: startedAt.toISOString(),
                 endedAt: endedAt.toISOString(),
@@ -239,6 +240,7 @@ export const useFocusStore = create<FocusState>()(
               ? new Date(state.initialStartTime)
               : new Date(endedAt.getTime() - exactStudyDuration * 1000);
             SessionService.endSession({
+              activityType: "Focus",
               durationSeconds: exactStudyDuration,
               startedAt: startedAt.toISOString(),
               endedAt: endedAt.toISOString(),

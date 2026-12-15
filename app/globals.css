@@ -1604,3 +1604,53 @@ html[data-disable-hover="true"] [class*="hover:scale-"]:hover {
     will-change: auto !important;
   }
 }
+/* Route shells are visible immediately. The entrance only eases the first paint. */
+:root[data-route-motion="fade"] .page-transition {
+  animation: workspace-route-fade 170ms ease-out both;
+}
+
+:root[data-route-motion="lift"] .page-transition {
+  animation: workspace-route-lift 230ms cubic-bezier(.2, .75, .25, 1);
+}
+
+.workspace-boot-status {
+  animation: workspace-route-fade 140ms ease-out both;
+}
+
+@keyframes workspace-route-fade {
+  from { opacity: .78; }
+  to { opacity: 1; }
+}
+
+@keyframes workspace-route-lift {
+  from { opacity: .78; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .page-transition,
+  :root .workspace-boot-status {
+    animation: none !important;
+  }
+}
+
+.dashboard-mastery::-webkit-progress-bar { background: var(--muted); }
+.dashboard-mastery::-webkit-progress-value { background: var(--accent); border-radius: 9999px; }
+.dashboard-mastery::-moz-progress-bar { background: var(--accent); border-radius: 9999px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-opening-motion="on"] .workspace-loading-dot {
+    animation: workspace-route-fade 600ms ease-in-out infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-route-motion="fade"], [data-route-motion="lift"]) .workspace-navigation-line {
+    animation: workspace-navigation 900ms cubic-bezier(.4, 0, .6, 1) infinite;
+  }
+}
+
+@keyframes workspace-navigation {
+  from { translate: -100% 0; }
+  to { translate: 350% 0; }
+}

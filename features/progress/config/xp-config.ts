@@ -35,7 +35,7 @@ export const XP_CONFIG = {
   }
 };
 
-export type ActivityType = "Study Guide" | "Formula Sheet" | "Practice" | "PYQs" | "Flashcards" | "AI Tutor" | "Revision" | "Mock Test" | "Planner";
+export type ActivityType = "Study Guide" | "Formula Sheet" | "Practice" | "PYQs" | "Flashcards" | "AI Tutor" | "Revision" | "Mock Test" | "Planner" | "Focus";
 
 export function getXPForActivity(activity?: ActivityType | null): number {
   if (!activity) return 0;

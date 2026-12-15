@@ -17,6 +17,7 @@ export interface PerformanceSettings {
   particles: boolean;
   ambientLighting: boolean;
   pageTransitions: boolean;
+  routeMotionStyle: "fade" | "lift";
   animatedStats: boolean;
   smoothScroll: boolean;
   heavyBlur: boolean;
@@ -30,6 +31,7 @@ export const PRESET_CONFIGS: Record<Exclude<PerformancePreset, "custom">, Perfor
     particles: false,
     ambientLighting: false,
     pageTransitions: false,
+    routeMotionStyle: "fade",
     animatedStats: false,
     smoothScroll: false,
     heavyBlur: false,
@@ -41,6 +43,7 @@ export const PRESET_CONFIGS: Record<Exclude<PerformancePreset, "custom">, Perfor
     particles: false,
     ambientLighting: true,
     pageTransitions: true,
+    routeMotionStyle: "fade",
     animatedStats: true,
     smoothScroll: true,
     heavyBlur: false,
@@ -52,6 +55,7 @@ export const PRESET_CONFIGS: Record<Exclude<PerformancePreset, "custom">, Perfor
     particles: true,
     ambientLighting: true,
     pageTransitions: true,
+    routeMotionStyle: "lift",
     animatedStats: true,
     smoothScroll: true,
     heavyBlur: true,
@@ -78,7 +82,7 @@ interface PerformanceContextType extends PerformanceSettings {
   isReducedMotion: boolean;
   setPreset: (preset: Exclude<PerformancePreset, "custom">) => void;
   setMode: (mode: PerformanceMode) => void;
-  updateSetting: <K extends keyof PerformanceSettings>(key: K, value: boolean) => void;
+  updateSetting: <K extends keyof PerformanceSettings>(key: K, value: PerformanceSettings[K]) => void;
   resetToPreset: (preset: Exclude<PerformancePreset, "custom">) => void;
 
   // Backwards compatible flags
@@ -131,7 +135,10 @@ export function PerformanceProvider({ children }: { children: React.ReactNode })
         const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
         if (stored) {
           const parsed = JSON.parse(stored);
-          setSettings((prev) => ({ ...prev, ...parsed }));
+          const routeMotionStyle = parsed.routeMotionStyle === "fade" || parsed.routeMotionStyle === "lift"
+            ? parsed.routeMotionStyle
+            : parsed.heavyBlur === false ? "fade" : "lift";
+          setSettings((prev) => ({ ...prev, ...parsed, routeMotionStyle }));
           return;
         }
         const legacyMode = localStorage.getItem(LEGACY_MODE_STORAGE_KEY);
@@ -178,7 +185,7 @@ export function PerformanceProvider({ children }: { children: React.ReactNode })
     setPreset(targetPreset);
   }, [setPreset]);
 
-  const updateSetting = useCallback(<K extends keyof PerformanceSettings>(key: K, value: boolean) => {
+  const updateSetting = useCallback(<K extends keyof PerformanceSettings>(key: K, value: PerformanceSettings[K]) => {
     setSettings((prev) => {
       const next = { ...prev, [key]: value };
       persistSettings(next);
@@ -199,7 +206,9 @@ export function PerformanceProvider({ children }: { children: React.ReactNode })
     root.dataset.disableShadows = String(!settings.heavyBlur);
     root.dataset.disableHover = String(!settings.microInteractions);
     root.dataset.disableParticles = String(!settings.particles);
-  }, [preset, settings]);
+    root.dataset.openingMotion = settings.loadingScreenAnimations && !isReducedMotion ? "on" : "off";
+    root.dataset.routeMotion = !settings.pageTransitions || isReducedMotion ? "off" : settings.routeMotionStyle;
+  }, [preset, settings, isReducedMotion]);
 
   const contextValue = useMemo<PerformanceContextType>(
     () => ({

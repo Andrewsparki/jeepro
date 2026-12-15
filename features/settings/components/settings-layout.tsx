@@ -30,7 +30,7 @@ type Category = {
 const categories: Category[] = [
   { id: "account", label: "Account", description: "Profile and exam target", keywords: "name email avatar birthday sign out password", icon: User, tone: "text-sky-300 bg-sky-400/10", Section: ProfileSection },
   { id: "appearance", label: "Appearance", description: "Themes and display", keywords: "theme dark light layout viewport", icon: Palette, tone: "text-violet-300 bg-violet-400/10", Section: AppearanceSection },
-  { id: "performance", label: "Performance", description: "Motion and effects", keywords: "animations reduced motion presets graphics battery slow", icon: Zap, tone: "text-amber-300 bg-amber-400/10", Section: PerformanceSection },
+  { id: "performance", label: "Performance & Motion", description: "Navigation, opening and effects", keywords: "animations reduced motion presets graphics battery slow", icon: Zap, tone: "text-amber-300 bg-amber-400/10", Section: PerformanceSection },
   { id: "study", label: "Study & Focus", description: "Focus preferences", keywords: "timer pomodoro sync breaks", icon: BookOpen, tone: "text-emerald-300 bg-emerald-400/10", Section: StudyExperienceSection },
   { id: "notifications", label: "Sound & Alerts", description: "Volume and notifications", keywords: "mute audio sounds toast", icon: Volume2, tone: "text-pink-300 bg-pink-400/10", Section: SoundNotificationSection },
   { id: "privacy", label: "Privacy & Data", description: "Cookies, export and reset", keywords: "analytics personalization consent backup delete progress", icon: ShieldCheck, tone: "text-teal-300 bg-teal-400/10", Section: PrivacySection },
@@ -100,7 +100,7 @@ export function SettingsLayout() {
             <p className="text-sm text-muted-foreground">{current.description}</p>
           </div>
         </header>
-        <Section key={current.id} />
+        <div key={current.id} className="page-transition"><Section /></div>
       </section>
     </div>
   );

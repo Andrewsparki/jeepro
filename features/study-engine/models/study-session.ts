@@ -1,13 +1,5 @@
-export type ActivityType = 
-  | 'Study Guide' 
-  | 'Formula Sheet' 
-  | 'Practice' 
-  | 'PYQs' 
-  | 'Flashcards' 
-  | 'AI Tutor' 
-  | 'Revision' 
-  | 'Mock Test' 
-  | 'Planner';
+import type { ActivityType } from "@/features/progress/config/xp-config";
+export type { ActivityType } from "@/features/progress/config/xp-config";
 
 export interface StudySession {
   id: string;

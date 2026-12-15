@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Atom, BookOpen, CalendarDays, Clock, Flame, FlaskConical, FunctionSquare, Target, Timer, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Atom, BookOpen, CalendarDays, Clock, Flame, FlaskConical, FunctionSquare, SlidersHorizontal, Target, Trophy } from "lucide-react";
 import { DashboardShell } from "./dashboard-shell";
 import { DashboardHero } from "./dashboard-hero";
 import { TodaysTimeline } from "./todays-timeline";
@@ -13,6 +13,7 @@ import { LevelUpToast } from "@/features/gamification/components/level-up-toast"
 import { MilestoneCelebration } from "@/features/gamification/components/milestone-celebration";
 import { DailyMissionsCard } from "@/features/daily-missions/components/daily-missions-card";
 import { useDashboardData, type CompleteDashboardMetrics } from "@/features/dashboard/context/dashboard-data-context";
+import { getSessionActivityLabel } from "@/features/study-engine/models/session-label";
 import { usePerformance } from "@/lib/performance-context";
 
 const WeeklyProgress = dynamic(() => import("./weekly-progress").then((module) => module.WeeklyProgress), {
@@ -31,16 +32,15 @@ const subjectIcons = {
 } as const;
 
 const shortcuts = [
-  { title: "Focus timer", href: "/dashboard/focus", icon: Timer },
   { title: "JEE practice", href: "/dashboard/tests", icon: Target },
   { title: "Boards practice", href: "/dashboard/boards", icon: BookOpen },
-  { title: "Study history", href: "/dashboard/history", icon: Clock },
+  { title: "Analytics", href: "/dashboard/analytics", icon: Clock },
 ];
 
 export function DashboardContent({ initialMetrics }: { initialMetrics?: CompleteDashboardMetrics | null }) {
   const dashboard = useDashboardData();
   const { profile, user } = useAuth();
-  const { pageTransitions } = usePerformance();
+  const { animatedStats, isReducedMotion } = usePerformance();
   const critical = dashboard.criticalMetrics ?? initialMetrics;
   const secondary = dashboard.secondaryMetrics ?? initialMetrics;
 
@@ -64,6 +64,10 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
   }
 
   const firstName = (profile?.full_name?.trim() || user?.email?.split("@")[0] || "Student").split(/\s+/)[0];
+  const activeChapter = critical.lastActiveChapter;
+  const activeSubject = critical.syllabus.find(({ slug }) => slug === activeChapter?.subjectSlug);
+  const completion = activeSubject?.chapters.find(({ slug }) => slug === activeChapter?.chapterSlug)?.completionPercentage;
+  const recent = critical.study_sessions.slice(0, 4);
   const stats = [
     { title: "Study time today", value: critical.todayStudyTimeFormatted, icon: Clock },
     { title: "Topics mastered", value: critical.masteredTopics, icon: Target },
@@ -78,36 +82,38 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
         <MilestoneCelebration streakDays={critical.currentStreak} />
       </>}
       <div className="@container mx-auto max-w-7xl space-y-5 pb-8">
-        <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
-          <DashboardHero userName={firstName} lastActiveChapter={critical.lastActiveChapter} />
-          <dl className="grid grid-cols-2 divide-border border-t border-border bg-surface @min-[40rem]:grid-cols-4">
-            {stats.map(({ title, value, icon: Icon }, index) => (
-              <div key={title} className={[
-                "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-3 py-4 sm:px-5",
-                index % 2 === 1 ? "border-l border-border" : "",
-                index === 2 ? "@min-[40rem]:border-l @min-[40rem]:border-border" : "",
-                index >= 2 ? "border-t border-border @min-[40rem]:border-t-0" : "",
-              ].join(" ")}>
-                <Icon aria-hidden className="size-4 text-accent" />
-                <dt className="text-xs text-muted-foreground">{title}</dt>
-                <dd className="col-start-2 text-xl font-semibold tabular-nums sm:text-2xl">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <nav aria-label="Study shortcuts" className="grid grid-cols-2 gap-2 @min-[40rem]:grid-cols-4">
-          {shortcuts.map(({ title, href, icon: Icon }) => (
-            <Link key={href} href={href} className="group flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium hover:border-accent/50 hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-accent sm:px-4">
-              <Icon aria-hidden className="size-4 shrink-0 text-accent" />
-              <span className="grow">{title}</span>
-              <ArrowUpRight aria-hidden className="hidden size-4 shrink-0 text-muted-foreground group-hover:text-accent sm:block" />
-            </Link>
-          ))}
-        </nav>
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl">Welcome, {firstName}.</h1>
+          <Link href="/dashboard/settings?tab=performance#settings-panel" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-muted-foreground hover:border-accent/50 hover:text-foreground">
+            <SlidersHorizontal aria-hidden className="size-4" /> Motion settings
+          </Link>
+        </header>
 
         <div className={columns}>
           <div className="min-w-0 space-y-5">
+            <DashboardHero lastActiveChapter={activeChapter} completion={completion} />
+
+            <dl className="grid grid-cols-2 gap-2 @min-[42rem]:grid-cols-4">
+              {stats.map(({ title, value, icon: Icon }) => (
+                <div key={title} className="min-w-0 rounded-xl border border-border bg-surface px-3 py-3">
+                  <dt className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <Icon aria-hidden className="size-4 shrink-0 text-accent" />
+                    {title}
+                  </dt>
+                  <dd className="mt-2 whitespace-normal text-xl font-semibold tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <nav aria-label="Study shortcuts" className="flex flex-wrap gap-2">
+              {shortcuts.map(({ title, href, icon: Icon }) => (
+                <Link key={href} href={href} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-medium hover:border-accent/50 hover:bg-accent/5">
+                  <Icon aria-hidden className="size-4 text-accent" /> {title}
+                  <ArrowUpRight aria-hidden className="size-3.5 text-muted-foreground" />
+                </Link>
+              ))}
+            </nav>
+
             <section aria-labelledby="subjects-heading" className={panel}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 id="subjects-heading" className="text-lg font-semibold sm:text-xl">Subject progress</h2>
@@ -136,13 +142,32 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
             </section>
 
             <section aria-label="Weekly progress" className={panel} data-context-target="dashboard-widget" data-context-id="weekly-progress">
-              <WeeklyProgress hoursCompleted={critical.weeklyStudyHours} sessions={critical.study_sessions} animate={pageTransitions} />
+              <WeeklyProgress hoursCompleted={critical.weeklyStudyHours} sessions={critical.study_sessions} animate={animatedStats && !isReducedMotion} />
             </section>
 
-            {secondary && <section aria-labelledby="milestones-heading" className={panel}>
-              <h2 id="milestones-heading" className="mb-4 text-lg font-semibold sm:text-xl">Milestones</h2>
-              <JourneyTracker xpDetails={secondary.xpDetails} achievements={secondary.achievements} />
-            </section>}
+            <section aria-labelledby="recent-heading" className={panel}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 id="recent-heading" className="text-lg font-semibold sm:text-xl">Recent sessions</h2>
+                <Link href="/dashboard/history" className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">Study history <ArrowRight aria-hidden className="size-4" /></Link>
+              </div>
+              {recent.length ? (
+                <ul className="divide-y divide-border">
+                  {recent.map((session) => {
+                    const label = getSessionActivityLabel(session);
+                    const subject = critical.syllabus.find(({ id }) => id === session.subject_id);
+                    const chapter = subject?.chapters.find(({ id }) => id === session.chapter_id);
+                    const seconds = session.duration_seconds;
+                    return <li key={session.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                      <div className="min-w-0">
+                        <span className="block break-words font-medium">{chapter?.title ?? label}</span>
+                        {chapter && <span className="text-xs text-muted-foreground">{label}</span>}
+                      </div>
+                      <span className="shrink-0 tabular-nums text-muted-foreground">{Math.floor(seconds / 60)}m {seconds % 60}s</span>
+                    </li>;
+                  })}
+                </ul>
+              ) : <p className="text-sm text-muted-foreground">Your saved study sessions will appear here.</p>}
+            </section>
           </div>
 
           <div className="min-w-0 space-y-5">
@@ -157,6 +182,10 @@ export function DashboardContent({ initialMetrics }: { initialMetrics?: Complete
             </section>
             <DailyMissionsCard missions={secondary?.dailyMissions} isLoading={!secondary && !dashboard.loadError} />
             {user && <StudyCoach key={user.id} userId={user.id} critical={critical} secondary={secondary ?? null} />}
+            {secondary && <section aria-labelledby="milestones-heading" className={panel}>
+              <h2 id="milestones-heading" className="mb-4 text-lg font-semibold sm:text-xl">Milestones</h2>
+              <JourneyTracker xpDetails={secondary.xpDetails} achievements={secondary.achievements} />
+            </section>}
           </div>
         </div>
       </div>

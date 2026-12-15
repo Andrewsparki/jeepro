@@ -116,7 +116,6 @@ Mounted in [`providers/index.tsx`](file:///c:/jee-pro/providers/index.tsx) at th
 <ThemeProvider>              {/* Global Theme System: obsidian, cyberpunk, midnight, neon-arena, minimal-wave */}
   <SettingsProvider>         {/* User preferences & Web Audio sound effects */}
     <PerformanceProvider>    {/* Performance modes: premium, balanced, battery-saver */}
-      <AppBootSequenceProvider>
         <AuthProvider>       {/* Supabase user session, profile, and auth listener */}
           <BirthdayModeProvider>
             <BirthdayCheckGuard />
@@ -137,13 +136,14 @@ Mounted in [`providers/index.tsx`](file:///c:/jee-pro/providers/index.tsx) at th
             </LightingProvider>
           </BirthdayModeProvider>
         </AuthProvider>
-      </AppBootSequenceProvider>
     </PerformanceProvider>
   </SettingsProvider>
 </ThemeProvider>
 ```
 
 ---
+
+Dashboard route entrances use the Off, Fade, or Rise preference in Settings → Performance & Motion. The opening indicator appears only while workspace authentication is pending and respects reduced motion.
 
 ## 6. Development & Validation Commands
 

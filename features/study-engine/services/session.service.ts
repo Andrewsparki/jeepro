@@ -98,7 +98,7 @@ export class SessionService {
         chapter_id: validChapterId,
         topic_id: validTopicId,
         xp_earned: xpEarned,
-        activity_type: activityType ?? "deep_work",
+        activity_type: activityType ?? "open_study",
       };
 
       await persistStudySession(supabase, sessionRecord);

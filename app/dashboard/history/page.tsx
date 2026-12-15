@@ -9,6 +9,7 @@ import { calculateSessionXP, ActivityType } from "@/features/progress/config/xp-
 import { isToday, isThisWeek, isThisMonth } from "date-fns";
 import { Calendar } from "lucide-react";
 import { HistoryToolbar, SortOption } from "@/features/history/components/history-toolbar";
+import { getSessionActivityLabel } from "@/features/study-engine/models/session-label";
 import { SessionCard } from "@/features/history/components/session-card";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDialog } from "@/providers/dialog-provider";
@@ -127,13 +128,14 @@ export default function HistoryPage() {
     return "Unknown Subject";
   }, [syllabus]);
   
-  const getChapterTitle = useCallback((chapterId?: string | null) => {
-    if (!chapterId) return "Open Study";
+  const getSessionTitle = useCallback((session: StudySession) => {
+    const chapterId = session.chapter_id;
+    if (!chapterId) return getSessionActivityLabel(session);
     for (const sub of syllabus) {
       const chap = sub.chapters.find(c => c.id === chapterId);
       if (chap) return chap.title;
     }
-    return "Unknown Chapter";
+    return getSessionActivityLabel(session);
   }, [syllabus]);
 
   // Filter and Sort Logic
@@ -145,8 +147,8 @@ export default function HistoryPage() {
       const query = searchQuery.toLowerCase();
       result = result.filter(s => {
         const sub = getSubjectName(s.chapter_id).toLowerCase();
-        const chap = getChapterTitle(s.chapter_id).toLowerCase();
-        const activity = (s.activity_type || "Open Study").toLowerCase();
+        const chap = getSessionTitle(s).toLowerCase();
+        const activity = getSessionActivityLabel(s).toLowerCase();
         return sub.includes(query) || chap.includes(query) || activity.includes(query);
       });
     }
@@ -177,7 +179,7 @@ export default function HistoryPage() {
     });
 
     return result;
-  }, [sessions, searchQuery, timeFilter, subjectFilter, sortOption, getSubjectName, getChapterTitle]);
+  }, [sessions, searchQuery, timeFilter, subjectFilter, sortOption, getSubjectName, getSessionTitle]);
 
   // Bulk Actions
   const handleSelect = (id: string, selected: boolean) => {
@@ -231,13 +233,13 @@ export default function HistoryPage() {
       return [
         s.id,
         getSubjectName(s.chapter_id),
-        getChapterTitle(s.chapter_id),
-        s.activity_type || "Open Study",
+        s.chapter_id ? getSessionTitle(s) : "",
+        getSessionActivityLabel(s),
         new Date(s.started_at).toLocaleString(),
         new Date(s.ended_at).toLocaleString(),
         s.duration_seconds.toString(),
         xpEarned.toString(),
-        (s.completion_percentage || 100).toString()
+        s.completion_percentage?.toString() ?? ""
       ];
     });
 
@@ -259,13 +261,13 @@ export default function HistoryPage() {
     const data = processedSessions.map(s => ({
       id: s.id,
       subject: getSubjectName(s.chapter_id),
-      chapter: getChapterTitle(s.chapter_id),
-      activity: s.activity_type || "Open Study",
+      chapter: s.chapter_id ? getSessionTitle(s) : null,
+      activity: getSessionActivityLabel(s),
       startedAt: s.started_at,
       endedAt: s.ended_at,
       durationSeconds: s.duration_seconds,
       xpEarned: typeof s.xp_earned === 'number' ? s.xp_earned : calculateSessionXP(s.duration_seconds, s.activity_type as ActivityType | undefined),
-      completionPercentage: s.completion_percentage || 100
+      completionPercentage: s.completion_percentage ?? null
     }));
     
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -369,7 +371,7 @@ export default function HistoryPage() {
                   key={session.id}
                   session={session}
                   subjectName={getSubjectName(session.chapter_id)}
-                  chapterTitle={getChapterTitle(session.chapter_id)}
+                  chapterTitle={getSessionTitle(session)}
                   isSelected={selectedIds.has(session.id)}
                   onSelect={handleSelect}
                 />

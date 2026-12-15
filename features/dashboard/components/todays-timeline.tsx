@@ -52,7 +52,7 @@ export const TodaysTimeline = React.memo(function TodaysTimeline({ events }: Tod
     if (eventType.includes("Mock")) return "Mock Test";
     if (eventType.includes("PYQ")) return "PYQs";
     if (eventType.includes("Formula")) return "Formula Sheet";
-    return undefined; // Defaults nicely for basic study sessions
+    return "Planner";
   };
 
   const handleStartSession = (event: PlannerEvent) => {

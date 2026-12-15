@@ -11,7 +11,7 @@ import { AuthProvider } from "@/features/auth/components/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { DialogProvider } from "@/providers/dialog-provider";
 import { ContextMenuProvider } from "@/features/context-menu";
-import { AppBootGuard, AppBootSequenceProvider } from "@/components/ui/cinematic-preloader";
+import { AppBootGuard } from "@/components/ui/cinematic-preloader";
 import { NavigationProgressBar } from "@/components/ui/navigation-progress-bar";
 
 import { BirthdayCheckGuard } from "@/features/birthday/components/birthday-check-guard";
@@ -66,43 +66,41 @@ export function Providers({ children }: ProvidersProps) {
     <ThemeProvider>
       <SettingsProvider>
         <PerformanceProvider>
-          <AppBootSequenceProvider>
-            <AuthProvider>
-              <CookieConsentProvider>
-                <CookieConsentBanner />
-                <CookiePreferencesModal />
-                <AnalyticsTracker />
-                <BirthdayModeProvider>
-                  <BirthdayCheckGuard />
-                  <BreakRoomProvider>
-                    <BreakRoomKeyboardListener />
-                    <BreakRoomModal />
-                    <ConcertModeProvider>
-                      <ConcertKeyboardListener />
-                      <ConcertModal />
-                      <AiAssistantProvider>
-                        <LightingProvider>
-                          <DialogProvider>
-                            <ContextMenuProvider>
-                              <BackgroundSystem />
-                              <SmoothScrollProvider>
-                                <NavigationProgressBar />
-                                <AppBootGuard>
-                                  {children}
-                                </AppBootGuard>
-                              </SmoothScrollProvider>
-                              <AiStudyAssistantModal />
-                              <Toaster position="bottom-right" />
-                            </ContextMenuProvider>
-                          </DialogProvider>
-                        </LightingProvider>
-                      </AiAssistantProvider>
-                    </ConcertModeProvider>
-                  </BreakRoomProvider>
-                </BirthdayModeProvider>
-              </CookieConsentProvider>
-            </AuthProvider>
-          </AppBootSequenceProvider>
+          <AuthProvider>
+            <CookieConsentProvider>
+              <CookieConsentBanner />
+              <CookiePreferencesModal />
+              <AnalyticsTracker />
+              <BirthdayModeProvider>
+                <BirthdayCheckGuard />
+                <BreakRoomProvider>
+                  <BreakRoomKeyboardListener />
+                  <BreakRoomModal />
+                  <ConcertModeProvider>
+                    <ConcertKeyboardListener />
+                    <ConcertModal />
+                    <AiAssistantProvider>
+                      <LightingProvider>
+                        <DialogProvider>
+                          <ContextMenuProvider>
+                            <BackgroundSystem />
+                            <SmoothScrollProvider>
+                              <NavigationProgressBar />
+                              <AppBootGuard>
+                                {children}
+                              </AppBootGuard>
+                            </SmoothScrollProvider>
+                            <AiStudyAssistantModal />
+                            <Toaster position="bottom-right" />
+                          </ContextMenuProvider>
+                        </DialogProvider>
+                      </LightingProvider>
+                    </AiAssistantProvider>
+                  </ConcertModeProvider>
+                </BreakRoomProvider>
+              </BirthdayModeProvider>
+            </CookieConsentProvider>
+          </AuthProvider>
         </PerformanceProvider>
       </SettingsProvider>
     </ThemeProvider>

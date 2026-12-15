@@ -47,6 +47,7 @@ export function FocusFloatingTimer() {
       const { durationSeconds, endedAt } = getRecordableFocusTime(state, Date.now());
       if (durationSeconds < 60) return;
       SessionService.queueSessionForSync(userId, {
+        activityType: "Focus",
         durationSeconds,
         startedAt: state.initialStartTime ?? new Date(endedAt.getTime() - durationSeconds * 1000).toISOString(),
         endedAt: endedAt.toISOString(),
@@ -116,6 +117,7 @@ export function FocusFloatingTimer() {
       const sessionStart = startedAt ?? new Date(endedAt.getTime() - exactDuration * 1000).toISOString();
       try {
         await SessionService.endSession({
+          activityType: "Focus",
           durationSeconds: exactDuration,
           startedAt: sessionStart,
           endedAt: endedAt.toISOString(),
