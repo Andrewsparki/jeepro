@@ -143,7 +143,7 @@ Mounted in [`providers/index.tsx`](file:///c:/jee-pro/providers/index.tsx) at th
 
 ---
 
-Dashboard route entrances use the Off, Fade, or Rise preference in Settings → Performance & Motion. The opening indicator appears only while workspace authentication is pending and respects reduced motion.
+Dashboard route entrances use the Off, Fade, or Rise preference in Settings → Performance & Motion. The original cinematic logo appears when opening the workspace with loading animations enabled. Reduced motion uses a static loading screen.
 
 ## 6. Development & Validation Commands
 

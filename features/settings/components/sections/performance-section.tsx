@@ -295,14 +295,14 @@ export function PerformanceSection() {
         </SettingRow>
 
         <SettingRow
-          title="Workspace opening indicator"
-          description="Show a small indicator if opening the workspace takes a moment."
+          title="Cinematic loading screen"
+          description="Show the animated JEE Pro logo while the workspace opens."
           icon={MonitorPlay}
         >
           <PremiumSwitch
             checked={loadingScreenAnimations}
             onChange={(checked) => handleToggle("loadingScreenAnimations", checked)}
-            ariaLabel="Toggle animated loading screen"
+            ariaLabel="Toggle cinematic loading screen"
           />
         </SettingRow>
       </GlassSection>
