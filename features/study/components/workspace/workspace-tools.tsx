@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Chapter, Subject } from "@/features/syllabus/services/syllabus";
 import { useStudySession, useStudyTimer } from "@/features/study/context/study-session-context";
 import { UserNote, getUserNotes, createNote, updateNote } from "@/features/study/services/notes.service";
-import { UserBookmark, getUserBookmarks } from "@/features/study/services/bookmarks.service";
+import { BOOKMARKS_CHANGED, UserBookmark, getUserBookmarks } from "@/features/study/services/bookmarks.service";
 
 type ToolId = "timer" | "goal" | "notes" | "ai" | "bookmarks" | "history" | null;
 
@@ -53,12 +53,23 @@ export function WorkspaceTools({ chapter, subject }: WorkspaceToolsProps) {
     }
   }, [chapter, subject]);
 
-  // Fetch Bookmarks when bookmarks tool is opened
+  const chapterId = chapter?.id;
   useEffect(() => {
-    if (activeTool === "bookmarks" && chapter) {
-      getUserBookmarks(chapter.id).then(setBookmarks);
-    }
-  }, [activeTool, chapter]);
+    if (activeTool !== "bookmarks" || !chapterId) return;
+    let revision = 0;
+    const reload = () => {
+      const request = ++revision;
+      void getUserBookmarks(chapterId).then((items) => {
+        if (revision === request) setBookmarks(items);
+      });
+    };
+    reload();
+    window.addEventListener(BOOKMARKS_CHANGED, reload);
+    return () => {
+      revision++;
+      window.removeEventListener(BOOKMARKS_CHANGED, reload);
+    };
+  }, [activeTool, chapterId]);
 
   const handleNotesChange = (content: string) => {
     if (!activeNote || !chapter || !subject) {
@@ -371,7 +382,7 @@ export function WorkspaceTools({ chapter, subject }: WorkspaceToolsProps) {
                           <Bookmark className="w-6 h-6 text-primary/60 mb-1" />
                           <h4 className="text-xs font-semibold">No Bookmarks Yet</h4>
                           <p className="text-[11px] text-muted-foreground">
-                            Click the bookmark icon on formulas or notes to pin them here for quick access.
+                            Bookmark this chapter, a formula, or a note to save it here.
                           </p>
                         </div>
                       ) : (

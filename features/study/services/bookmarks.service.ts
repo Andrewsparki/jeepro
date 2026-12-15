@@ -51,7 +51,7 @@ export async function getUserBookmarks(chapterId?: string): Promise<UserBookmark
 
       const { data, error } = await query;
       if (!error && data) {
-        setLocalBookmarks(data);
+        if (!chapterId) setLocalBookmarks(data);
         return data as UserBookmark[];
       }
     }
@@ -69,6 +69,26 @@ export async function getUserBookmarks(chapterId?: string): Promise<UserBookmark
 export async function checkIsBookmarked(itemType: BookmarkItemType, itemId: string): Promise<boolean> {
   const bookmarks = await getUserBookmarks();
   return bookmarks.some((b) => b.item_type === itemType && b.item_id === itemId);
+}
+
+export const BOOKMARKS_CHANGED = "jee-pro:bookmarks-changed";
+
+export async function saveChapterBookmark(chapterId: string, title: string, saved: boolean): Promise<void> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Sign in to save bookmarks.");
+  const table = supabase.from("user_bookmarks");
+  const { error } = saved
+    ? await table.upsert({
+        user_id: user.id,
+        item_type: "chapter",
+        item_id: chapterId,
+        chapter_id: chapterId,
+        notes: title,
+      }, { onConflict: "user_id,item_type,item_id", ignoreDuplicates: true })
+    : await table.delete().eq("user_id", user.id).eq("item_type", "chapter").eq("item_id", chapterId);
+  if (error) throw error;
+  window.dispatchEvent(new Event(BOOKMARKS_CHANGED));
 }
 
 export async function toggleBookmark(
@@ -124,6 +144,7 @@ export async function toggleBookmark(
     }
 
     setLocalBookmarks(nextLocal);
+    if (typeof window !== "undefined") window.dispatchEvent(new Event(BOOKMARKS_CHANGED));
     return !isCurrentlyBookmarked;
   } catch (err) {
     console.error("[toggleBookmark] Error:", err);

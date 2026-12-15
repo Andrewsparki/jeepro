@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Chapter, Subject } from "@/features/syllabus/services/syllabus";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ import {
   TrendingUp, Clock, Target, Brain, LucideIcon, BookMarked, Play,
   GitFork, LineChart, Zap
 } from "lucide-react";
+import { BOOKMARKS_CHANGED, getUserBookmarks, saveChapterBookmark } from "@/features/study/services/bookmarks.service";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useStudySession } from "@/features/study/context/study-session-context";
@@ -31,7 +32,7 @@ interface WorkspaceContentProps {
 export function WorkspaceContent({ chapter, subject }: WorkspaceContentProps) {
   console.log("[WorkspaceContent] Rendering WorkspaceContent for chapter:", chapter?.title);
   const [activeTab, setActiveTab] = useState("overview");
-  const [isBookmarked, setIsBookmarked] = useState(false);
+
   const { startSession, endSession, isActive } = useStudySession();
 
   // Check if this chapter is one of our 6 rich Physics datasets
@@ -71,20 +72,12 @@ export function WorkspaceContent({ chapter, subject }: WorkspaceContentProps) {
 
   const activeTabConfig = tabs.find(t => t.id === activeTab);
 
-  const toggleBookmark = () => {
-    setIsBookmarked(prev => {
-      const next = !prev;
-      toast(next ? `Bookmarked ${chapter.title}` : `Removed bookmark for ${chapter.title}`);
-      return next;
-    });
-  };
-
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-background">
       {/* Header / Tabs */}
       <header className="flex flex-col pt-8 px-8 pb-0 border-b border-border/50 shrink-0">
         <div className="flex flex-col gap-6 mb-6">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold tracking-tight mb-2">{chapter.title}</h1>
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
@@ -102,14 +95,7 @@ export function WorkspaceContent({ chapter, subject }: WorkspaceContentProps) {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Button 
-                variant={isBookmarked ? "secondary" : "outline"} 
-                className="hidden sm:flex rounded-full px-6 gap-2" 
-                onClick={toggleBookmark}
-              >
-                <BookMarked className={cn("w-4 h-4", isBookmarked && "fill-current")} />
-                {isBookmarked ? "Bookmarked" : "Bookmark"}
-              </Button>
+              <ChapterBookmark key={chapter.id} chapter={chapter} />
               <Button 
                 onClick={() => isActive ? endSession() : startSession(subject.id, chapter.id)} 
                 className={cn(
@@ -227,5 +213,58 @@ function StatBadge({ icon: Icon, label, value }: { icon: LucideIcon, label: stri
         <span className="text-sm font-medium">{value}</span>
       </div>
     </div>
+  );
+}
+
+function ChapterBookmark({ chapter }: { chapter: Chapter }) {
+  const [saved, setSaved] = useState<boolean | null>(null);
+  const [saving, setSaving] = useState(false);
+  const pending = useRef(false);
+
+  useEffect(() => {
+    let revision = 0;
+    const reload = () => {
+      const request = ++revision;
+      void getUserBookmarks(chapter.id).then((items) => {
+        if (request === revision) setSaved(items.some((item) => item.item_type === "chapter" && item.item_id === chapter.id));
+      });
+    };
+    reload();
+    window.addEventListener(BOOKMARKS_CHANGED, reload);
+    return () => {
+      revision++;
+      window.removeEventListener(BOOKMARKS_CHANGED, reload);
+    };
+  }, [chapter.id]);
+
+  async function toggle() {
+    if (saved === null || pending.current) return;
+    pending.current = true;
+    setSaving(true);
+    try {
+      await saveChapterBookmark(chapter.id, chapter.title, !saved);
+      setSaved(!saved);
+      toast.success(saved ? "Chapter bookmark removed" : "Chapter saved to Bookmarks");
+    } catch {
+      toast.error("Couldn’t update the bookmark. Try again.");
+    } finally {
+      pending.current = false;
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Button
+      type="button"
+      variant={saved ? "secondary" : "outline"}
+      className="rounded-full gap-2"
+      disabled={saved === null || saving}
+      aria-pressed={saved ?? false}
+      aria-label="Bookmark chapter"
+      onClick={() => void toggle()}
+    >
+      <BookMarked aria-hidden className={cn("size-4", saved && "fill-current")} />
+      {saving ? "Saving…" : saved ? "Bookmarked" : "Bookmark"}
+    </Button>
   );
 }

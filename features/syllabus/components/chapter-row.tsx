@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Chapter } from "@/features/syllabus/services/syllabus";
 import { XP_CONFIG } from "@/features/progress/config/xp-config";
@@ -13,6 +13,7 @@ import { updateChapterProgress } from "@/features/study/services/progress";
 import { useStudySession } from "@/features/study/context/study-session-context";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { getUserBookmarks, saveChapterBookmark } from "@/features/study/services/bookmarks.service";
 import { ContextMenuTrigger } from "@/features/context-menu";
 
 interface ChapterRowProps {
@@ -27,7 +28,7 @@ export function ChapterRow({ chapter, subjectSlug, onUpdate }: ChapterRowProps) 
   const [isExpanded, setIsExpanded] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [showXP, setShowXP] = useState(false);
-  const [isBookmarked, setIsBookmarked] = useState(false);
+  const savingBookmark = useRef(false);
 
   // Local optimistic state
   const [optimisticStatus, setOptimisticStatus] = useState(chapter.status);
@@ -124,14 +125,21 @@ export function ChapterRow({ chapter, subjectSlug, onUpdate }: ChapterRowProps) 
     },
     {
       id: "bookmark-chapter",
-      label: isBookmarked ? "Remove Bookmark" : "Bookmark Chapter",
+      label: "Toggle Chapter Bookmark",
       icon: Bookmark,
-      onClick: () => {
-        setIsBookmarked((prev) => {
-          const next = !prev;
-          toast.success(next ? `Bookmarked ${chapter.title}` : `Removed bookmark for ${chapter.title}`);
-          return next;
-        });
+      onClick: async () => {
+        if (savingBookmark.current) return;
+        savingBookmark.current = true;
+        try {
+          const items = await getUserBookmarks(chapter.id);
+          const saved = items.some((item) => item.item_type === "chapter" && item.item_id === chapter.id);
+          await saveChapterBookmark(chapter.id, chapter.title, !saved);
+          toast.success(saved ? "Chapter bookmark removed" : "Chapter saved to Bookmarks");
+        } catch {
+          toast.error("Couldn’t update the bookmark. Try again.");
+        } finally {
+          savingBookmark.current = false;
+        }
       },
     },
     { id: "sep-1", separator: true, label: "" },
